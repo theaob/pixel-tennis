@@ -1,0 +1,66 @@
+# Architecture
+
+Plain ES modules, bundled by Vite. three.js is the only runtime dependency and is pinned to `0.128.0`
+(the version the game was built on; newer releases change colour management and lighting, so upgrade
+deliberately and re-check the look).
+
+```
+index.html            markup for the HUD, pad and screens
+src/
+  main.js             boot + game loop (fixed 120 Hz simulation, render every frame)
+  config/
+    court.js          court dimensions, ball radius, DT, gravity
+    data.js           roster, shots, shop, court surfaces, challenges (balance lives here)
+  core/
+    util.js           $, clamp, lerp, rnd, hex, ease, show/hide
+    save.js           S (saved profile), load/save, daily streak, roster lookups
+    audio.js          chiptune blips, vibration, speech
+  game/               rules and simulation; no three.js scene building
+    state.js          G (live match state), ST (both players' stats)
+    physics.js        stepBall, shoot (aim solver), inBounds, planFor (landing prediction)
+    players.js        me / opp characters
+    serve.js          toss and serve
+    hitting.js        launch(), player contact, shot quality and rewards
+    ai.js             opponent movement speed, shot choice, errors
+    match.js          points, line calls, game/match end
+    scoring.js        umpire score calls
+    umpire.js         umpire chair, figure and speech bubble
+    replay.js         Eagle Eye close-call replay
+    progress.js       daily challenge progress
+    tick.js           one simulation step: ball, contacts, movement
+  render/
+    scene.js          renderer, scene, camera, lights, toon mesh helpers
+    court.js          court, net, walls, trees, clouds; court recolouring
+    characters.js     character model and body animation
+    effects.js        ball, trail, decals, puffs, flash, charge glow
+    camera.js         resize, fitted match camera, menu orbit values
+    frame.js          per-frame visuals and camera driven by G
+  input/
+    controls.js       stick/key state, stickVec()
+    input.js          pointer, shot buttons, keyboard; pressShot / pressSuper
+  ui/
+    feedback.js       judge, banner, toast, coach
+    hud.js            score, meters, pad highlights, coaching line
+    screens.js        menu, picker, help, daily, shop, pause, result
+  styles/             CSS split by area, imported in order by main.css
+test/                 Vitest unit tests for pure logic
+```
+
+## Conventions
+
+- **Shared state is mutated, never reassigned.** `G`, `ST`, `S` and `CB` are single objects every module imports.
+  `me`, `opp` (players.js) and `RP` (replay.js) are rebuilt by their own module and read as live bindings.
+- **Simulation vs rendering.** `game/tick.js` runs at a fixed `DT` (1/120 s) and is scaled by `G.ts` (slow motion).
+  `render/frame.js` runs once per animation frame with real time and only reads game state.
+- **Coordinates.** Metres, origin at the centre of the net, y up. The player is on +z, the opponent on -z.
+  Sides are `'p'` and `'o'`.
+- **Scene order.** `main.js` imports scene, court, umpire and effects first and in that order, which fixes the
+  order meshes are added. Keep it when adding world objects.
+- **Short names.** Hot-path fields keep the original compact names; `state.js` documents each one
+  (`pp/op` points, `pg/og` games, `pe/oe` super meters, `lv` level, ...).
+
+## Adding things
+
+- A new player, shop item or court: add a row in `config/data.js`.
+- A new shot: add it to `SHOT`, a button in `index.html` with `data-s="<name>"`, a colour in `styles/theme.css`.
+- A new screen: markup in `index.html`, logic and wiring in `ui/screens.js`.

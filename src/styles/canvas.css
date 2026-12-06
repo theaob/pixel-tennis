@@ -1,0 +1,37 @@
+/* Full-screen canvas and the floating touch stick. */
+#c {
+  position: fixed;
+  inset: 0;
+  width: 100vw;
+  height: 100%;
+  display: block;
+  image-rendering: crisp-edges;
+  image-rendering: pixelated;
+}
+#stickZone {
+  position: fixed;
+  inset: 0;
+  z-index: 1;
+}
+#stick {
+  position: fixed;
+  width: 110px;
+  height: 110px;
+  margin: -55px 0 0 -55px;
+  border: 3px solid rgba(255, 255, 255, 0.8);
+  border-radius: 50%;
+  background: rgba(27, 21, 48, 0.25);
+  z-index: 2;
+  pointer-events: none;
+}
+#stick i {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  width: 46px;
+  height: 46px;
+  margin: -23px 0 0 -23px;
+  border-radius: 50%;
+  background: var(--paper);
+  border: 3px solid var(--ink);
+}

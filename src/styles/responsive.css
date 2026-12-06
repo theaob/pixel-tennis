@@ -1,0 +1,23 @@
+/* Small phones and reduced motion. Keep last so these override. */
+@media (max-width: 360px) {
+  .sc {
+    font-size: 11px;
+    padding: 5px 6px;
+    gap: 5px;
+  }
+  .sc b {
+    font-size: 14px;
+  }
+  #pad {
+    transform: scale(0.86);
+    transform-origin: bottom right;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .dots i.now,
+  .eb.full i,
+  .sb.hot,
+  .sb.super:not([disabled]) {
+    animation: none;
+  }
+}

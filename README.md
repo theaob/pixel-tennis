@@ -1,10 +1,20 @@
 # Pixel Rally
 
-A mobile-first 3D pixel-art tennis game in a single HTML file (three.js r128 from a CDN, no build step).
+A mobile-first 3D pixel-art tennis game built with [three.js](https://threejs.org/) (r128) and [Vite](https://vite.dev/).
 
-## Play
+## Play / develop
 
-Open `index.html` in a browser, or serve the folder (for example `python3 -m http.server`) and open it on your phone.
+```sh
+npm install
+npm run dev        # dev server with hot reload; also on your LAN, open the printed URL on your phone
+npm run build      # one self-contained dist/index.html (JS and CSS inlined)
+npm run preview    # serve the build
+npm test           # unit tests (physics, scoring, progress)
+npm run lint       # ESLint
+npm run format     # Prettier
+```
+
+The build is a single HTML file, so it can be hosted anywhere or published as an artifact, like the original.
 
 ## Features
 
@@ -15,4 +25,6 @@ Open `index.html` in a browser, or serve the folder (for example `python3 -m htt
 - World tour with 8 opponents, unlockable players, pro shop (kits, rackets, courts), daily bonus and challenges
 - Touch controls (floating stick + shot pad) and keyboard: WASD/arrows to move, J/K/U/I for top/slice/lob/drop, Space for super
 
-Progress is saved in `localStorage`.
+Progress is saved in `localStorage` (key `pixelRally.v2`).
+
+See [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md) for how the code is organised.
