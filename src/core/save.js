@@ -1,0 +1,106 @@
+/**
+ * Player profile persisted in localStorage: coins, tour stage, unlocks,
+ * shop items, settings and the daily streak/challenge.
+ *
+ * `S` is a single shared object. It is mutated in place (never reassigned),
+ * so every module that imports it sees the same data. Call save() after changes.
+ */
+import { ROSTER, TOUR, CHALLENGES } from '../config/data.js';
+
+const STORAGE_KEY = 'pixelRally.v2';
+
+const DEFAULTS = {
+  coins: 0,
+  stage: 0, // world tour match index (keeps counting past one lap)
+  wins: 0,
+  best: 0, // best rally
+  streak: 0,
+  lastDay: '',
+  hits: 0, // lifetime shots, used to fade out coaching tips
+  seenHelp: false,
+  auto: true, // auto-move: the stick only aims
+  char: 'pip',
+  unlocked: ['pip'],
+  owned: ['shirt0', 'racket0', 'court0'],
+  eq: { shirt: 'shirt0', racket: 'racket0', court: 'court0' },
+  ch: { day: '', i: 0, prog: 0, done: false }, // today's challenge
+  sound: true,
+  voice: true,
+};
+
+export const S = {};
+
+const clone = (o) => JSON.parse(JSON.stringify(o));
+
+/** Load the profile. `hot.save` is a snapshot from the artifact host's hot reload, if any. */
+export function load(hot) {
+  let s = hot && hot.save ? hot.save : null;
+  if (!s) {
+    try {
+      s = JSON.parse(localStorage.getItem(STORAGE_KEY) || 'null');
+    } catch {
+      /* corrupt or blocked storage: start fresh */
+    }
+  }
+  for (const k of Object.keys(S)) delete S[k];
+  Object.assign(S, clone(DEFAULTS), s || {});
+  S.eq = Object.assign({}, DEFAULTS.eq, S.eq);
+  S.ch = Object.assign({}, DEFAULTS.ch, S.ch);
+  if (!CHALLENGES[S.ch.i]) S.ch.i = 0;
+  if (!ROSTER.find((r) => r.id === S.char)) S.char = 'pip';
+}
+
+export function save() {
+  try {
+    localStorage.setItem(STORAGE_KEY, JSON.stringify(S));
+  } catch {
+    /* storage full or blocked: progress just isn't kept */
+  }
+}
+
+/* ---------- days, streak and daily challenge ---------- */
+
+export const dayString = (d) =>
+  d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0');
+const today = () => dayString(new Date());
+const yesterday = () => {
+  const d = new Date();
+  d.setDate(d.getDate() - 1);
+  return dayString(d);
+};
+
+/** Coins for day n of a streak. */
+export const streakReward = (n) => Math.min(20 * n, 140);
+
+/** Deterministic challenge index for a given day string. */
+export function challengeIndexFor(day) {
+  let h = 0;
+  for (const ch of day) h = (h * 31 + ch.charCodeAt(0)) >>> 0;
+  return h % CHALLENGES.length;
+}
+
+/**
+ * Roll over the daily challenge and pay the streak bonus once per day.
+ * Returns the coins paid today, or null if already collected.
+ */
+export function dailyCheck() {
+  const td = today();
+  if (S.ch.day !== td) S.ch = { day: td, i: challengeIndexFor(td), prog: 0, done: false };
+  if (S.lastDay === td) return null;
+  S.streak = S.lastDay === yesterday() ? S.streak + 1 : 1;
+  S.lastDay = td;
+  const r = streakReward(S.streak);
+  S.coins += r;
+  save();
+  return r;
+}
+
+/* ---------- roster lookups ---------- */
+
+/** Opponent for tour stage st. Later laps add a numeral: "Rae II". */
+export const oppFor = (st) => {
+  const o = TOUR[st % TOUR.length];
+  const lap = Math.floor(st / TOUR.length);
+  return Object.assign({}, o, { lv: st, full: o.n + (lap ? ' ' + 'I'.repeat(lap + 1) : '') });
+};
+export const charOf = (id) => ROSTER.find((r) => r.id === id);

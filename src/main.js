@@ -1,0 +1,82 @@
+/**
+ * Pixel Rally entry point: builds the world, wires input and screens, then runs
+ * the game loop (fixed-step simulation + per-frame rendering).
+ *
+ * The import order of the first four modules is the order meshes are added to
+ * the scene (lights, court, umpire, ball/effects); keep it that way so
+ * transparent decals keep drawing in the same order.
+ */
+import './styles/main.css';
+import { renderer, scene, camera } from './render/scene.js';
+import './render/court.js';
+import './game/umpire.js';
+import './render/effects.js';
+
+import { DT } from './config/court.js';
+import { hide } from './core/util.js';
+import { S, load, dailyCheck } from './core/save.js';
+import { CAM, resize } from './render/camera.js';
+import { animate } from './render/frame.js';
+import { G } from './game/state.js';
+import { tick } from './game/tick.js';
+import { startDemo } from './game/match.js';
+import { replayUpdate } from './game/replay.js';
+import { initInput } from './input/input.js';
+import { initScreens, menu, dailyPanel, applyLook } from './ui/screens.js';
+
+/** Max simulation steps per frame, so a long stall cannot spiral. */
+const MAX_STEPS = 12;
+/** A super's slow motion ends after this many real seconds even without a hit. */
+const FOCUS_MAX = 2.6;
+
+let last = performance.now();
+let acc = 0;
+
+function frame(now) {
+  requestAnimationFrame(frame);
+  const rdt = Math.min(0.05, (now - last) / 1000);
+  last = now;
+  if (G.focus) {
+    G.focusReal += rdt;
+    if (G.focusReal > FOCUS_MAX) G.ts = 1;
+  }
+  if (G.mode === 'replay' && !G.paused) replayUpdate(rdt);
+  if (!G.paused && G.mode !== 'result' && G.mode !== 'replay') {
+    acc += rdt * G.ts;
+    let n = 0;
+    while (acc >= DT && n < MAX_STEPS) {
+      tick();
+      acc -= DT;
+      n++;
+    }
+    if (n >= MAX_STEPS) acc = 0;
+  }
+  animate(G.paused ? 0 : rdt);
+  renderer.render(scene, camera);
+}
+
+/** Boot. `hot` carries saved state across the artifact host's hot reloads (if any). */
+function start(hot) {
+  load(hot);
+  window.claude?.hot?.snapshot?.(() => ({ save: S }));
+  const amt = dailyCheck();
+  initInput();
+  initScreens();
+  addEventListener('resize', resize);
+  resize();
+  applyLook();
+  startDemo();
+  camera.position.set(0, CAM.y, CAM.z);
+  hide('loading');
+  if (amt != null) dailyPanel(amt);
+  else menu();
+  requestAnimationFrame(frame);
+}
+
+if (import.meta.env.DEV) {
+  // handy in the browser console while developing: pixelRally.G, pixelRally.S
+  window.pixelRally = { G, S };
+}
+
+if (window.claude?.hot?.ready) window.claude.hot.ready(start);
+else start(window.claude?.hot?.data ?? {});

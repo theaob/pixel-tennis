@@ -1,0 +1,220 @@
+/** Match flow: starting matches and points, line calls, scoring and the end of a match. */
+import { PTS, GAMES_TO_WIN } from '../config/data.js';
+import { $, show, hide } from '../core/util.js';
+import { S, save, oppFor, charOf } from '../core/save.js';
+import { snd, buzz } from '../core/audio.js';
+import { ballM, mark, puff, trailPos } from '../render/effects.js';
+import { banner, toast, coach } from '../ui/feedback.js';
+import { hud } from '../ui/hud.js';
+import { showResult } from '../ui/screens.js';
+import { G, ST, other, isMatch } from './state.js';
+import { inBounds } from './physics.js';
+import { me, opp, setMe, setOpp } from './players.js';
+import { umpSay, umpCall } from './umpire.js';
+import { cancelReplay } from './replay.js';
+import { scoreCall } from './scoring.js';
+import { addCh } from './progress.js';
+import { SW, HL } from '../config/court.js';
+
+/** A bounce this close to a line (m) triggers the eagle eye replay. */
+const CLOSE_CALL = 0.28;
+
+/** Reset positions and per-point state for the next serve. */
+export function setupPoint() {
+  if (G.demo) G.server = G.server === 'p' ? 'o' : 'p';
+  else G.server = G.gameServer;
+  G.sgn = (G.pp + G.op) % 2 ? -1 : 1;
+  const sg = G.sgn;
+  if (G.server === 'p') {
+    me.pos.set(sg * 0.9, 0, 12.4);
+    opp.pos.set(-sg * 1.4, 0, -12.6);
+  } else {
+    opp.pos.set(-sg * 0.9, 0, -12.4);
+    me.pos.set(sg * 2.4 - 0.95, 0, 12.3);
+  }
+  Object.assign(G, {
+    phase: 'serveWait',
+    serveAt: G.t + (G.demo ? 0.8 : 1.1),
+    toss: null,
+    plan: null,
+    oppPlan: null,
+    armed: null,
+    spot: null,
+    pContact: false,
+    rally: 0,
+    bounces: 0,
+    lastHitter: null,
+    incomingSuper: false,
+    focus: false,
+    ts: 1,
+  });
+  G.ball.v.set(0, 0, 0);
+  G.ball.kind = '';
+  G.close = null;
+  G.replayAt = 0;
+  G.path = [];
+  trailPos.length = 0;
+  $('focus').hidden = true;
+  hud();
+}
+
+/** Start the next world tour match. */
+export function startMatch() {
+  G.demo = false;
+  G.mode = 'play';
+  G.pp = G.op = G.pg = G.og = 0;
+  G.lv = S.stage;
+  G.opp = oppFor(S.stage);
+  ST.p = charOf(S.char);
+  ST.o = G.opp;
+  setMe();
+  setOpp(G.opp);
+  G.pe = G.oe = 0;
+  G.paused = false;
+  G.gameServer = 'p';
+  G.server = 'p';
+  G.m = { coins: 0, hot: 0, supers: 0, best: 0, charged: 0 };
+  $('pName').textContent = ST.p.n.toUpperCase();
+  $('oName').textContent = G.opp.n.toUpperCase();
+  ['hud', 'pad'].forEach(show);
+  ['menu', 'result', 'help'].forEach(hide);
+  setupPoint();
+}
+
+/** AI-vs-AI rally that plays behind the menu. */
+export function startDemo() {
+  ballM.visible = true;
+  hide('eagle');
+  hide('ump');
+  mark.visible = false;
+  if (G.mode === 'replay') cancelReplay();
+  G.demo = true;
+  G.mode = 'demo';
+  G.pp = G.op = 0;
+  G.lv = 4;
+  const o = oppFor(S.stage);
+  ST.p = charOf(S.char);
+  ST.o = o;
+  setMe();
+  setOpp(o);
+  G.pe = G.oe = 0;
+  ['hud', 'pad', 'coach', 'focus'].forEach(hide);
+  setupPoint();
+}
+
+/** Ball bounced: first bounce decides in/out (and flags close calls), second ends the point. */
+export function onBounce() {
+  const b = G.ball;
+  G.bounces++;
+  puff(b.p.x, b.p.z, G.bounces === 1 && !inBounds(b.p) ? 0xff4f8b : 0xffffff);
+  snd(150, 0.05, 'triangle', 0.08);
+  if (G.bounces === 1) {
+    const side = b.p.z > 0 ? 'p' : 'o';
+    if (side === G.lastHitter) return endPoint(other(G.lastHitter), 'NET');
+    const margin = Math.min(SW + 0.07 - Math.abs(b.p.x), HL + 0.07 - Math.abs(b.p.z));
+    if (Math.abs(margin) < CLOSE_CALL && isMatch()) G.close = { p: b.p.clone(), margin, idx: G.path.length - 1 };
+    if (!inBounds(b.p)) {
+      if (!G.close && isMatch()) umpCall('OUT!');
+      return endPoint(other(G.lastHitter), 'OUT');
+    }
+  } else endPoint(G.lastHitter, G.lastHitter === 'p' ? 'WINNER' : 'MISSED');
+}
+
+/**
+ * Award the point to w ('p' | 'o'). txt is the reason: WINNER, MISSED, OUT or NET.
+ * Updates score, then shows the banner and umpire call (after an eagle eye
+ * replay if the bounce was close).
+ */
+export function endPoint(w, txt) {
+  if (G.phase !== 'flight') return;
+  G.phase = 'dead';
+  G.plan = G.oppPlan = null;
+  G.armed = null;
+  G.spot = null;
+  G.incomingSuper = false;
+  G.nextAt = G.t + 1.6;
+  if (G.focus) {
+    G.focus = false;
+    G.ts = 1;
+    $('focus').hidden = true;
+  }
+  if (G.demo) return;
+
+  G.m.best = Math.max(G.m.best, G.rally);
+  if (G.rally > S.best) {
+    S.best = G.rally;
+    if (G.rally >= 5) toast('New best rally: ' + G.rally);
+  }
+  addCh('rally', G.rally);
+  if (w === 'p') {
+    G.pp++;
+    G.m.coins += 3;
+    G.pe = Math.min(1, G.pe + 0.1);
+    if (G.lastPType === 'smash' && G.lastHitter === 'p') addCh('smash', 1);
+    snd(523, 0.09);
+    setTimeout(() => snd(784, 0.14), 90);
+    buzz(25);
+  } else {
+    G.op++;
+    G.oe = Math.min(1, G.oe + 0.1);
+    snd(220, 0.18, 'square', 0.05, 110);
+    if (txt === 'MISSED' && S.hits < 40) coach('Fast ball! Tap a shot button early to swing');
+  }
+
+  let msg = txt === 'WINNER' ? 'WINNER!' : txt === 'MISSED' ? 'MISSED' : txt;
+  let call;
+  if (G.pp >= 4 || G.op >= 4) {
+    const gw = G.pp >= 4 ? 'p' : 'o';
+    if (gw === 'p') G.pg++;
+    else G.og++;
+    call = scoreCall(gw, G.pg >= GAMES_TO_WIN || G.og >= GAMES_TO_WIN);
+    G.pp = G.op = 0;
+    G.gameServer = other(G.gameServer);
+    msg += ' · GAME ' + (gw === 'p' ? 'YOU' : G.opp.n.toUpperCase());
+  } else if (G.pp === 3 && G.op === 3) {
+    msg += ' · DEUCE! NEXT POINT WINS';
+    call = scoreCall();
+  } else {
+    msg += ' · ' + PTS[G.pp] + '–' + PTS[G.op];
+    call = scoreCall();
+  }
+  hud();
+  save();
+  if (G.close) {
+    G.replayAt = G.t + 0.5;
+    G.nextAt = 1e9; // replay.js sets the real time once it finishes
+    G.pend = { msg, call };
+    umpSay("Let's check!", 1300, false);
+  } else {
+    banner(msg);
+    setTimeout(
+      () => {
+        if (G.mode === 'play' || G.mode === 'result') umpSay(call);
+      },
+      txt === 'OUT' || txt === 'NET' ? 950 : 300,
+    );
+  }
+}
+
+/** Pay out, unlock the beaten opponent, advance the tour and show the result screen. */
+export function finishMatch() {
+  const won = G.pg > G.og;
+  G.mode = 'result';
+  const lines = [['Shots & points', G.m.coins]];
+  let unlocked = null;
+  if (won) {
+    lines.push(['Win bonus', 30 + G.lv * 5]);
+    if (!S.unlocked.includes(G.opp.id)) {
+      S.unlocked.push(G.opp.id);
+      unlocked = G.opp.n;
+    }
+    S.stage++;
+    S.wins++;
+    addCh('win', 1);
+  } else lines.push(['Good effort', 8]);
+  const total = lines.reduce((a, l) => a + l[1], 0);
+  S.coins += total;
+  save();
+  showResult(won, lines, unlocked);
+  snd(won ? 660 : 200, 0.25, 'square', 0.05, won ? 990 : 120);
+}

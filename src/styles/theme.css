@@ -1,0 +1,40 @@
+/* VOICE occasion: a bright arcade sports game
+   IDEA a pocket handheld tennis cart: chunky toon players, shot buttons like a pad
+   PICTURE the live 3D court itself, full screen, playing a demo rally behind the menu
+   COLOUR court blue, lawn green, ink #1b1530, paper #fff6dc, shot colours orange/blue/purple/mint, pink super
+   TYPE Press Start 2P for score and title + Pixelify Sans for text
+   LAYOUT full-bleed canvas; score on top; floating stick anywhere, shot pad bottom-right; menu as bottom sheet */
+:root {
+  --ink: #1b1530;
+  --paper: #fff6dc;
+  --pink: #ff4f8b;
+  --ball: #e4ff3a;
+  --top: #ff8a3d;
+  --slice: #4f8bff;
+  --lob: #b06bff;
+  --drop: #3fe0a0;
+  --mint: #3fe0a0;
+  color-scheme: light;
+}
+* {
+  box-sizing: border-box;
+  min-width: 0;
+}
+html,
+body {
+  height: 100%;
+  margin: 0;
+  overflow: hidden;
+  background: #1b1530;
+}
+body {
+  font:
+    16px/1.4 'Pixelify Sans',
+    system-ui,
+    sans-serif;
+  color: var(--ink);
+  -webkit-user-select: none;
+  user-select: none;
+  touch-action: none;
+  -webkit-tap-highlight-color: transparent;
+}
