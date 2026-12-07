@@ -66,9 +66,24 @@ Release builds need your own upload keystore. Nothing secret is stored in the re
 
 Before each Play upload, bump `versionCode` (and `versionName`) in `android/app/build.gradle`.
 
+## App icon and splash
+
+The icon (a tennis ball hitting a white court line, "eagle eye" style) is pixel art drawn by
+`scripts/icon/generate.py` on a 54×54 grid, which maps to the 108dp adaptive-icon canvas
+(1 grid pixel = 2dp, so every density scales by a whole number). It writes the adaptive
+foreground and background layers, the legacy square and round icons, the portrait and landscape
+splash images, and `android/app/ic_launcher-playstore.png` (512×512 for the Play listing).
+
+```bash
+pip install pillow
+python3 scripts/icon/generate.py android android/app/src/main/res   # regenerate resources
+python3 scripts/icon/generate.py preview /tmp/icons                  # preview sheet of variants
+```
+
+On Android 12+ the system splash shows the adaptive icon on the court blue
+(`windowSplashScreenBackground`); older versions show `drawable*/splash.png`.
+
 ## Known gaps
 
-- **Icon and splash** are Capacitor's defaults. To replace them, add a 1024×1024 `assets/icon.png`
-  and a `assets/splash.png`, then run `npx @capacitor/assets generate --android`.
 - **Fonts** (Press Start 2P, Pixelify Sans) load from Google Fonts, so without a network
   connection the game falls back to system fonts. Bundling them locally would fix that.
