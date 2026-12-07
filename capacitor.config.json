@@ -1,0 +1,8 @@
+{
+  "appId": "com.onurbaykal.tennis",
+  "appName": "Pixel Rally",
+  "webDir": "dist",
+  "android": {
+    "backgroundColor": "#7ec8f0"
+  }
+}
