@@ -264,7 +264,7 @@
   }
   100% {
     opacity: 0;
-    transform: translateY(-24px);
+    transform: scale(1);
   }
 }
 #banner {
@@ -289,18 +289,17 @@
     monospace;
 }
 #banner.go {
-  animation: ban 1.5s steps(12) forwards;
+  animation: blip 1.5s linear forwards;
 }
-@keyframes ban {
+/* Pop up in place, hold, fade out. No movement, so the text is easy to read. */
+@keyframes blip {
   0% {
     opacity: 0;
-    transform: translateY(10px);
   }
-  12% {
+  6% {
     opacity: 1;
-    transform: none;
   }
-  85% {
+  84% {
     opacity: 1;
   }
   100% {
@@ -309,9 +308,13 @@
 }
 #toast {
   position: fixed;
-  left: 50%;
+  left: 0;
+  right: 0;
+  margin: 0 auto;
+  width: max-content;
+  max-width: calc(100% - 32px);
+  text-align: center;
   top: calc(env(safe-area-inset-top, 0px) + 70px);
-  transform: translateX(-50%);
   background: var(--pink);
   color: #fff;
   border: 3px solid var(--ink);
@@ -321,11 +324,10 @@
   font-weight: 700;
   opacity: 0;
   pointer-events: none;
-  white-space: nowrap;
   z-index: 9;
 }
 #toast.go {
-  animation: ban 2.2s steps(12) forwards;
+  animation: blip 2.2s linear forwards;
 }
 /* ---------- tutorial: lesson card under the HUD, pad buttons still to try ---------- */
 #hud.tut .sc,
@@ -345,7 +347,7 @@
   flex-direction: column;
 }
 #tut.go {
-  animation: drop-in 0.35s steps(5) both;
+  animation: fade-in 0.15s linear both;
 }
 .tuthead {
   display: flex;
@@ -433,5 +435,10 @@
   50% {
     outline: 4px dashed #fff;
     outline-offset: 3px;
+  }
+}
+@keyframes fade-in {
+  from {
+    opacity: 0;
   }
 }
