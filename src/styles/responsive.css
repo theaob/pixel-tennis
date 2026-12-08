@@ -17,6 +17,8 @@
   .dots i.now,
   .eb.full i,
   .sb.hot,
+  .sb.try,
+  #tut.go,
   .sb.super:not([disabled]),
   .logo,
   .brand h1 {

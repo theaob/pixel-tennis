@@ -14,6 +14,7 @@ const V3 = THREE.Vector3;
 export const G = {
   mode: 'demo',
   demo: true,
+  tut: false, // interactive tutorial (mode 'play', nothing scored; see game/tutorial.js)
   t: 0, // simulation clock (s)
   ts: 1, // time scale (slow motion while aiming a super)
   paused: false,
@@ -72,7 +73,7 @@ export const G = {
 export const ST = { p: ROSTER[0], o: ROSTER[1] };
 
 export const other = (w) => (w === 'p' ? 'o' : 'p');
-/** True during a real match (not the menu demo or a replay). */
+/** True during a real match or the tutorial (not the menu demo or a replay). */
 export const isMatch = () => G.mode === 'play' && !G.demo;
 /** The ball is coming to the player and they have not hit it yet. */
 export const ballIncoming = () => G.phase === 'flight' && G.lastHitter === 'o' && !G.pContact;

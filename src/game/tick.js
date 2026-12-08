@@ -14,6 +14,7 @@ import { aiTry, oppSpeed } from './ai.js';
 import { setupPoint, onBounce, endPoint, finishMatch } from './match.js';
 import { umpCall } from './umpire.js';
 import { startReplay } from './replay.js';
+import { tutNext } from './tutorial.js';
 
 /** Base player run speed (m/s) before character stats. */
 const RUN = 6.2;
@@ -40,12 +41,21 @@ function moveTo(c, tx, tz, spd) {
 function pTarget() {
   const pl = G.plan;
   if (!pl || (pl.out && !G.focus)) return null;
-  const useSm =
-    pl.smash &&
+  const sm = pl.smash;
+  // once the player commits to the overhead, keep going for it (the time left only shrinks)
+  if (
+    sm &&
+    !pl.useSm &&
     (G.armed || G.focus || (G.spot && G.spot.type === 'smash')) &&
-    Math.hypot(me.pos.x - pl.smash.p.x + 0.95, me.pos.z - pl.smash.p.z) / Math.max(0.05, pl.smash.t - G.t) <
-      RUN * ST.p.spd * (G.armed ? CHARGE_SLOW : 1) * (G.focus ? 1.5 : 1);
-  const pt = useSm ? pl.smash.p : pl.hit;
+    Math.min(
+      Math.hypot(me.pos.x - sm.p.x + 0.95, me.pos.z - sm.p.z),
+      Math.hypot(me.pos.x - sm.p.x - 0.95, me.pos.z - sm.p.z),
+    ) /
+      Math.max(0.05, sm.t - G.t) <
+      RUN * ST.p.spd * (G.armed ? CHARGE_SLOW : 1) * (G.focus ? 1.5 : 1)
+  )
+    pl.useSm = true;
+  const pt = pl.useSm ? sm.p : pl.hit;
   if (!pt) return null;
   if (!pl.side) pl.side = (pt.x - me.pos.x >= -0.4 && pt.x - 0.95 > -8.5) || pt.x + 0.95 > 8.5 ? 'fh' : 'bh';
   return { x: pt.x + (pl.side === 'fh' ? -0.95 : 0.95), z: pt.z + 0.1 };
@@ -89,7 +99,8 @@ export function tick() {
       return;
     } else if (G.phase === 'dead' && G.t >= G.nextAt) {
       if (!G.demo && (G.pg >= GAMES_TO_WIN || G.og >= GAMES_TO_WIN)) return finishMatch();
-      setupPoint();
+      if (G.tut) tutNext();
+      else setupPoint();
     }
   }
 

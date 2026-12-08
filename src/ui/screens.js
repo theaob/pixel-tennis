@@ -1,4 +1,4 @@
-/** Start screen, player picker, how-to-play, daily bonus, pro shop, pause and result screens. */
+/** Start screen, player picker, tutorial buttons, daily bonus, pro shop, pause and result screens. */
 import { ROSTER, TOUR, SHOP, COURTS, CHALLENGES } from '../config/data.js';
 import { $, clamp, hex, show, hide } from '../core/util.js';
 import { S, save, oppFor, streakReward } from '../core/save.js';
@@ -8,6 +8,7 @@ import { G, ST, isMatch } from '../game/state.js';
 import { CB } from '../game/physics.js';
 import { setMe } from '../game/players.js';
 import { startMatch, startDemo } from '../game/match.js';
+import { startTutorial, skipTutorial, initTutorialInput } from '../game/tutorial.js';
 import { toast } from './feedback.js';
 import logoUrl from '../assets/logo.png';
 
@@ -210,27 +211,29 @@ export function initScreens() {
   };
   $('playBtn').onclick = () => {
     snd(660, 0.08);
-    if (!S.seenHelp) {
-      // first match: show how to play first
-      S.seenHelp = true;
-      save();
-      hide('menu');
-      show('help');
-      $('helpOk').dataset.next = 'play';
-      return;
-    }
-    startMatch();
+    // first match: play the tutorial first (it has a skip button)
+    if (!S.seenTut) startTutorial('play');
+    else startMatch();
   };
   $('helpBtn').onclick = () => {
-    hide('menu');
-    show('help');
-    $('helpOk').dataset.next = 'menu';
+    snd(660, 0.08);
+    startTutorial('menu');
   };
-  $('helpOk').onclick = () => {
-    hide('help');
-    if ($('helpOk').dataset.next === 'play') startMatch();
-    else menu();
+  $('tutSkip').onclick = skipTutorial;
+  $('tutGo').onclick = () => {
+    hide('tutDone');
+    startMatch();
   };
+  $('tutMenu').onclick = () => {
+    hide('tutDone');
+    startDemo();
+    menu();
+  };
+  $('tutAgain').onclick = () => {
+    hide('tutDone');
+    startTutorial('menu');
+  };
+  initTutorialInput();
   $('shopBtn').onclick = openShop;
   $('shopClose').onclick = () => {
     hide('shop');

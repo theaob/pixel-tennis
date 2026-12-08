@@ -15,6 +15,7 @@ import { cancelReplay } from './replay.js';
 import { scoreCall } from './scoring.js';
 import { addCh } from './progress.js';
 import { SW, HL } from '../config/court.js';
+import { clearTutorial, tutEvent } from './tutorial.js';
 
 /** A bounce this close to a line (m) triggers the eagle eye replay. */
 const CLOSE_CALL = 0.28;
@@ -60,6 +61,7 @@ export function setupPoint() {
 
 /** Start the next world tour match. */
 export function startMatch() {
+  clearTutorial();
   G.demo = false;
   G.mode = 'play';
   G.pp = G.op = G.pg = G.og = 0;
@@ -77,12 +79,13 @@ export function startMatch() {
   $('pName').textContent = ST.p.n.toUpperCase();
   $('oName').textContent = G.opp.n.toUpperCase();
   ['hud', 'pad'].forEach(show);
-  ['menu', 'result', 'help'].forEach(hide);
+  ['menu', 'result', 'tutDone'].forEach(hide);
   setupPoint();
 }
 
 /** AI-vs-AI rally that plays behind the menu. */
 export function startDemo() {
+  clearTutorial();
   ballM.visible = true;
   hide('eagle');
   hide('ump');
@@ -139,6 +142,11 @@ export function endPoint(w, txt) {
     $('focus').hidden = true;
   }
   if (G.demo) return;
+  if (G.tut) {
+    if (w === 'o' && G.lastHitter === 'o') tutEvent({ kind: 'miss' });
+    G.nextAt = G.t + 1.1;
+    return;
+  }
 
   G.m.best = Math.max(G.m.best, G.rally);
   if (G.rally > S.best) {

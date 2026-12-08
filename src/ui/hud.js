@@ -55,7 +55,7 @@ export function uiFrame() {
     else if (live && !G.armed) t = 'Press a shot button early to charge it';
   }
   if (!t && G.pe >= 1 && live && S.hits < 80) t = 'Super ready! Tap SUPER';
-  if (G.focus) t = '';
+  if (G.focus || G.tut) t = ''; // the tutorial card does the coaching
   $('coachTxt').textContent = t;
   $('coach').hidden = !t;
 }

@@ -24,6 +24,8 @@ import { startDemo } from './game/match.js';
 import { replayUpdate } from './game/replay.js';
 import { initInput } from './input/input.js';
 import { initScreens, menu, dailyPanel, applyLook } from './ui/screens.js';
+import { beginStep } from './game/tutorial.js';
+import { me } from './game/players.js';
 
 /** Max simulation steps per frame, so a long stall cannot spiral. */
 const MAX_STEPS = 12;
@@ -77,8 +79,8 @@ function start(hot) {
 }
 
 if (import.meta.env.DEV) {
-  // handy in the browser console while developing: pixelRally.G, pixelRally.S
-  window.pixelRally = { G, S, FIT, camera };
+  // handy in the browser console while developing: pixelRally.G, pixelRally.S, pixelRally.tutStep(i)
+  window.pixelRally = { G, S, FIT, camera, tutStep: beginStep, me: () => me };
 }
 
 if (window.claude?.hot?.ready) window.claude.hot.ready(start);

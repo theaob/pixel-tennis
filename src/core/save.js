@@ -17,7 +17,7 @@ const DEFAULTS = {
   streak: 0,
   lastDay: '',
   hits: 0, // lifetime shots, used to fade out coaching tips
-  seenHelp: false,
+  seenTut: false, // finished or skipped the tutorial (offered before the first match)
   auto: true, // auto-move: the stick only aims
   char: 'pip',
   unlocked: ['pip'],

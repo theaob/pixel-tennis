@@ -10,6 +10,7 @@ import { stickVec } from '../input/controls.js';
 import { G, ST } from './state.js';
 import { me, opp } from './players.js';
 import { launch } from './hitting.js';
+import { tutFeed, tutEvent } from './tutorial.js';
 
 /** Per tick while waiting to serve: hold the ball, run the toss, auto-serve for the AI. */
 export function serveTick() {
@@ -24,9 +25,13 @@ export function serveTick() {
   if (G.toss) {
     const t = G.t - G.toss.t0;
     b.p.set(sv.pos.x - dir * 0.4, 1.4 + 5.2 * t - 4.9 * t * t, sv.pos.z - dir * 0.4);
-    if (auto && t >= 0.5 + (G.server === 'o' ? rnd(-0.02, 0.05) : 0))
-      serveHit(G.server, G.demo ? 'top' : Math.random() < 0.5 ? 'top' : 'slice', true);
-    else if (!auto && t > 1.02) serveHit('p', null); // player let the toss drop: weak serve
+    if (auto && t >= 0.5 + (G.server === 'o' ? rnd(-0.02, 0.05) : 0)) {
+      if (G.tut) {
+        tutFeed();
+        sv.swingT = 0;
+        sv.anim = 'serve';
+      } else serveHit(G.server, G.demo ? 'top' : Math.random() < 0.5 ? 'top' : 'slice', true);
+    } else if (!auto && t > 1.02) serveHit('p', null); // player let the toss drop: weak serve
   } else b.p.set(sv.pos.x - dir * 0.4, 1.25, sv.pos.z - dir * 0.4);
 }
 
@@ -67,7 +72,10 @@ export function serveHit(who, type, ai) {
     tz = rnd(4.4, 5.6);
   }
   launch(who, tx, tz, T, sp, { serve: true, spin: st.spin });
-  if (who === 'p') G.lastPType = 'serve';
+  if (who === 'p') {
+    G.lastPType = 'serve';
+    tutEvent({ kind: 'serve', q, early: t < 0.53 });
+  }
   const sv = who === 'p' ? me : opp;
   sv.swingT = 0;
   sv.anim = 'serve';
