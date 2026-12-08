@@ -8,9 +8,9 @@
   .sc b {
     font-size: 14px;
   }
-  #pad {
-    transform: scale(0.86);
-    transform-origin: bottom right;
+  #shots,
+  .sb.super {
+    scale: 0.86;
   }
 }
 @media (prefers-reduced-motion: reduce) {
