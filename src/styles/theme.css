@@ -3,6 +3,7 @@
    PICTURE the live 3D court itself, full screen, playing a demo rally behind the menu
    COLOUR court blue, lawn green, ink #1b1530, paper #fff6dc, shot colours orange/blue/purple/mint, pink super
    TYPE Press Start 2P for score and title + Pixelify Sans for text
+   SKIN pixel frames from ui/skin.js: court-line cards, key-style buttons, scoreboard HUD, tennis-ball shot pad
    LAYOUT full-bleed canvas; score on top; floating stick anywhere, shot pad bottom-right; start screen = logo on top, actions at the bottom, demo in between */
 :root {
   --ink: #1b1530;
@@ -14,7 +15,47 @@
   --lob: #b06bff;
   --drop: #3fe0a0;
   --mint: #3fe0a0;
+  --court: #3a6fd6;
+  /* one UI art pixel, in CSS px; frames and pixel pictures from ui/skin.js scale by it */
+  --u: 3px;
   color-scheme: light;
+}
+/* Pixel frames. Each framed element picks a 9-slice image from ui/skin.js with --fr
+   and its ring count with --k; the border is k art pixels wide. */
+button,
+.card,
+.box,
+.coins,
+.sc,
+.eb,
+.dots i,
+.bars i,
+.week div,
+#tut,
+#toast,
+#banner span,
+#coach span,
+#ump span,
+#focus span,
+.eh,
+.ed {
+  --k: 2;
+  border-style: solid;
+  border-color: var(--ink);
+  border-width: calc(var(--k) * var(--u));
+  border-image: var(--fr) var(--k) fill / calc(var(--k) * var(--u)) stretch;
+  border-radius: 0;
+  box-shadow: none;
+}
+/* Small round pixel pictures (balls, coins) drawn by ui/skin.js. */
+.coin,
+.gm i,
+.pips i:not(.chip) {
+  display: inline-block;
+  width: calc(8 * var(--px, 2px));
+  height: calc(8 * var(--px, 2px));
+  border: 0;
+  background: var(--px-ball-off) center / 100% 100% no-repeat;
 }
 * {
   box-sizing: border-box;

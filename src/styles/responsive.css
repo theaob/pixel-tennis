@@ -16,10 +16,10 @@
 @media (prefers-reduced-motion: reduce) {
   .dots i.now,
   .eb.full i,
-  .sb.hot,
-  .sb.try,
+  .sb.hot::after,
+  .sb.try::after,
   #tut.go,
-  .sb.super:not([disabled]),
+  .sb.super:not([disabled])::after,
   .logo,
   .brand h1 {
     animation: none;

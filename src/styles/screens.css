@@ -15,7 +15,10 @@
   touch-action: pan-y;
 }
 .ov.dim {
-  background: rgba(27, 21, 48, 0.62);
+  /* dithered dim, like an old console's pause screen */
+  background:
+    repeating-conic-gradient(rgba(27, 21, 48, 0.4) 0 25%, transparent 0 50%) 0 0 / calc(2 * var(--u)) calc(2 * var(--u)),
+    rgba(27, 21, 48, 0.42);
   justify-content: center;
 }
 /* ---------- start screen: logo on top, demo rally in the middle, actions at the bottom ---------- */
@@ -76,10 +79,10 @@ h1 em {
   position: absolute;
   top: calc(env(safe-area-inset-top, 0px) + 14px);
   right: max(14px, env(safe-area-inset-right, 0px));
-  padding: 4px 10px;
-  background: var(--paper);
-  border: 3px solid var(--ink);
-  box-shadow: 3px 3px 0 var(--ink);
+  --fr: var(--fr-plate);
+  padding: 2px 8px 2px 6px;
+  display: flex;
+  align-items: center;
   font:
     12px 'Press Start 2P',
     monospace;
@@ -105,7 +108,7 @@ h1 em {
   margin: 6px auto 0;
 }
 .next .dots i {
-  height: 9px;
+  height: 15px;
 }
 .foot .btns {
   margin-top: 0;
@@ -118,19 +121,42 @@ button.wide {
   color: #b0204f;
 }
 .card {
+  /* a court in miniature: blue surround, white line, paper inside */
+  --fr: var(--fr-card);
+  --k: 5;
   width: min(440px, 100%);
-  background: var(--paper);
-  border: 4px solid var(--ink);
-  box-shadow: 6px 6px 0 var(--ink);
-  padding: 14px;
+  padding: 8px 10px 10px;
   max-height: 100%;
   overflow: auto;
+  filter: drop-shadow(0 calc(2 * var(--u)) 0 rgba(27, 21, 48, 0.7));
 }
 .card h2 {
   margin: 0 0 10px;
+  display: flex;
+  align-items: center;
+  gap: 10px;
   font:
     17px/1.3 'Press Start 2P',
     monospace;
+}
+.card h2::before {
+  content: '';
+  flex: none;
+  width: 24px;
+  height: 24px;
+  background: var(--px-ball-icon) center / 100% 100% no-repeat;
+}
+/* the title sits above a little tennis net: white tape over a navy mesh */
+.card > h2,
+.card > .row:first-child {
+  padding-bottom: calc(5 * var(--u));
+  background:
+    linear-gradient(#fff, #fff) left calc(100% - 3 * var(--u)) / 100% var(--u) no-repeat,
+    repeating-conic-gradient(var(--ink) 0 25%, transparent 0 50%) left bottom / calc(2 * var(--u)) calc(2 * var(--u))
+      repeat-x;
+}
+.card > .row:first-child {
+  margin-bottom: 10px;
 }
 .row {
   display: flex;
@@ -140,12 +166,7 @@ button.wide {
   flex-wrap: wrap;
 }
 .coin {
-  display: inline-block;
-  width: 14px;
-  height: 14px;
-  background: #ffc21a;
-  border: 2px solid var(--ink);
-  border-radius: 50%;
+  background-image: var(--px-coin);
   vertical-align: -2px;
   margin-right: 6px;
 }
@@ -158,10 +179,9 @@ button.wide {
     monospace;
 }
 .box {
+  --fr: var(--fr-box);
   margin: 10px 0;
-  padding: 10px 12px;
-  background: #fff;
-  border: 3px solid var(--ink);
+  padding: 4px 6px;
 }
 .lbl {
   font-size: 15px;
@@ -173,10 +193,11 @@ button.wide {
   margin: 7px 0;
 }
 .dots i {
+  --fr: var(--fr-outline);
+  --k: 1;
   flex: 1;
-  height: 13px;
-  border: 2px solid var(--ink);
-  background: #e8e0c8;
+  height: 18px;
+  background: #e8e0c8 padding-box;
 }
 .dots i.done {
   background: var(--mint);
@@ -250,10 +271,11 @@ button.wide {
   align-items: center;
 }
 .bars i {
+  --fr: var(--fr-outline);
+  --k: 1;
   display: block;
-  height: 9px;
-  border: 2px solid var(--ink);
-  background: #fff;
+  height: 15px;
+  background: #fff padding-box;
   position: relative;
 }
 .bars i::after {
@@ -261,7 +283,10 @@ button.wide {
   position: absolute;
   inset: 0;
   width: var(--w);
-  background: var(--ink);
+  background: var(--court);
+  /* chunky segments */
+  -webkit-mask: repeating-linear-gradient(90deg, #000 0 calc(2 * var(--u)), transparent 0 calc(3 * var(--u)));
+  mask: repeating-linear-gradient(90deg, #000 0 calc(2 * var(--u)), transparent 0 calc(3 * var(--u)));
 }
 .lock {
   font-size: 15px;
@@ -269,40 +294,54 @@ button.wide {
   font-weight: 700;
   margin-top: 6px;
 }
+/* Buttons are chunky arcade keys: light top edge, thick dark bottom; pressed, they sink in. */
 button {
+  --fr: var(--fr-btn);
+  --frd: var(--fr-btn-down);
+  --k: 3;
   font:
     600 18px 'Pixelify Sans',
     sans-serif;
   color: var(--ink);
-  background: var(--paper);
-  border: 3px solid var(--ink);
-  box-shadow: 4px 4px 0 var(--ink);
-  padding: 10px 14px;
+  background: none;
+  padding: 2px 8px;
   cursor: pointer;
   min-height: 48px;
 }
 button:active {
-  transform: translate(3px, 3px);
-  box-shadow: 1px 1px 0 var(--ink);
+  --fr: var(--frd);
+  transform: translateY(var(--u));
 }
 button:focus-visible {
   outline: 3px solid var(--pink);
   outline-offset: 2px;
 }
 button.big {
-  background: var(--ball);
+  --fr: var(--fr-big);
+  --frd: var(--fr-big-down);
   font:
     16px 'Press Start 2P',
     monospace;
   width: 100%;
-  padding: 16px;
+  padding: 10px;
 }
 button.big[disabled] {
-  background: #ccc;
+  --fr: var(--fr-off);
+  --frd: var(--fr-off);
   cursor: default;
 }
+#playBtn::before {
+  content: '';
+  display: inline-block;
+  width: 24px;
+  height: 24px;
+  margin-right: 14px;
+  vertical-align: -5px;
+  background: var(--px-ball-icon) center / 100% 100% no-repeat;
+}
 button.alt {
-  background: #fff;
+  --fr: var(--fr-alt);
+  --frd: var(--fr-alt-down);
 }
 .btns {
   display: grid;
@@ -315,7 +354,7 @@ button.alt {
 }
 .btns button {
   font-size: 16px;
-  padding: 8px 6px;
+  padding: 2px 4px;
 }
 .daily {
   margin-top: 10px;
@@ -350,10 +389,9 @@ button.alt {
   margin: 12px 0;
 }
 .week div {
-  border: 3px solid var(--ink);
-  background: #fff;
+  --fr: var(--fr-cell);
   text-align: center;
-  padding: 6px 0;
+  padding: 3px 0;
   font-size: 14px;
 }
 .week div b {
@@ -364,11 +402,11 @@ button.alt {
   margin-bottom: 4px;
 }
 .week div.got {
-  background: var(--mint);
+  --fr: var(--fr-cell-got);
 }
 .week div.today {
-  background: var(--ball);
-  transform: translateY(-4px);
+  --fr: var(--fr-cell-today);
+  transform: translateY(calc(-1 * var(--u)));
 }
 .big-num {
   font:
@@ -394,10 +432,9 @@ button.alt {
   align-items: center;
   gap: 8px;
   text-align: left;
-  padding: 8px;
+  padding: 2px 4px;
   min-height: 56px;
   font-size: 16px;
-  box-shadow: 3px 3px 0 var(--ink);
 }
 .item .sw {
   width: 24px;
@@ -411,7 +448,8 @@ button.alt {
   opacity: 0.8;
 }
 .item.eq {
-  background: var(--mint);
+  --fr: var(--fr-mint);
+  --frd: var(--fr-mint-down);
 }
 .item.locked {
   opacity: 0.6;
@@ -439,12 +477,12 @@ button.alt {
 @media (max-height: 780px) {
   .box {
     margin: 8px 0;
-    padding: 8px 10px;
+    padding: 2px 4px;
   }
   .card {
-    padding: 12px;
+    padding: 6px 8px 8px;
   }
   button.big {
-    padding: 13px;
+    padding: 7px;
   }
 }

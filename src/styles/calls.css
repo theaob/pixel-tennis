@@ -13,10 +13,9 @@
   padding-top: calc(env(safe-area-inset-top, 0px) + 96px);
 }
 .eh {
-  background: var(--ink);
+  --fr: var(--fr-eagle);
   color: #3fd0ff;
-  border: 3px solid #3fd0ff;
-  padding: 7px 12px;
+  padding: 3px 8px;
   font:
     13px 'Press Start 2P',
     monospace;
@@ -31,10 +30,9 @@
     -2px -2px 0 var(--ink);
 }
 .ed {
+  --fr: var(--fr-cell);
   margin-top: 8px;
-  background: #fff;
-  border: 3px solid var(--ink);
-  padding: 4px 10px;
+  padding: 1px 6px;
   font-size: 17px;
   font-weight: 700;
 }
@@ -50,11 +48,9 @@
   transform: translateY(-100%);
 }
 #ump span {
+  --fr: var(--fr-cell);
   display: block;
-  background: #fff;
-  border: 3px solid var(--ink);
-  box-shadow: 3px 3px 0 var(--ink);
-  padding: 6px 9px;
+  padding: 2px 5px;
   font:
     12px/1.3 'Press Start 2P',
     monospace;
