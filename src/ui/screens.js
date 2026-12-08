@@ -1,7 +1,7 @@
 /** Start screen, player picker, tutorial buttons, daily bonus, pro shop, pause and result screens. */
 import { ROSTER, TOUR, SHOP, COURTS, CHALLENGES } from '../config/data.js';
 import { $, clamp, hex, show, hide } from '../core/util.js';
-import { S, save, oppFor, streakReward } from '../core/save.js';
+import { S, save, oppFor, streakReward, myStats } from '../core/save.js';
 import { snd } from '../core/audio.js';
 import { applyCourtLook } from '../render/court.js';
 import { G, ST, isMatch } from '../game/state.js';
@@ -44,7 +44,7 @@ function renderPick() {
   if (own && S.char !== r.id) {
     S.char = r.id;
     save();
-    ST.p = r;
+    ST.p = myStats();
     setMe();
   }
 }
@@ -101,6 +101,22 @@ export function dailyPanel(amt) {
 
 /* ---------- pro shop ---------- */
 
+/**
+ * Power, spin and control bars for a racket card. The neutral Classic (1.0)
+ * sits at half; 0.8 is near empty, 1.4 full. A tick marks Classic's level.
+ */
+export function racketBars(k) {
+  const f = (v) => Math.round(clamp((v - 0.6) / 0.8, 0.06, 1) * 100);
+  const cls = (v) => (v > 1.001 ? 'up' : v < 0.999 ? 'dn' : '');
+  return `<span class="rbars">${[
+    ['PWR', k.pow],
+    ['SPN', k.spin],
+    ['CTL', k.ctl],
+  ]
+    .map(([n, v]) => `<span>${n}</span><i class="${cls(v)}" style="--w:${f(v)}%"></i>`)
+    .join('')}</span>`;
+}
+
 function shopRender() {
   $('sCoins').textContent = S.coins;
   const sec = [
@@ -116,7 +132,9 @@ function shopRender() {
             const own = S.owned.includes(i.id);
             const eq = S.eq[k] === i.id;
             const can = S.coins >= i.cost;
-            return `<button class="item ${eq ? 'eq' : ''} ${!own && !can ? 'locked' : ''}" data-id="${i.id}"><span class="sw" style="background:${hex(i.c)}"></span><span>${i.name}<small>${eq ? 'Equipped' : own ? i.d || 'Tap to equip' : '<span class="coin"></span>' + i.cost}</small></span></button>`;
+            const note = eq ? 'Equipped' : own ? i.d || 'Tap to equip' : '<span class="coin"></span>' + i.cost;
+            const sub = k === 'racket' ? `<small class="rty">${i.d}</small>` : '';
+            return `<button class="item ${k === 'racket' ? 'rk' : ''} ${eq ? 'eq' : ''} ${!own && !can ? 'locked' : ''}" data-id="${i.id}"><span class="sw" style="background:${hex(i.c)}"></span><span class="nm">${i.name}${sub}<small>${k === 'racket' && own && !eq ? 'Tap to equip' : note}</small></span>${k === 'racket' ? racketBars(i) : ''}</button>`;
           })
           .join('')}</div></div>`,
     )
@@ -125,6 +143,7 @@ function shopRender() {
 
 /** Apply equipped kit, racket and court to the scene and physics. */
 export function applyLook() {
+  ST.p = myStats();
   setMe();
   const c = COURTS[S.eq.court];
   applyCourtLook(c);

@@ -46,17 +46,26 @@ export const SHOT = {
 /** The four shots that have a button on the pad. */
 export const PAD_SHOTS = ['top', 'slice', 'lob', 'drop'];
 
-/** Pro shop catalogue. kind decides which slot it equips into. */
+/**
+ * Pro shop catalogue. kind decides which slot it equips into; d is the short description.
+ * Rackets also carry pow, spin and ctl multipliers that stack on the player's own stats
+ * (pow = shot pace, spin = slice curve and topspin dip, ctl = accuracy). Classic is the
+ * neutral 1/1/1 every profile owns; every other racket trades one stat for another, so
+ * none beats another on all three (test/rackets.test.js checks this).
+ */
 // prettier-ignore
 export const SHOP = [
   { id: 'shirt0', kind: 'shirt', name: 'Signature', cost: 0, c: 0xdddddd },
   { id: 'shirt1', kind: 'shirt', name: 'Mint kit', cost: 120, c: 0x3fe0a0 },
   { id: 'shirt2', kind: 'shirt', name: 'Royal kit', cost: 260, c: 0x5b5bff },
   { id: 'shirt3', kind: 'shirt', name: 'Gold kit', cost: 600, c: 0xffc21a },
-  { id: 'racket0', kind: 'racket', name: 'Classic', cost: 0, c: 0x2b2b55 },
-  { id: 'racket1', kind: 'racket', name: 'Flame', cost: 200, c: 0xff6a00 },
-  { id: 'racket2', kind: 'racket', name: 'Ice', cost: 380, c: 0x7fe7ff },
-  { id: 'racket3', kind: 'racket', name: 'Neon', cost: 700, c: 0xff4f8b },
+  { id: 'racket0', kind: 'racket', name: 'Classic', cost: 0, c: 0x2b2b55, d: 'Balanced', pow: 1, spin: 1, ctl: 1 },
+  { id: 'racket1', kind: 'racket', name: 'Flame', cost: 200, c: 0xff6a00, d: 'Power', pow: 1.15, spin: 0.95, ctl: 0.9 },
+  { id: 'racket2', kind: 'racket', name: 'Ice', cost: 380, c: 0x7fe7ff, d: 'Control', pow: 0.9, spin: 0.95, ctl: 1.22 },
+  { id: 'racket4', kind: 'racket', name: 'Feather', cost: 520, c: 0xf4ecd0, d: 'Touch', pow: 0.85, spin: 1.2, ctl: 1.12 },
+  { id: 'racket3', kind: 'racket', name: 'Neon', cost: 700, c: 0xff4f8b, d: 'Spin', pow: 0.95, spin: 1.38, ctl: 0.95 },
+  { id: 'racket5', kind: 'racket', name: 'Hammer', cost: 1000, c: 0x6b6b7a, d: 'Heavy hitter', pow: 1.3, spin: 0.85, ctl: 0.84 },
+  { id: 'racket6', kind: 'racket', name: 'Comet', cost: 1400, c: 0xb06bff, d: 'Attack', pow: 1.12, spin: 1.15, ctl: 0.9 },
   { id: 'court0', kind: 'court', name: 'Hard court', cost: 0, c: 0x3a6fd6, d: 'Even bounce' },
   { id: 'court1', kind: 'court', name: 'Red clay', cost: 300, c: 0xd2693a, d: 'Slow, high bounce' },
   { id: 'court2', kind: 'court', name: 'Lawn', cost: 450, c: 0x5cbf4a, d: 'Fast, low bounce' },
