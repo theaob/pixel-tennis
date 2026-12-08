@@ -5,7 +5,7 @@
  * `S` is a single shared object. It is mutated in place (never reassigned),
  * so every module that imports it sees the same data. Call save() after changes.
  */
-import { ROSTER, TOUR, CHALLENGES } from '../config/data.js';
+import { ROSTER, TOUR, CHALLENGES, SHOP } from '../config/data.js';
 
 const STORAGE_KEY = 'pixelRally.v2';
 
@@ -48,6 +48,12 @@ export function load(hot) {
   S.ch = Object.assign({}, DEFAULTS.ch, S.ch);
   if (!CHALLENGES[S.ch.i]) S.ch.i = 0;
   if (!ROSTER.find((r) => r.id === S.char)) S.char = 'pip';
+  for (const id of DEFAULTS.owned) if (!S.owned.includes(id)) S.owned.push(id);
+  // equipped items must exist and be owned (older saves, removed items)
+  for (const k of Object.keys(DEFAULTS.eq)) {
+    const it = SHOP.find((i) => i.id === S.eq[k] && i.kind === k);
+    if (!it || !S.owned.includes(it.id)) S.eq[k] = DEFAULTS.eq[k];
+  }
 }
 
 export function save() {
@@ -104,3 +110,22 @@ export const oppFor = (st) => {
   return Object.assign({}, o, { lv: st, full: o.n + (lap ? ' ' + 'I'.repeat(lap + 1) : '') });
 };
 export const charOf = (id) => ROSTER.find((r) => r.id === id);
+export const racketOf = (id) =>
+  SHOP.find((i) => i.id === id && i.kind === 'racket') || SHOP.find((i) => i.id === 'racket0');
+
+/**
+ * A player's stats with a racket in hand: pow, ctl and spin multiply.
+ * rspin is the racket's spin alone, which shapes topspin dip and slice skid
+ * (1 = a standard frame; the starter wood is below that).
+ */
+export function withRacket(r, k) {
+  return Object.assign({}, r, {
+    pow: r.pow * (k.pow || 1),
+    ctl: r.ctl * (k.ctl || 1),
+    spin: (r.spin || 1) * (k.spin || 1),
+    rspin: k.spin || 1,
+  });
+}
+
+/** The saved player with the equipped racket: what ST.p should be. */
+export const myStats = () => withRacket(charOf(S.char), racketOf(S.eq.racket));

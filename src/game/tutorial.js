@@ -7,7 +7,7 @@
 import { SHOT, PAD_SHOTS } from '../config/data.js';
 import { TUT_STEPS, TUT_SHOTS, tutProgress, tutApply } from '../config/tutorial.js';
 import { $, rnd, hex, show, hide } from '../core/util.js';
-import { S, save, charOf } from '../core/save.js';
+import { S, save, charOf, myStats } from '../core/save.js';
 import { snd, buzz } from '../core/audio.js';
 import { FIT } from '../render/camera.js';
 import { judge } from '../ui/feedback.js';
@@ -104,7 +104,7 @@ export function startTutorial(from = 'menu') {
   G.m = { coins: 0, hot: 0, supers: 0, best: 0, charged: 0 };
   const coach = Object.assign({}, charOf('lou'), { n: 'Coach', full: 'Coach' });
   G.opp = coach;
-  ST.p = charOf(S.char);
+  ST.p = myStats();
   ST.o = coach;
   setMe();
   setOpp(coach);

@@ -2,6 +2,7 @@
 import * as THREE from 'three';
 import { DT, GRAV, NET, R, DW, SW, HL } from '../config/court.js';
 import { G } from './state.js';
+import { clamp } from '../core/util.js';
 
 const V3 = THREE.Vector3;
 
@@ -90,3 +91,6 @@ export function planFor(s) {
   }
   return land ? { land, hit: null, t: G.t + t, out: !inBounds(land), smash } : null;
 }
+
+/** Push a spin-shaped value away from 1 (flat) by factor k, within sane limits. */
+export const spinScaled = (v, k) => clamp(1 + (v - 1) * k, 0.4, 1.7);
