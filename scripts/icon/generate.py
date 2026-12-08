@@ -1,4 +1,4 @@
-"""Pixel-art app icon for Pixel Rally: a tennis ball hitting a white court line.
+"""Pixel-art app icon for The AoB's Pixel Tennis: a tennis ball hitting a white court line.
 
 Everything is drawn on a 54x54 pixel grid that maps to Android's 108dp
 adaptive-icon canvas (1 grid px = 2dp). Usage:

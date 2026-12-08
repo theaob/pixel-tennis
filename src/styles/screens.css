@@ -60,7 +60,7 @@
 h1 {
   margin: 0;
   font:
-    clamp(22px, 7.5vw, 40px)/1.15 'Press Start 2P',
+    clamp(20px, 7vw, 40px)/1.15 'Press Start 2P',
     monospace;
   color: var(--ball);
   text-align: center;
@@ -74,6 +74,17 @@ h1 {
 h1 em {
   font-style: normal;
   color: #fff;
+}
+/* "The AoB's" sits above the title like a signature: smaller, in the white of the em */
+h1 small {
+  display: table;
+  margin: 0 auto 0.5em;
+  padding: 4px 6px 3px;
+  font-size: 0.45em;
+  color: #fff;
+  background: var(--ink);
+  box-shadow: 3px 3px 0 rgba(27, 21, 48, 0.45);
+  text-shadow: none;
 }
 .coins {
   position: absolute;

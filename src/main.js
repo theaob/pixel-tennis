@@ -1,5 +1,5 @@
 /**
- * Pixel Rally entry point: builds the world, wires input and screens, then runs
+ * The AoB's Pixel Tennis entry point: builds the world, wires input and screens, then runs
  * the game loop (fixed-step simulation + per-frame rendering).
  *
  * The import order of the first four modules is the order meshes are added to
