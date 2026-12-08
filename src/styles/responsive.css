@@ -17,7 +17,9 @@
   .dots i.now,
   .eb.full i,
   .sb.hot,
-  .sb.super:not([disabled]) {
+  .sb.super:not([disabled]),
+  .logo,
+  .brand h1 {
     animation: none;
   }
 }

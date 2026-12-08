@@ -1,4 +1,4 @@
-/** Menu, player picker, how-to-play, daily bonus, pro shop, pause and result screens. */
+/** Start screen, player picker, how-to-play, daily bonus, pro shop, pause and result screens. */
 import { ROSTER, TOUR, SHOP, COURTS, CHALLENGES } from '../config/data.js';
 import { $, clamp, hex, show, hide } from '../core/util.js';
 import { S, save, oppFor, streakReward } from '../core/save.js';
@@ -9,6 +9,7 @@ import { CB } from '../game/physics.js';
 import { setMe } from '../game/players.js';
 import { startMatch, startDemo } from '../game/match.js';
 import { toast } from './feedback.js';
+import logoUrl from '../assets/logo.png';
 
 /* ---------- player picker ---------- */
 
@@ -38,8 +39,7 @@ function renderPick() {
   const ti = TOUR.findIndex((t) => t.id === r.id);
   $('cLock').hidden = own;
   $('cLock').textContent = own ? '' : 'Beat ' + r.n + ' on the world tour (match ' + (ti + 1) + ') to unlock';
-  $('playBtn').disabled = !own;
-  $('playBtn').textContent = own ? 'PLAY' : 'LOCKED';
+  $('playersOk').textContent = own ? 'DONE' : 'BACK';
   if (own && S.char !== r.id) {
     S.char = r.id;
     save();
@@ -48,35 +48,31 @@ function renderPick() {
   }
 }
 
-/* ---------- main menu ---------- */
+/* ---------- start screen ---------- */
 
+/** Show the start screen: logo on top, the demo rally behind, play and a few buttons below. */
 export function menu() {
   $('mCoins').textContent = S.coins;
-  $('mBest').textContent = S.best;
-  const st = S.stage;
-  const lap = st % TOUR.length;
-  const o = oppFor(st);
-  $('mStage').textContent =
-    (st >= TOUR.length ? 'World tour, lap ' + (Math.floor(st / TOUR.length) + 1) : 'World tour') +
-    ' · match ' +
-    (lap + 1) +
-    ' of ' +
-    TOUR.length;
+  const lap = S.stage % TOUR.length;
+  $('mStage').textContent = lap + 1 + '/' + TOUR.length;
   $('dots').innerHTML = TOUR.map((_, i) => `<i class="${i < lap ? 'done' : i === lap ? 'now' : ''}"></i>`).join('');
-  $('mOpp').textContent = o.full;
-  $('mOppType').textContent = '(' + o.type + ')';
+  $('mOpp').textContent = oppFor(S.stage).full;
   const c = CHALLENGES[S.ch.i];
-  $('chName').textContent = c.n;
-  $('chBar').style.width = (S.ch.prog / c.goal) * 100 + '%';
-  $('chTxt').textContent = S.ch.done ? 'done' : S.ch.prog + ' / ' + c.goal;
-  $('chReward').textContent = S.ch.done ? 'Claimed' : '+100 coins';
-  $('streakBtn').textContent = 'Day ' + S.streak;
+  $('chName').textContent = 'Daily: ' + c.n;
+  $('chTxt').textContent = S.ch.done ? '✓' : S.ch.prog + '/' + c.goal;
+  show('menu');
+}
+
+function openPlayers() {
   pickI = Math.max(
     0,
     ROSTER.findIndex((r) => r.id === S.char),
   );
+  $('mBest').textContent = S.best;
+  $('streakTxt').textContent = 'Day ' + S.streak + ' streak';
   renderPick();
-  show('menu');
+  hide('menu');
+  show('players');
 }
 
 /* ---------- daily bonus ---------- */
@@ -139,18 +135,17 @@ export function applyLook() {
 
 /** Fill and show the result screen. lines = [[label, coins], ...]. */
 export function showResult(won, lines, unlocked) {
-  $('rTitle').textContent = won ? 'Victory!' : 'So close!';
-  $('rSub').textContent = (won ? 'You beat ' : 'You lost to ') + G.opp.full + ', ' + G.pg + '–' + G.og + ' in games';
-  $('rLines').innerHTML =
-    lines.map((l) => `<div class="row stat"><span>${l[0]}</span><b>+${l[1]}</b></div>`).join('') +
-    `<div class="row stat"><span>Hot shots</span><b>${G.m.hot}</b></div><div class="row stat"><span>Super shots</span><b>${G.m.supers}</b></div><div class="row stat"><span>Longest rally</span><b>${G.m.best}</b></div>` +
-    (unlocked
-      ? `<div class="row stat" style="color:#b0204f"><span>New player unlocked</span><b>${unlocked}</b></div>`
-      : '');
-  $('rNext').textContent = won ? 'NEXT MATCH' : 'REMATCH';
+  const total = lines.reduce((a, l) => a + l[1], 0);
   const c = CHALLENGES[S.ch.i];
-  $('rChName').textContent = c.n + (S.ch.done ? ' (done)' : '');
-  $('rChBar').style.width = (S.ch.prog / c.goal) * 100 + '%';
+  const row = (k, v) => `<div class="row stat"><span>${k}</span><b>${v}</b></div>`;
+  $('rTitle').textContent = won ? 'Victory!' : 'So close!';
+  $('rSub').textContent = (won ? 'You beat ' : 'You lost to ') + G.opp.full + ', ' + G.pg + '–' + G.og;
+  $('rLines').innerHTML =
+    row('<span class="coin"></span>Coins', '+' + total) +
+    row('Longest rally', G.m.best) +
+    row('Daily challenge', S.ch.done ? '✓' : S.ch.prog + '/' + c.goal) +
+    (unlocked ? `<div class="row stat unlock"><span>New player unlocked</span><b>${unlocked}</b></div>` : '');
+  $('rNext').textContent = won ? 'NEXT MATCH' : 'REMATCH';
   ['hud', 'pad', 'coach', 'focus'].forEach(hide);
   show('result');
 }
@@ -173,12 +168,14 @@ function openPause() {
 /* ---------- wiring ---------- */
 
 const openShop = () => {
+  hide('menu');
   shopRender();
   show('shop');
 };
 
 /** Attach all screen button handlers. Call once at boot. */
 export function initScreens() {
+  $('logo').src = logoUrl;
   $('shopList').addEventListener('click', (e) => {
     const b = e.target.closest('[data-id]');
     if (!b) return;
@@ -206,6 +203,11 @@ export function initScreens() {
     pickI = (pickI + 1) % ROSTER.length;
     renderPick();
   };
+  $('playerBtn').onclick = openPlayers;
+  $('playersOk').onclick = () => {
+    hide('players');
+    menu();
+  };
   $('playBtn').onclick = () => {
     snd(660, 0.08);
     if (!S.seenHelp) {
@@ -230,12 +232,10 @@ export function initScreens() {
     else menu();
   };
   $('shopBtn').onclick = openShop;
-  $('rShop').onclick = openShop;
   $('shopClose').onclick = () => {
     hide('shop');
-    if (G.mode !== 'result') menu();
+    menu();
   };
-  $('streakBtn').onclick = () => dailyPanel(null);
   $('dailyOk').onclick = () => {
     hide('daily');
     menu();
