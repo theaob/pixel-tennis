@@ -39,16 +39,83 @@
 .brand h1 {
   animation: drop-in 0.5s steps(6) both;
 }
+/* Animated logo: the app icon's ball drops onto the line, squashes, kicks up chalk and flies
+   off (16-frame strip from scripts/icon/generate.py logo, 36x36 art pixels per frame).
+   Balatro-style juice on top: the whole badge sways and floats on its own slow loop, and
+   punches / wobbles on the impact frame. --logo-t is the strip's loop time. */
+.logo-sway {
+  display: block;
+  animation:
+    logo-sway 4.2s ease-in-out infinite,
+    logo-float 2.8s ease-in-out infinite;
+}
 .logo {
-  width: clamp(64px, 18vw, 96px);
-  height: auto;
+  --logo-t: 1.6s;
+  display: block;
+  width: calc(36px * 3);
+  aspect-ratio: 1;
+  background: 0 0 / 1600% 100% no-repeat;
+  background-position-x: calc(100% * 7 / 15); /* still frame (LOGO_STILL) when motion is off */
   image-rendering: pixelated;
   filter: drop-shadow(4px 4px 0 var(--ink));
-  animation: bob 1.6s steps(4) infinite;
+  animation:
+    logo-frames var(--logo-t) steps(16, jump-none) infinite,
+    logo-punch var(--logo-t) ease-out infinite;
 }
-@keyframes bob {
+@media (max-width: 480px) {
+  .logo {
+    width: calc(36px * 2);
+  }
+}
+@keyframes logo-frames {
+  from {
+    background-position-x: 0%;
+  }
+  to {
+    background-position-x: 100%;
+  }
+}
+/* the ball lands on frame 6 of 16 = 37.5% of the loop */
+@keyframes logo-punch {
+  0%,
+  37% {
+    scale: 1;
+    rotate: 0deg;
+  }
+  39% {
+    scale: 1.16 0.9;
+    rotate: -5deg;
+  }
+  45% {
+    scale: 0.95 1.06;
+    rotate: 3deg;
+  }
+  52% {
+    scale: 1.03 0.98;
+    rotate: -1.5deg;
+  }
+  60%,
+  100% {
+    scale: 1;
+    rotate: 0deg;
+  }
+}
+@keyframes logo-sway {
+  0%,
+  100% {
+    rotate: -4deg;
+  }
   50% {
-    transform: translateY(-4px);
+    rotate: 4deg;
+  }
+}
+@keyframes logo-float {
+  0%,
+  100% {
+    translate: 0 0;
+  }
+  50% {
+    translate: 0 -5px;
   }
 }
 @keyframes drop-in {

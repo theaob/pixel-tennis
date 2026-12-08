@@ -10,7 +10,7 @@ import { setMe } from '../game/players.js';
 import { startMatch, startDemo } from '../game/match.js';
 import { startTutorial, skipTutorial, initTutorialInput } from '../game/tutorial.js';
 import { toast } from './feedback.js';
-import logoUrl from '../assets/logo.png';
+import logoUrl from '../assets/logo-anim.png';
 
 /* ---------- player picker ---------- */
 
@@ -176,7 +176,7 @@ const openShop = () => {
 
 /** Attach all screen button handlers. Call once at boot. */
 export function initScreens() {
-  $('logo').src = logoUrl;
+  $('logo').style.backgroundImage = `url(${logoUrl})`;
   $('shopList').addEventListener('click', (e) => {
     const b = e.target.closest('[data-id]');
     if (!b) return;

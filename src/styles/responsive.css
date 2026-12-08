@@ -21,6 +21,7 @@
   #tut.go,
   .sb.super:not([disabled])::after,
   .logo,
+  .logo-sway,
   .brand h1 {
     animation: none;
   }
