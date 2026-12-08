@@ -9,6 +9,7 @@ import { clamp, rnd, ease } from '../core/util.js';
 import { camera } from './scene.js';
 import { animChar } from './characters.js';
 import { updateClouds } from './court.js';
+import { crowdFrame } from './crowd.js';
 import {
   ballM,
   bShadow,
@@ -143,6 +144,7 @@ export function animate(rdt) {
   }
   updatePuffs(rdt);
   updateClouds(rdt);
+  crowdFrame(rdt);
 
   cameraFrame(rdt);
   uiFrame();
