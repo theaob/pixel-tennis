@@ -12,6 +12,7 @@ import * as THREE from 'three';
 import { renderer, camera } from './scene.js';
 import { $, clamp } from '../core/util.js';
 import { S } from '../core/save.js';
+import { pixelGrid } from './pixels.js';
 
 const V3 = THREE.Vector3;
 
@@ -32,13 +33,16 @@ for (const sx of [-1, 1]) {
 export const PITCH_PORTRAIT = 36;
 export const PITCH_LANDSCAPE = 30;
 
-/** Low-res render target: about 330 px tall, scaled up for chunky pixels. */
+/** Low-res render target, scaled up by a whole number of device pixels for chunky pixels. */
 export function resize() {
   const w = innerWidth;
   const h = innerHeight;
   const asp = w / h;
-  const scale = Math.max(2, Math.round(h / 330));
-  renderer.setSize(Math.max(1, Math.floor(w / scale)), Math.max(1, Math.floor(h / scale)), false);
+  const g = pixelGrid(w, h, devicePixelRatio);
+  renderer.setSize(g.rw, g.rh, false);
+  // may overhang the viewport by less than one render pixel; that keeps every pixel whole
+  renderer.domElement.style.width = `${g.cssW}px`;
+  renderer.domElement.style.height = `${g.cssH}px`;
   camera.aspect = asp;
   const vf = (2 * Math.atan(Math.tan((28 * Math.PI) / 180) / asp) * 180) / Math.PI;
   CAM.fov = clamp(vf, 52, 84);
