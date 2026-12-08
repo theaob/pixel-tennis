@@ -1,9 +1,10 @@
-"""Pixel-art app icon for Pixel Rally: a tennis ball hitting a white court line.
+"""Pixel-art app icon for The AoB's Pixel Tennis: a tennis ball hitting a white court line.
 
 Everything is drawn on a 54x54 pixel grid that maps to Android's 108dp
 adaptive-icon canvas (1 grid px = 2dp). Usage:
     python3 scripts/icon/generate.py preview OUT_DIR
     python3 scripts/icon/generate.py android RES_DIR [VARIANT]
+    python3 scripts/icon/generate.py logo OUT_PNG [SCALE]   (animated start-screen logo strip)
 """
 import math
 import os
@@ -48,9 +49,9 @@ def line_band(img, a, b, w, colour, shade=None):
                 put(img, x, y, shade)
 
 
-def ball(img, cx, cy, r, sx=1.0, sy=1.0, seam=True):
+def ball(img, cx, cy, r, sx=1.0, sy=1.0, seam=True, spin=0.0):
     """Ball with navy outline, shading, highlight and a curved seam.
-    sx/sy squash the ball (impact)."""
+    sx/sy squash the ball (impact); spin turns the seam (radians)."""
     rx, ry = r * sx, r * sy
     inside = lambda x, y, k=0: ((x + 0.5 - cx) / (rx + k)) ** 2 + ((y + 0.5 - cy) / (ry + k)) ** 2 <= 1
     for y in range(img.height):
@@ -69,6 +70,8 @@ def ball(img, cx, cy, r, sx=1.0, sy=1.0, seam=True):
                 c = BALL_LIGHT
             if seam:
                 # two arcs, like the classic tennis-ball seam
+                if spin:
+                    u, v = u * math.cos(spin) - v * math.sin(spin), u * math.sin(spin) + v * math.cos(spin)
                 s1 = abs(math.hypot(u + 1.05, v - 1.05) - 0.95) < 0.12
                 s2 = abs(math.hypot(u - 1.05, v + 1.05) - 0.95) < 0.12
                 if s1 or s2:
@@ -279,9 +282,70 @@ def android(res, name="eagle"):
     upscale(full, 512).convert("RGB").save(os.path.join(os.path.dirname(os.path.dirname(os.path.dirname(res))), "ic_launcher-playstore.png"))
 
 
+# --- animated start-screen logo ---------------------------------------------
+
+LOGO_FRAMES = 16
+LOGO_IMPACT = 6  # frame where the ball squashes on the line (styles/screens.css syncs the punch to it)
+LOGO_STILL = 7  # frame shown when motion is reduced: closest to the app icon
+
+
+def logo_frame(i):
+    """One frame of the eagle-eye bounce, cropped to the launcher's visible 36x36
+    circle (grid 9..45) with a pixel-stepped navy rim."""
+    bg = canvas(COURT + (255,))
+    line_band(bg, (0, 39), (54, 15), 9, WHITE, shade=COURT_DARK)
+    fg = canvas()
+    cx, cy = 27, 25  # contact point on the line
+    # path position per frame (-1 = far up-left, 0 = contact, 1 = gone off to the right); None = off screen
+    path = [-0.72, -0.56, -0.42, -0.3, -0.19, -0.09, 0.0, 0.03, 0.12, 0.24, 0.38, 0.54, 0.72, 0.92, None, None]
+    t = path[i]
+    k = i - LOGO_IMPACT
+    if 1 <= k <= 4:  # chalk dust puffs out of the contact point and fades
+        sp = [0, 4, 7, 9, 10][k]
+        r = [0, 2.2, 2.6, 2.0, 1.2][k]
+        puff(fg, [(cx - sp, cy + 3 - sp * 0.2, r), (cx + sp + 1, cy + 1 - sp * 0.45, r), (cx - sp * 0.3, cy + 5 + sp * 0.15, r * 0.8)])
+    if t is not None:
+        a = math.radians(40 if t < 0 else -20)
+        dx, dy = math.cos(a), math.sin(a)
+        gx, gy = cx + dx * t * 24, cy + dy * t * 24
+        h = 22 * t * t  # height above the court
+        r = 7 * (1 + h / 70)
+        sh = max(2.0, 7 - h * 0.2)
+        shadow(fg, gx + 1, gy + 5, sh, sh * 0.32, (196, 210, 236, 255))
+        bx, by = gx, gy - h * 0.6
+        if i == LOGO_IMPACT:
+            sparks(fg, cx, cy + 1, [(ang, 11, 3) for ang in (200, 235, 270, 305, 340, 20)])
+            ball(fg, bx, by + 1, r, sx=1.36, sy=0.7, spin=t * 3)
+        elif i == LOGO_IMPACT + 1:
+            ball(fg, bx, by, r, sx=1.12, sy=0.88, spin=t * 3)
+        else:
+            streaks(fg, bx, by, r, 40 if t < 0 else -20, lengths=(4, 7, 4))
+            ball(fg, bx, by, r, sx=0.95, sy=1.05, spin=t * 3)
+    full = composite(bg, fg).crop((9, 9, 45, 45))
+    n = 36
+    for y in range(n):
+        for x in range(n):
+            d = math.hypot(x + 0.5 - n / 2, y + 0.5 - n / 2)
+            if d > n / 2:
+                full.putpixel((x, y), (0, 0, 0, 0))
+            elif d > n / 2 - 1:
+                full.putpixel((x, y), NAVY + (255,))
+    return full
+
+
+def logo(out_png, scale=1):
+    """Horizontal sprite strip of LOGO_FRAMES frames, 36x36 art pixels each."""
+    strip = canvas(size=(36 * LOGO_FRAMES, 36))
+    for i in range(LOGO_FRAMES):
+        strip.alpha_composite(logo_frame(i), (36 * i, 0))
+    strip.resize((strip.width * scale, 36 * scale), Image.NEAREST).save(out_png)
+
+
 if __name__ == "__main__":
     cmd = sys.argv[1]
     if cmd == "preview":
         preview(sys.argv[2])
+    elif cmd == "logo":
+        logo(sys.argv[2], *(int(v) for v in sys.argv[3:4]))
     elif cmd == "android":
         android(sys.argv[2], *(sys.argv[3:4]))

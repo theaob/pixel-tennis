@@ -8,7 +8,8 @@ deliberately and re-check the look).
 index.html            markup for the HUD, pad and screens
 src/
   main.js             boot + game loop (fixed 120 Hz simulation, render every frame)
-  assets/logo.png     start screen logo (the round app icon from scripts/icon)
+  assets/logo-anim.png  animated start screen logo: 16-frame strip of the app icon scene
+                        (scripts/icon/generate.py logo); played by .logo in styles/screens.css
   config/
     court.js          court dimensions, ball radius, DT, gravity
     data.js           roster, shots, shop, court surfaces, challenges (balance lives here)

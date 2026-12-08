@@ -4,7 +4,7 @@ The Android app wraps the web build (`dist/index.html`) in a [Capacitor](https:/
 The native project lives in `android/` and is committed; the web files copied into it are not.
 
 - App id / package name: `com.onurbaykal.tennis`
-- App name: Pixel Rally
+- Launcher name: Pixel Tennis (in-game title: The AoB's Pixel Tennis)
 - Portrait only, immersive fullscreen (system bars hidden until swiped in), screen kept awake
 - Min Android 8.0 (API 26), target API 37
 
@@ -12,7 +12,7 @@ The native project lives in `android/` and is committed; the web files copied in
 
 Every push to `main` and every pull request runs the **Android** workflow
 (`.github/workflows/android.yml`). Open the run in the GitHub Actions tab and download the
-`pixel-rally-debug-apk` artifact. Unzip it and install `app-debug.apk` on a phone
+`pixel-tennis-debug-apk` artifact. Unzip it and install `app-debug.apk` on a phone
 (allow "install unknown apps" for your browser or file manager), or `adb install app-debug.apk`.
 
 You can also start the workflow by hand from the Actions tab ("Run workflow").
@@ -62,7 +62,7 @@ Release builds need your own upload keystore. Nothing secret is stored in the re
    | `ANDROID_KEY_PASSWORD`      | key password                                  |
 
    When `ANDROID_KEYSTORE_BASE64` is set, the workflow also builds a signed release APK and AAB
-   and uploads them as the `pixel-rally-release` artifact.
+   and uploads them as the `pixel-tennis-release` artifact.
 
 Before each Play upload, bump `versionCode` (and `versionName`) in `android/app/build.gradle`.
 

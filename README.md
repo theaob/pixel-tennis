@@ -1,4 +1,4 @@
-# Pixel Rally
+# The AoB's Pixel Tennis
 
 A mobile-first 3D pixel-art tennis game built with [three.js](https://threejs.org/) (r128) and [Vite](https://vite.dev/).
 

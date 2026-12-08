@@ -39,16 +39,83 @@
 .brand h1 {
   animation: drop-in 0.5s steps(6) both;
 }
+/* Animated logo: the app icon's ball drops onto the line, squashes, kicks up chalk and flies
+   off (16-frame strip from scripts/icon/generate.py logo, 36x36 art pixels per frame).
+   Balatro-style juice on top: the whole badge sways and floats on its own slow loop, and
+   punches / wobbles on the impact frame. --logo-t is the strip's loop time. */
+.logo-sway {
+  display: block;
+  animation:
+    logo-sway 4.2s ease-in-out infinite,
+    logo-float 2.8s ease-in-out infinite;
+}
 .logo {
-  width: clamp(64px, 18vw, 96px);
-  height: auto;
+  --logo-t: 1.6s;
+  display: block;
+  width: calc(36px * 3);
+  aspect-ratio: 1;
+  background: 0 0 / 1600% 100% no-repeat;
+  background-position-x: calc(100% * 7 / 15); /* still frame (LOGO_STILL) when motion is off */
   image-rendering: pixelated;
   filter: drop-shadow(4px 4px 0 var(--ink));
-  animation: bob 1.6s steps(4) infinite;
+  animation:
+    logo-frames var(--logo-t) steps(16, jump-none) infinite,
+    logo-punch var(--logo-t) ease-out infinite;
 }
-@keyframes bob {
+@media (max-width: 480px) {
+  .logo {
+    width: calc(36px * 2);
+  }
+}
+@keyframes logo-frames {
+  from {
+    background-position-x: 0%;
+  }
+  to {
+    background-position-x: 100%;
+  }
+}
+/* the ball lands on frame 6 of 16 = 37.5% of the loop */
+@keyframes logo-punch {
+  0%,
+  37% {
+    scale: 1;
+    rotate: 0deg;
+  }
+  39% {
+    scale: 1.16 0.9;
+    rotate: -5deg;
+  }
+  45% {
+    scale: 0.95 1.06;
+    rotate: 3deg;
+  }
+  52% {
+    scale: 1.03 0.98;
+    rotate: -1.5deg;
+  }
+  60%,
+  100% {
+    scale: 1;
+    rotate: 0deg;
+  }
+}
+@keyframes logo-sway {
+  0%,
+  100% {
+    rotate: -4deg;
+  }
   50% {
-    transform: translateY(-4px);
+    rotate: 4deg;
+  }
+}
+@keyframes logo-float {
+  0%,
+  100% {
+    translate: 0 0;
+  }
+  50% {
+    translate: 0 -5px;
   }
 }
 @keyframes drop-in {
@@ -60,7 +127,7 @@
 h1 {
   margin: 0;
   font:
-    clamp(22px, 7.5vw, 40px)/1.15 'Press Start 2P',
+    clamp(20px, 7vw, 40px)/1.15 'Press Start 2P',
     monospace;
   color: var(--ball);
   text-align: center;
@@ -74,6 +141,42 @@ h1 {
 h1 em {
   font-style: normal;
   color: #fff;
+}
+/* "The AoB's" ribbon: a tilted orange pixel banner with notched ends, overlapping the
+   top of the big title. Outline = the ink element, face = ::before inset by one art pixel,
+   both cut to the same ribbon shape. */
+h1 small {
+  --notch: 0.9em;
+  position: relative;
+  z-index: 1;
+  isolation: isolate;
+  display: table;
+  margin: 0 auto -0.35em;
+  padding: 0.55em calc(var(--notch) + 0.6em) 0.5em;
+  font-size: 0.42em;
+  color: #fff;
+  background: var(--ink);
+  clip-path: polygon(0 0, 100% 0, calc(100% - var(--notch)) 50%, 100% 100%, 0 100%, var(--notch) 50%);
+  transform: rotate(-4deg);
+  text-shadow:
+    2px 0 0 var(--ink),
+    -2px 0 0 var(--ink),
+    0 2px 0 var(--ink),
+    0 -2px 0 var(--ink),
+    2px 2px 0 var(--ink);
+}
+h1 small::before {
+  content: '';
+  position: absolute;
+  inset: var(--u) calc(var(--u) * 1.5);
+  z-index: -1;
+  /* light top band, orange face, darker bottom band (hard stops = pixel shading) */
+  background: linear-gradient(
+    #ffb27a 0 var(--u),
+    var(--top) var(--u) calc(100% - 2 * var(--u)),
+    #c75a1c calc(100% - 2 * var(--u))
+  );
+  clip-path: polygon(0 0, 100% 0, calc(100% - var(--notch) + 2px) 50%, 100% 100%, 0 100%, calc(var(--notch) - 2px) 50%);
 }
 .coins {
   position: absolute;
