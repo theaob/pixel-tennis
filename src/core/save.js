@@ -116,7 +116,7 @@ export const racketOf = (id) =>
 /**
  * A player's stats with a racket in hand: pow, ctl and spin multiply.
  * rspin is the racket's spin alone, which shapes topspin dip and slice skid
- * (so characters keep their old feel with the neutral Classic racket).
+ * (1 = a standard frame; the starter wood is below that).
  */
 export function withRacket(r, k) {
   return Object.assign({}, r, {

@@ -566,6 +566,16 @@ button.alt {
 }
 .item .nm {
   min-width: 0;
+  flex: 1 1 0;
+}
+.era {
+  margin: 10px 0 5px;
+  font-size: 13px;
+  text-transform: uppercase;
+  opacity: 0.75;
+}
+.shopsec h3 + .era {
+  margin-top: 0;
 }
 .item small.rty {
   font-weight: 700;
@@ -604,7 +614,7 @@ button.alt {
 .rbars i.dn::after {
   background: #d2693a;
 }
-/* Classic's level, so trade-offs read at a glance */
+/* a standard frame's level (1.0), so trade-offs read at a glance */
 .rbars i::before {
   content: '';
   position: absolute;

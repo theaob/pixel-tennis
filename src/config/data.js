@@ -46,12 +46,18 @@ export const SHOT = {
 /** The four shots that have a button on the pad. */
 export const PAD_SHOTS = ['top', 'slice', 'lob', 'drop'];
 
+/** Racket eras, oldest first. Each era's rackets are better overall than the last era's. */
+export const ERAS = ['Wood', '60s steel', '80s graphite', '90s wide body', 'Modern'];
+
 /**
  * Pro shop catalogue. kind decides which slot it equips into; d is the short description.
  * Rackets also carry pow, spin and ctl multipliers that stack on the player's own stats
- * (pow = shot pace, spin = slice curve and topspin dip, ctl = accuracy). Classic is the
- * neutral 1/1/1 every profile owns; every other racket trades one stat for another, so
- * none beats another on all three (test/rackets.test.js checks this).
+ * (pow = shot pace, spin = slice curve and topspin dip, ctl = accuracy), where 1 is a
+ * standard frame. Rackets follow tennis history (era indexes ERAS): every profile starts
+ * with the weak wooden racket0, and each later era is a step up. Within an era the
+ * rackets trade one stat for another, so neither beats the other on all three
+ * (test/rackets.test.js checks both). Ids are not in shop order: racket0-3 are kept
+ * from older saves.
  */
 // prettier-ignore
 export const SHOP = [
@@ -59,13 +65,15 @@ export const SHOP = [
   { id: 'shirt1', kind: 'shirt', name: 'Mint kit', cost: 120, c: 0x3fe0a0 },
   { id: 'shirt2', kind: 'shirt', name: 'Royal kit', cost: 260, c: 0x5b5bff },
   { id: 'shirt3', kind: 'shirt', name: 'Gold kit', cost: 600, c: 0xffc21a },
-  { id: 'racket0', kind: 'racket', name: 'Classic', cost: 0, c: 0x2b2b55, d: 'Balanced', pow: 1, spin: 1, ctl: 1 },
-  { id: 'racket1', kind: 'racket', name: 'Flame', cost: 200, c: 0xff6a00, d: 'Power', pow: 1.15, spin: 0.95, ctl: 0.9 },
-  { id: 'racket2', kind: 'racket', name: 'Ice', cost: 380, c: 0x7fe7ff, d: 'Control', pow: 0.9, spin: 0.95, ctl: 1.22 },
-  { id: 'racket4', kind: 'racket', name: 'Feather', cost: 520, c: 0xf4ecd0, d: 'Touch', pow: 0.85, spin: 1.2, ctl: 1.12 },
-  { id: 'racket3', kind: 'racket', name: 'Neon', cost: 700, c: 0xff4f8b, d: 'Spin', pow: 0.95, spin: 1.38, ctl: 0.95 },
-  { id: 'racket5', kind: 'racket', name: 'Hammer', cost: 1000, c: 0x6b6b7a, d: 'Heavy hitter', pow: 1.3, spin: 0.85, ctl: 0.84 },
-  { id: 'racket6', kind: 'racket', name: 'Comet', cost: 1400, c: 0xb06bff, d: 'Attack', pow: 1.12, spin: 1.15, ctl: 0.9 },
+  { id: 'racket0', kind: 'racket', era: 0, name: 'Old wood', cost: 0, c: 0x9a6a3a, d: 'Starter', pow: 0.82, spin: 0.82, ctl: 0.82 },
+  { id: 'racket1', kind: 'racket', era: 1, name: 'Steel spring', cost: 150, c: 0x8a96a3, d: 'Power', pow: 1, spin: 0.86, ctl: 0.86 },
+  { id: 'racket7', kind: 'racket', era: 1, name: 'Alloy', cost: 180, c: 0xd8dde3, d: 'Control', pow: 0.88, spin: 0.88, ctl: 0.98 },
+  { id: 'racket2', kind: 'racket', era: 2, name: 'Big head', cost: 380, c: 0x7fe7ff, d: 'Control', pow: 0.9, spin: 0.9, ctl: 1.15 },
+  { id: 'racket4', kind: 'racket', era: 2, name: 'Graphite', cost: 420, c: 0x2b2b55, d: 'All-round', pow: 1.04, spin: 0.96, ctl: 0.96 },
+  { id: 'racket5', kind: 'racket', era: 3, name: 'Wide body', cost: 700, c: 0xff6a00, d: 'Power', pow: 1.22, spin: 0.95, ctl: 0.9 },
+  { id: 'racket8', kind: 'racket', era: 3, name: 'Mid plus', cost: 760, c: 0xf4ecd0, d: 'Touch', pow: 0.95, spin: 1.05, ctl: 1.2 },
+  { id: 'racket3', kind: 'racket', era: 4, name: 'Poly spin', cost: 1100, c: 0xff4f8b, d: 'Spin', pow: 1, spin: 1.38, ctl: 0.96 },
+  { id: 'racket6', kind: 'racket', era: 4, name: 'Carbon tour', cost: 1300, c: 0xb06bff, d: 'Attack', pow: 1.14, spin: 1.12, ctl: 1.06 },
   { id: 'court0', kind: 'court', name: 'Hard court', cost: 0, c: 0x3a6fd6, d: 'Even bounce' },
   { id: 'court1', kind: 'court', name: 'Red clay', cost: 300, c: 0xd2693a, d: 'Slow, high bounce' },
   { id: 'court2', kind: 'court', name: 'Lawn', cost: 450, c: 0x5cbf4a, d: 'Fast, low bounce' },
