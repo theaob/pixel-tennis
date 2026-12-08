@@ -75,16 +75,41 @@ h1 em {
   font-style: normal;
   color: #fff;
 }
-/* "The AoB's" sits above the title like a signature: smaller, in the white of the em */
+/* "The AoB's" ribbon: a tilted orange pixel banner with notched ends, overlapping the
+   top of the big title. Outline = the ink element, face = ::before inset by one art pixel,
+   both cut to the same ribbon shape. */
 h1 small {
+  --notch: 0.9em;
+  position: relative;
+  z-index: 1;
+  isolation: isolate;
   display: table;
-  margin: 0 auto 0.5em;
-  padding: 4px 6px 3px;
-  font-size: 0.45em;
+  margin: 0 auto -0.35em;
+  padding: 0.55em calc(var(--notch) + 0.6em) 0.5em;
+  font-size: 0.42em;
   color: #fff;
   background: var(--ink);
-  box-shadow: 3px 3px 0 rgba(27, 21, 48, 0.45);
-  text-shadow: none;
+  clip-path: polygon(0 0, 100% 0, calc(100% - var(--notch)) 50%, 100% 100%, 0 100%, var(--notch) 50%);
+  transform: rotate(-4deg);
+  text-shadow:
+    2px 0 0 var(--ink),
+    -2px 0 0 var(--ink),
+    0 2px 0 var(--ink),
+    0 -2px 0 var(--ink),
+    2px 2px 0 var(--ink);
+}
+h1 small::before {
+  content: '';
+  position: absolute;
+  inset: var(--u) calc(var(--u) * 1.5);
+  z-index: -1;
+  /* light top band, orange face, darker bottom band (hard stops = pixel shading) */
+  background: linear-gradient(
+    #ffb27a 0 var(--u),
+    var(--top) var(--u) calc(100% - 2 * var(--u)),
+    #c75a1c calc(100% - 2 * var(--u))
+  );
+  clip-path: polygon(0 0, 100% 0, calc(100% - var(--notch) + 2px) 50%, 100% 100%, 0 100%, calc(var(--notch) - 2px) 50%);
 }
 .coins {
   position: absolute;
