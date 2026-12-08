@@ -33,6 +33,11 @@
         <span id="rally"></span>
         <div class="eb op" id="oEb"><i id="oE"></i></div>
       </div>
+      <div id="tut" hidden>
+        <div class="tuthead"><span id="tutStep">1/8</span><b id="tutTitle"></b><button id="tutSkip">Skip</button></div>
+        <p id="tutTxt"></p>
+        <div class="tutfoot"><span class="pips" id="tutPips"></span><span id="tutMsg"></span></div>
+      </div>
     </div>
     <div id="coach" hidden><span id="coachTxt"></span></div>
     <div id="pad" hidden>
@@ -102,45 +107,19 @@
       </div>
     </section>
 
-    <section id="help" class="ov dim" hidden>
+    <section id="tutDone" class="ov dim" hidden>
       <div class="card">
-        <h2>How to play</h2>
-        <div class="shots">
-          <div>
-            <span class="k" style="background: var(--top)">TOP</span>
-            <p><b>Topspin</b>Fast, dips over the net and kicks up high.</p>
-          </div>
-          <div>
-            <span class="k" style="background: var(--slice)">SLICE</span>
-            <p><b>Slice</b>Floats low and curves wide. Bounces low.</p>
-          </div>
-          <div>
-            <span class="k" style="background: var(--lob)">LOB</span>
-            <p><b>Lob</b>High and deep, over a player rushing the net.</p>
-          </div>
-          <div>
-            <span class="k" style="background: var(--drop)">DROP</span>
-            <p><b>Drop</b>Short and soft, dies near the net.</p>
-          </div>
-        </div>
-        <ul class="rules">
-          <li>
-            <b>Press early to charge.</b> Tap a shot before the ball reaches you; the longer it charges, the harder and
-            more accurate it is. You move slower while charging.
-          </li>
-          <li>
-            <b>Hot spots.</b> Weak returns leave a glowing circle. Stand in it and use the shot of the same colour for a
-            hot shot.
-          </li>
-          <li><b>Star spots</b> mark high balls: press any shot to jump-smash.</li>
-          <li>
-            <b>Super.</b> Good shots fill your meter. When full, tap SUPER as the ball comes, then drag on their court
-            to aim.
-          </li>
-          <li><b>Their super</b> knocks you over unless you are charged when it arrives.</li>
-          <li>Hold the stick sideways when you hit to aim. Games use golden point at deuce; first to 2 games wins.</li>
+        <h2>You're ready!</h2>
+        <ul class="recap">
+          <li>A match is first to <b>2 games</b>. At deuce, the next point wins.</li>
+          <li>Beat each world tour player to unlock them.</li>
+          <li>Want to run around yourself? Set <b>Move: stick</b> in the pause menu.</li>
         </ul>
-        <button class="big" id="helpOk">GOT IT</button>
+        <button class="big" id="tutGo">PLAY MATCH</button>
+        <div class="btns two">
+          <button id="tutAgain">Again</button>
+          <button id="tutMenu" class="alt">Menu</button>
+        </div>
       </div>
     </section>
 

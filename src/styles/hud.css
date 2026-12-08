@@ -327,3 +327,111 @@
 #toast.go {
   animation: ban 2.2s steps(12) forwards;
 }
+/* ---------- tutorial: lesson card under the HUD, pad buttons still to try ---------- */
+#hud.tut .sc,
+#hud.tut .eb.op,
+#hud.tut .spacer {
+  visibility: hidden;
+}
+#tut {
+  width: min(460px, 100%);
+  margin: 10px auto 0;
+  background: var(--paper);
+  border: 3px solid var(--ink);
+  box-shadow: 4px 4px 0 var(--ink);
+  padding: 8px 10px 9px;
+  min-height: 132px;
+  display: flex;
+  flex-direction: column;
+}
+#tut.go {
+  animation: drop-in 0.35s steps(5) both;
+}
+.tuthead {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+#tutStep {
+  font:
+    10px 'Press Start 2P',
+    monospace;
+  background: var(--ink);
+  color: var(--ball);
+  padding: 4px 5px;
+}
+#tutTitle {
+  flex: 1;
+  font:
+    13px/1.3 'Press Start 2P',
+    monospace;
+}
+#tutSkip {
+  pointer-events: auto;
+  min-height: 34px;
+  padding: 4px 10px;
+  font-size: 15px;
+}
+#tutTxt {
+  margin: 6px 0;
+  font-size: 16px;
+  line-height: 1.3;
+  flex: 1;
+}
+.tutfoot {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-height: 22px;
+}
+.pips {
+  display: flex;
+  gap: 5px;
+  flex: none;
+}
+.pips i {
+  width: 14px;
+  height: 14px;
+  border: 2px solid var(--ink);
+  background: #fff;
+}
+.pips i.on {
+  background: var(--mint);
+}
+.pips i.chip {
+  width: auto;
+  height: auto;
+  padding: 1px 4px;
+  font:
+    700 11px 'Pixelify Sans',
+    sans-serif;
+  font-style: normal;
+  color: var(--ink);
+  opacity: 0.55;
+}
+.pips i.chip.on {
+  background: var(--c);
+  color: #fff;
+  opacity: 1;
+  text-shadow: 1px 1px 0 var(--ink);
+}
+#tutMsg {
+  font-weight: 700;
+  font-size: 15px;
+  line-height: 1.2;
+}
+#tutMsg.good {
+  color: #14905e;
+}
+#tutMsg.bad {
+  color: #c2185b;
+}
+.sb.try {
+  animation: try 0.5s steps(2) infinite;
+}
+@keyframes try {
+  50% {
+    outline: 4px dashed #fff;
+    outline-offset: 3px;
+  }
+}

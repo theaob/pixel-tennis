@@ -12,6 +12,7 @@ import { shoot, planFor } from './physics.js';
 import { me, opp } from './players.js';
 import { aiPickIntent, oppSpeed } from './ai.js';
 import { addCh } from './progress.js';
+import { tutEvent } from './tutorial.js';
 
 /**
  * Send the ball from its current position to (tx, tz).
@@ -40,10 +41,11 @@ export function launch(who, tx, tz, T, sp, o = {}) {
     G.pContact = true;
     G.plan = null;
     G.incomingSuper = false;
-    G.oppPlan = planFor(-1);
+    G.oppPlan = G.tut ? null : planFor(-1); // the tutorial coach lets the ball go
     G.oppMoveAt = G.t + Math.max(0.06, 0.22 - G.lv * 0.02);
     G.aiIntent = aiPickIntent();
     const op = G.oppPlan;
+    // (op is null in the tutorial)
     // the AI may go for an overhead if it can get there in time
     if (op && op.smash && Math.random() < 0.5 + G.lv * 0.05) {
       const dd = Math.hypot(opp.pos.x - op.smash.p.x - 0.95, opp.pos.z - op.smash.p.z);
@@ -75,7 +77,7 @@ export function playerContact() {
   const armed = G.armed;
   const y = b.p.y;
   // auto-move players get a soft "bunt" return if they did not press anything
-  const assist = (S.auto || G.demo) && !armed && (G.demo || b.v.length() < 17);
+  const assist = (S.auto || G.demo) && !G.tut && !armed && (G.demo || b.v.length() < 17);
   if (y < 0.1 || y > (armed || G.focus ? 3.4 : 2.4)) return;
   if (!armed && !G.focus && !assist) return;
   G.pContact = true;
@@ -89,7 +91,8 @@ export function playerContact() {
     snd(90, 0.25, 'sawtooth', 0.07);
     buzz(60);
     G.armed = null;
-    if (isMatch() && S.hits < 40) coach('Charge early to block a super');
+    if (isMatch() && !G.tut && S.hits < 40) coach('Charge early to block a super');
+    tutEvent({ kind: 'knocked' });
     return;
   }
 
@@ -128,6 +131,7 @@ export function playerContact() {
   else if (type !== 'super' && type !== 'bunt') T = (T * (1 - 0.28 * charge)) / st.pow;
   if (hot) T *= 0.78;
   if (b.p.y < 0.35) b.p.y = 0.35;
+  const blocked = G.incomingSuper && !G.focus;
   launch('p', tx, tz, T, sp, {
     kind: type === 'super' ? 'super' : hot ? 'hot' : type === 'bunt' ? 'bunt' : '',
     spin: (st.spin || 1) * (hot ? 1.5 : 1),
@@ -139,6 +143,7 @@ export function playerContact() {
   G.armed = null;
   G.spot = null;
   G.lastPType = type;
+  tutEvent({ type, charge, hot, blocked, kind: 'shot', aimed: Math.abs(sv.x) > 0.3 });
   if (type === 'super') {
     G.focus = false;
     G.ts = 1;

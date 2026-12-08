@@ -1,4 +1,4 @@
-/* Overlay screens: start screen, cards, buttons, shop, daily bonus, help, loading. */
+/* Overlay screens: start screen, cards, buttons, shop, daily bonus, tutorial done, loading. */
 .ov {
   position: fixed;
   inset: 0;
@@ -416,42 +416,12 @@ button.alt {
 .item.locked {
   opacity: 0.6;
 }
-.shots {
-  display: grid;
-  gap: 8px;
-  margin: 6px 0 12px;
-}
-.shots div {
-  display: grid;
-  grid-template-columns: 44px minmax(0, 1fr);
-  gap: 10px;
-  align-items: center;
-}
-.shots span.k {
-  width: 44px;
-  height: 44px;
-  border-radius: 50%;
-  border: 3px solid var(--ink);
-  display: grid;
-  place-items: center;
-  color: #fff;
-  font: 700 12px 'Pixelify Sans';
-  text-shadow: 1px 1px 0 var(--ink);
-}
-.shots p {
-  margin: 0;
-  font-size: 16px;
-  line-height: 1.25;
-}
-.shots p b {
-  display: block;
-}
-.rules {
-  margin: 0 0 6px;
+.recap {
+  margin: 0 0 12px;
   padding-left: 20px;
   font-size: 16px;
 }
-.rules li {
+.recap li {
   margin: 5px 0;
 }
 #loading {

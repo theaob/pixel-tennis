@@ -12,6 +12,7 @@ src/
   config/
     court.js          court dimensions, ball radius, DT, gravity
     data.js           roster, shots, shop, court surfaces, challenges (balance lives here)
+    tutorial.js       tutorial lessons: text, what counts as a good rep, hints
   core/
     util.js           $, clamp, lerp, rnd, hex, ease, show/hide
     save.js           S (saved profile), load/save, daily streak, roster lookups
@@ -29,6 +30,7 @@ src/
     replay.js         Eagle Eye close-call replay
     progress.js       daily challenge progress
     tick.js           one simulation step: ball, contacts, movement
+    tutorial.js       interactive tutorial: coach feeds, lesson card, events from serve/hitting/match
   render/
     scene.js          renderer, scene, camera, lights, toon mesh helpers
     court.js          court, net, walls, trees, clouds; court recolouring
@@ -43,7 +45,7 @@ src/
   ui/
     feedback.js       judge, banner, toast, coach
     hud.js            score, meters, pad highlights, coaching line
-    screens.js        start screen, player picker, help, daily, shop, pause, result
+    screens.js        start screen, player picker, tutorial buttons, daily, shop, pause, result
   styles/             CSS split by area, imported in order by main.css
 test/                 Vitest unit tests for pure logic
 ```
@@ -66,3 +68,6 @@ test/                 Vitest unit tests for pure logic
 - A new player, shop item or court: add a row in `config/data.js`.
 - A new shot: add it to `SHOT`, a button in `index.html` with `data-s="<name>"`, a colour in `styles/theme.css`.
 - A new screen: markup in `index.html`, logic and wiring in `ui/screens.js`.
+- A new tutorial lesson: add a step to `config/tutorial.js` (and a feed type in `game/tutorial.js` if it needs one).
+  The tutorial is a match with `G.tut` set: nothing is scored, the coach never returns the ball, and
+  `tutEvent()` reports serves, shots, knock-downs and misses to the current lesson.
