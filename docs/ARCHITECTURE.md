@@ -32,7 +32,7 @@ src/
   render/
     scene.js          renderer, scene, camera, lights, toon mesh helpers
     court.js          court, net, walls, trees, clouds; court recolouring
-    crowd.js          stands and instanced spectators that cheer at the end of a point
+    crowd.js          stands and spectators: follow the ball, cheer points, gasp at close calls
     characters.js     character model and body animation
     effects.js        ball, trail, decals, puffs, flash, charge glow
     camera.js         resize, fitted camera for matches and the start screen demo
