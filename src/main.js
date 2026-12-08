@@ -24,6 +24,7 @@ import { startDemo } from './game/match.js';
 import { replayUpdate } from './game/replay.js';
 import { initInput } from './input/input.js';
 import { initScreens, menu, dailyPanel, applyLook } from './ui/screens.js';
+import { applySkin } from './ui/skin.js';
 import { beginStep } from './game/tutorial.js';
 import { me } from './game/players.js';
 
@@ -60,6 +61,7 @@ function frame(now) {
 
 /** Boot. `hot` carries saved state across the artifact host's hot reloads (if any). */
 function start(hot) {
+  applySkin();
   load(hot);
   window.claude?.hot?.snapshot?.(() => ({ save: S }));
   const amt = dailyCheck();

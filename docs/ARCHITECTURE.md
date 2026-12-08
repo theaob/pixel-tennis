@@ -46,6 +46,7 @@ src/
     feedback.js       judge, banner, toast, coach
     hud.js            score, meters, pad highlights, coaching line
     screens.js        start screen, player picker, tutorial buttons, daily, shop, pause, result
+    skin.js           pixel-art UI skin: frames, shot balls, coins as SVG data URLs in CSS vars
   styles/             CSS split by area, imported in order by main.css
 test/                 Vitest unit tests for pure logic
 ```
@@ -66,7 +67,10 @@ test/                 Vitest unit tests for pure logic
 ## Adding things
 
 - A new player, shop item or court: add a row in `config/data.js`.
-- A new shot: add it to `SHOT`, a button in `index.html` with `data-s="<name>"`, a colour in `styles/theme.css`.
+- A new shot: add it to `SHOT`, a button in `index.html` with `data-s="<name>"`, a colour in `styles/theme.css`
+  and a ball in `BALLS` in `ui/skin.js`.
+- A framed UI element: add its selector to the frame list in `styles/theme.css`, then set `--fr: var(--fr-<name>)`
+  (a frame from `FRAMES` in `ui/skin.js`) and, if it is not 2 rings thick, `--k`.
 - A new screen: markup in `index.html`, logic and wiring in `ui/screens.js`.
 - A new tutorial lesson: add a step to `config/tutorial.js` (and a feed type in `game/tutorial.js` if it needs one).
   The tutorial is a match with `G.tut` set: nothing is scored, the coach never returns the ball, and
