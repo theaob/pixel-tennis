@@ -53,9 +53,14 @@
   min-height: 40px;
   width: 44px;
   padding: 0;
-  font:
-    14px 'Press Start 2P',
-    monospace;
+  display: grid;
+  place-items: center;
+}
+/* pause icon: two plain bars (the pixel font's "II" has serifs) */
+#pauseBtn i {
+  width: calc(6 * var(--u));
+  height: calc(5 * var(--u));
+  background: linear-gradient(90deg, var(--ink) 0 calc(2 * var(--u)), transparent 0 calc(4 * var(--u)), var(--ink) 0);
 }
 .nrg {
   display: flex;
@@ -120,14 +125,24 @@
   line-height: 1.25;
   max-width: 520px;
 }
+/* Pad: a zero-height strip along the bottom. The four shots sit together bottom-right;
+   SUPER sits bottom-left in portrait (so the right side stays clear) and above the shots in landscape. */
 #pad {
   position: fixed;
+  left: max(12px, env(safe-area-inset-left, 0px));
   right: max(12px, env(safe-area-inset-right, 0px));
   bottom: calc(env(safe-area-inset-bottom, 0px) + 14px);
-  width: 252px;
-  height: 236px;
+  height: 0;
   z-index: 4;
   pointer-events: none;
+}
+#shots {
+  position: absolute;
+  right: 0;
+  bottom: 0;
+  width: 182px;
+  height: 182px;
+  transform-origin: bottom right;
 }
 /* Shot buttons are pixel tennis balls in the shot's colour (22 art pixels across, --pu each). */
 .sb {
@@ -162,37 +177,38 @@
 }
 .sb.top {
   right: 0;
-  bottom: 70px;
+  bottom: 22px;
   width: 88px;
   height: 88px;
   --ball-img: var(--px-sb-top);
 }
 .sb.slice {
   right: 94px;
-  bottom: 4px;
+  bottom: 0;
   width: 88px;
   height: 88px;
   --ball-img: var(--px-sb-slice);
 }
 .sb.lob {
-  right: 104px;
-  bottom: 108px;
+  right: 11px;
+  bottom: 116px;
   width: 66px;
   height: 66px;
   --pu: 3px;
   --ball-img: var(--px-sb-lob);
 }
 .sb.drop {
-  right: 186px;
-  bottom: 96px;
+  right: 105px;
+  bottom: 94px;
   width: 66px;
   height: 66px;
   --pu: 3px;
   --ball-img: var(--px-sb-drop);
 }
 .sb.super {
-  right: 4px;
-  bottom: 170px;
+  left: 0;
+  bottom: 0;
+  transform-origin: bottom left;
   width: 66px;
   height: 66px;
   --pu: 3px;
@@ -213,6 +229,14 @@
 .sb.hot::after,
 .sb.super:not([disabled])::after {
   animation: ring 0.3s steps(2) infinite;
+}
+@media (orientation: landscape) {
+  .sb.super {
+    left: auto;
+    right: 4px;
+    bottom: 186px;
+    transform-origin: bottom right;
+  }
 }
 @keyframes ring {
   50% {

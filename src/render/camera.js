@@ -81,11 +81,11 @@ function fitRect(demo, W, H, port) {
     return { l: 10, r: W - 10, t, b };
   }
   const tb = rectOf('hud').bottom;
-  const pr = rectOf('pad');
+  const pr = rectOf('shots');
   // leave room for coaching tips while learning (the tutorial card is inside #hud)
   const top = tb + (S.hits < 80 && !$('hud').classList.contains('tut') ? 46 : 8);
   return port
-    ? { l: 10, r: W - 10, t: top, b: Math.max(top + 200, pr.top + pr.height * 0.38) }
+    ? { l: 10, r: W - 10, t: top, b: Math.max(top + 200, pr.top + pr.height * 0.2) }
     : { l: 14, r: Math.max(W * 0.5, pr.left - 8), t: top, b: H - 10 };
 }
 
