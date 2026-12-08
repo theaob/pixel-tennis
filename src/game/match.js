@@ -2,6 +2,7 @@
 import { PTS, GAMES_TO_WIN } from '../config/data.js';
 import { $, show, hide } from '../core/util.js';
 import { S, save, oppFor, charOf } from '../core/save.js';
+import { nationTag } from '../ui/flags.js';
 import { snd, buzz } from '../core/audio.js';
 import { ballM, mark, puff, trailPos } from '../render/effects.js';
 import { banner, toast, coach } from '../ui/feedback.js';
@@ -76,8 +77,8 @@ export function startMatch() {
   G.gameServer = 'p';
   G.server = 'p';
   G.m = { coins: 0, hot: 0, supers: 0, best: 0, charged: 0 };
-  $('pName').textContent = ST.p.n.toUpperCase();
-  $('oName').textContent = G.opp.n.toUpperCase();
+  $('pName').innerHTML = ST.p.n.toUpperCase() + nationTag(ST.p, { code: false });
+  $('oName').innerHTML = nationTag(G.opp, { code: false }) + G.opp.n.toUpperCase();
   ['hud', 'pad'].forEach(show);
   ['menu', 'result', 'tutDone'].forEach(hide);
   setupPoint();

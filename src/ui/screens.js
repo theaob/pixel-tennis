@@ -10,6 +10,7 @@ import { setMe } from '../game/players.js';
 import { startMatch, startDemo } from '../game/match.js';
 import { startTutorial, skipTutorial, initTutorialInput } from '../game/tutorial.js';
 import { toast } from './feedback.js';
+import { nationTag } from './flags.js';
 import logoUrl from '../assets/logo-anim.png';
 
 /* ---------- player picker ---------- */
@@ -31,7 +32,7 @@ let pickI = 0;
 function renderPick() {
   const r = ROSTER[pickI];
   const own = S.unlocked.includes(r.id);
-  $('cName').textContent = r.n;
+  $('cName').innerHTML = r.n + nationTag(r);
   $('cType').textContent = r.type + (r.spin ? ' · extra spin' : '');
   const a = $('ava');
   a.style.background = own ? hex(r.c) : '#8a8499';
@@ -57,7 +58,8 @@ export function menu() {
   const lap = S.stage % TOUR.length;
   $('mStage').textContent = lap + 1 + '/' + TOUR.length;
   $('dots').innerHTML = TOUR.map((_, i) => `<i class="${i < lap ? 'done' : i === lap ? 'now' : ''}"></i>`).join('');
-  $('mOpp').textContent = oppFor(S.stage).full;
+  const o = oppFor(S.stage);
+  $('mOpp').innerHTML = o.full + nationTag(o);
   const c = CHALLENGES[S.ch.i];
   $('chName').textContent = 'Daily: ' + c.n;
   $('chTxt').textContent = S.ch.done ? '✓' : S.ch.prog + '/' + c.goal;
@@ -140,7 +142,8 @@ export function showResult(won, lines, unlocked) {
   const c = CHALLENGES[S.ch.i];
   const row = (k, v) => `<div class="row stat"><span>${k}</span><b>${v}</b></div>`;
   $('rTitle').textContent = won ? 'Victory!' : 'So close!';
-  $('rSub').textContent = (won ? 'You beat ' : 'You lost to ') + G.opp.full + ', ' + G.pg + '–' + G.og;
+  $('rSub').innerHTML =
+    (won ? 'You beat ' : 'You lost to ') + G.opp.full + nationTag(G.opp) + ' · ' + G.pg + '–' + G.og;
   $('rLines').innerHTML =
     row('<span class="coin"></span>Coins', '+' + total) +
     row('Longest rally', G.m.best) +
