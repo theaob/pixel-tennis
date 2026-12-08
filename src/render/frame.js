@@ -29,7 +29,7 @@ import {
   updateFlash,
   updatePuffs,
 } from './effects.js';
-import { CAM, FIT, fitCamera, unfit } from './camera.js';
+import { FIT, fitCamera, unfit } from './camera.js';
 import { G, ballIncoming } from '../game/state.js';
 import { me, opp } from '../game/players.js';
 import { umpFrame } from '../game/umpire.js';
@@ -37,7 +37,6 @@ import { RP } from '../game/replay.js';
 import { uiFrame } from '../ui/hud.js';
 
 const tmpV = new THREE.Vector3();
-let camA = 0; // menu orbit angle
 let blink = 0; // running clock for pulses and blinking
 
 /** Charge 0..1 of an armed shot (full after 0.8 s). */
@@ -159,20 +158,11 @@ function cameraFrame(rdt) {
     const k = ease(clamp(RP.t / 0.7, 0, 1));
     camera.position.lerpVectors(RP.from, RP.cam, k);
     camera.lookAt(tmpV.lerpVectors(RP.lookFrom, RP.look, k));
-  } else if (G.mode === 'play' || G.mode === 'result') {
-    if (!FIT.on) fitCamera();
+  } else {
+    // match, result and the start screen demo all use the fitted broadcast view
+    const demo = G.mode === 'demo';
+    if (!FIT.on || FIT.demo !== demo) fitCamera(demo);
     camera.position.copy(FIT.pos);
     camera.lookAt(FIT.look.x + rnd(-sh, sh), FIT.look.y + rnd(-sh, sh), FIT.look.z);
-  } else {
-    // menu demo: slow orbit
-    if (FIT.on) {
-      unfit();
-      camera.fov = CAM.fov;
-      camera.updateProjectionMatrix();
-    }
-    camA += rdt * 0.06;
-    const r = CAM.z * 0.92;
-    camera.position.set(Math.sin(camA) * r * 0.5, CAM.y * 0.8, Math.cos(camA) * r * 0.5 + r * 0.55);
-    camera.lookAt(0, 0.5, 0);
   }
 }

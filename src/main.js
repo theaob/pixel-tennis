@@ -15,7 +15,7 @@ import './render/effects.js';
 import { DT } from './config/court.js';
 import { hide } from './core/util.js';
 import { S, load, dailyCheck } from './core/save.js';
-import { CAM, resize } from './render/camera.js';
+import { CAM, FIT, resize } from './render/camera.js';
 import { animate } from './render/frame.js';
 import { G } from './game/state.js';
 import { tick } from './game/tick.js';
@@ -63,6 +63,8 @@ function start(hot) {
   initInput();
   initScreens();
   addEventListener('resize', resize);
+  // the title font changes the logo block's height once it loads: refit the court under it
+  document.fonts?.ready.then(() => (FIT.on = false));
   resize();
   applyLook();
   startDemo();
@@ -75,7 +77,7 @@ function start(hot) {
 
 if (import.meta.env.DEV) {
   // handy in the browser console while developing: pixelRally.G, pixelRally.S
-  window.pixelRally = { G, S };
+  window.pixelRally = { G, S, FIT, camera };
 }
 
 if (window.claude?.hot?.ready) window.claude.hot.ready(start);

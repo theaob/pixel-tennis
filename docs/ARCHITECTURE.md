@@ -8,6 +8,7 @@ deliberately and re-check the look).
 index.html            markup for the HUD, pad and screens
 src/
   main.js             boot + game loop (fixed 120 Hz simulation, render every frame)
+  assets/logo.png     start screen logo (the round app icon from scripts/icon)
   config/
     court.js          court dimensions, ball radius, DT, gravity
     data.js           roster, shots, shop, court surfaces, challenges (balance lives here)
@@ -33,7 +34,7 @@ src/
     court.js          court, net, walls, trees, clouds; court recolouring
     characters.js     character model and body animation
     effects.js        ball, trail, decals, puffs, flash, charge glow
-    camera.js         resize, fitted match camera, menu orbit values
+    camera.js         resize, fitted camera for matches and the start screen demo
     frame.js          per-frame visuals and camera driven by G
   input/
     controls.js       stick/key state, stickVec()
@@ -41,7 +42,7 @@ src/
   ui/
     feedback.js       judge, banner, toast, coach
     hud.js            score, meters, pad highlights, coaching line
-    screens.js        menu, picker, help, daily, shop, pause, result
+    screens.js        start screen, player picker, help, daily, shop, pause, result
   styles/             CSS split by area, imported in order by main.css
 test/                 Vitest unit tests for pure logic
 ```

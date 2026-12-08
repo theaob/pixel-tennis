@@ -1,4 +1,4 @@
-/* Overlay screens: menu, cards, buttons, shop, daily bonus, help, loading. */
+/* Overlay screens: start screen, cards, buttons, shop, daily bonus, help, loading. */
 .ov {
   position: fixed;
   inset: 0;
@@ -18,13 +18,50 @@
   background: rgba(27, 21, 48, 0.62);
   justify-content: center;
 }
+/* ---------- start screen: logo on top, demo rally in the middle, actions at the bottom ---------- */
+.ov.start {
+  background: linear-gradient(
+    rgba(27, 21, 48, 0.35),
+    rgba(27, 21, 48, 0) 22%,
+    rgba(27, 21, 48, 0) 62%,
+    rgba(27, 21, 48, 0.7)
+  );
+}
+.brand {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 8px;
+}
+.brand h1 {
+  animation: drop-in 0.5s steps(6) both;
+}
+.logo {
+  width: clamp(64px, 18vw, 96px);
+  height: auto;
+  image-rendering: pixelated;
+  filter: drop-shadow(4px 4px 0 var(--ink));
+  animation: bob 1.6s steps(4) infinite;
+}
+@keyframes bob {
+  50% {
+    transform: translateY(-4px);
+  }
+}
+@keyframes drop-in {
+  from {
+    transform: translateY(-40px);
+    opacity: 0;
+  }
+}
 h1 {
-  margin: 4px 0 0;
+  margin: 0;
   font:
-    clamp(28px, 8.5vw, 44px)/1.15 'Press Start 2P',
+    clamp(22px, 7.5vw, 40px)/1.15 'Press Start 2P',
     monospace;
   color: var(--ball);
   text-align: center;
+  white-space: nowrap;
   text-shadow:
     4px 4px 0 var(--ink),
     -3px -3px 0 var(--ink),
@@ -34,6 +71,51 @@ h1 {
 h1 em {
   font-style: normal;
   color: #fff;
+}
+.coins {
+  position: absolute;
+  top: calc(env(safe-area-inset-top, 0px) + 14px);
+  right: max(14px, env(safe-area-inset-right, 0px));
+  padding: 4px 10px;
+  background: var(--paper);
+  border: 3px solid var(--ink);
+  box-shadow: 3px 3px 0 var(--ink);
+  font:
+    12px 'Press Start 2P',
+    monospace;
+}
+.foot {
+  width: min(400px, 100%);
+  display: grid;
+  gap: 10px;
+}
+.next,
+.chal {
+  color: #fff;
+  text-align: center;
+  font-size: 17px;
+  text-shadow: 2px 2px 0 var(--ink);
+}
+.chal {
+  font-size: 15px;
+  opacity: 0.9;
+}
+.next .dots {
+  max-width: 220px;
+  margin: 6px auto 0;
+}
+.next .dots i {
+  height: 9px;
+}
+.foot .btns {
+  margin-top: 0;
+}
+button.wide {
+  width: 100%;
+  margin-top: 10px;
+}
+.unlock {
+  color: #b0204f;
 }
 .card {
   width: min(440px, 100%);
@@ -385,9 +467,6 @@ button.alt {
   z-index: 20;
 }
 @media (max-height: 780px) {
-  h1 {
-    font-size: 24px;
-  }
   .box {
     margin: 8px 0;
     padding: 8px 10px;

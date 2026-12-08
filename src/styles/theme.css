@@ -3,7 +3,7 @@
    PICTURE the live 3D court itself, full screen, playing a demo rally behind the menu
    COLOUR court blue, lawn green, ink #1b1530, paper #fff6dc, shot colours orange/blue/purple/mint, pink super
    TYPE Press Start 2P for score and title + Pixelify Sans for text
-   LAYOUT full-bleed canvas; score on top; floating stick anywhere, shot pad bottom-right; menu as bottom sheet */
+   LAYOUT full-bleed canvas; score on top; floating stick anywhere, shot pad bottom-right; start screen = logo on top, actions at the bottom, demo in between */
 :root {
   --ink: #1b1530;
   --paper: #fff6dc;

@@ -53,13 +53,30 @@
     <div id="banner"><span id="bannerTxt"></span></div>
     <div id="toast"></div>
 
-    <section id="menu" class="ov" hidden>
-      <h1>PIXEL<br /><em>RALLY</em></h1>
-      <div class="card">
-        <div class="row">
-          <div class="stat"><span class="coin"></span><b id="mCoins">0</b></div>
-          <div class="stat">Best rally <b id="mBest">0</b></div>
+    <section id="menu" class="ov start" hidden>
+      <header class="brand" id="brand">
+        <img class="logo" id="logo" alt="" width="96" height="96" />
+        <h1>PIXEL <em>RALLY</em></h1>
+      </header>
+      <div class="coins"><span class="coin"></span><b id="mCoins">0</b></div>
+      <div class="foot" id="menuFoot">
+        <div class="next">
+          Match <b id="mStage">1/8</b> · vs <b id="mOpp">Rae</b>
+          <div class="dots" id="dots"></div>
         </div>
+        <button class="big" id="playBtn">PLAY</button>
+        <div class="btns">
+          <button id="playerBtn" class="alt">Player</button>
+          <button id="shopBtn" class="alt">Shop</button>
+          <button id="helpBtn" class="alt">Help</button>
+        </div>
+        <div class="chal" id="chal"><span id="chName"></span> <b id="chTxt"></b></div>
+      </div>
+    </section>
+
+    <section id="players" class="ov dim" hidden>
+      <div class="card">
+        <h2>Player</h2>
         <div class="box">
           <div class="pick">
             <button id="prevChar" aria-label="Previous player">&lt;</button>
@@ -77,25 +94,11 @@
             <button id="nextChar" aria-label="Next player">&gt;</button>
           </div>
         </div>
-        <div class="box">
-          <div class="lbl" id="mStage">World tour · match 1 of 8</div>
-          <div class="dots" id="dots"></div>
-          <div class="vs">Next: <b id="mOpp">Rae</b> <span class="small" id="mOppType"></span></div>
+        <div class="row small">
+          <span>Best rally <b id="mBest">0</b></span
+          ><span id="streakTxt">Day 1 streak</span>
         </div>
-        <button class="big" id="playBtn">PLAY</button>
-        <div class="daily">
-          <div class="row">
-            <span class="lbl">Daily challenge · <span id="chTxt"></span></span
-            ><span class="lbl" id="chReward">+100 coins</span>
-          </div>
-          <div class="n" id="chName"></div>
-          <div class="bar"><i id="chBar"></i></div>
-        </div>
-        <div class="btns">
-          <button id="helpBtn" class="alt">How to play</button>
-          <button id="shopBtn">Pro shop</button>
-          <button id="streakBtn" class="alt">Day 1</button>
-        </div>
+        <button class="big" id="playersOk" style="margin-top: 12px">DONE</button>
       </div>
     </section>
 
@@ -157,13 +160,8 @@
         <h2 id="rTitle">Victory!</h2>
         <div class="stat" id="rSub"></div>
         <div class="box" id="rLines"></div>
-        <div class="daily">
-          <div class="lbl">Daily challenge</div>
-          <div class="n" id="rChName"></div>
-          <div class="bar"><i id="rChBar"></i></div>
-        </div>
-        <button class="big" id="rNext" style="margin-top: 12px">NEXT MATCH</button>
-        <div class="btns two"><button id="rMenu">Menu</button><button id="rShop" class="alt">Pro shop</button></div>
+        <button class="big" id="rNext">NEXT MATCH</button>
+        <button id="rMenu" class="wide">Menu</button>
       </div>
     </section>
 

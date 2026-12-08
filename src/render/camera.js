@@ -1,7 +1,8 @@
 /**
  * Canvas sizing and camera placement.
  *
- * - Menu/demo: a slow orbit (CAM).
+ * - Start screen demo: the same fitted view as a match, framed between the logo and
+ *   the buttons, so the background looks like real gameplay.
  * - Match: fitCamera() tilts 36° in portrait / 30° in landscape and searches for
  *   the distance that fits the whole court (doubles alleys included) between the
  *   score bar and the shot pad, then shifts the view so it is centred in that gap.
@@ -14,11 +15,11 @@ import { S } from '../core/save.js';
 
 const V3 = THREE.Vector3;
 
-/** Orbit camera for the menu demo; y/z/fov depend on aspect. */
+/** Starting camera before the first fit; fov depends on aspect. */
 export const CAM = { y: 10, z: 21, fov: 60 };
 
-/** The fitted match camera. on = false forces a refit next frame. */
-export const FIT = { on: false, pos: new V3(), look: new V3() };
+/** The fitted camera. on = false forces a refit next frame; demo = fitted for the start screen. */
+export const FIT = { on: false, demo: false, pos: new V3(), look: new V3() };
 
 /** Points that must stay in view: doubles corners, top of the far player, near baseline. */
 const FIT_PTS = [];
@@ -54,32 +55,47 @@ export function resize() {
   camera.updateProjectionMatrix();
 }
 
-/** Measure an element's rect even while it is hidden. */
+/** Measure an element's rect even while it (or the screen holding it) is hidden. */
 function rectOf(id) {
-  const el = $(id);
-  const was = el.hidden;
-  el.hidden = false;
-  const r = el.getBoundingClientRect();
-  el.hidden = was;
+  const shown = [];
+  for (let el = $(id); el; el = el.parentElement) {
+    if (el.hidden) {
+      el.hidden = false;
+      shown.push(el);
+    }
+  }
+  const r = $(id).getBoundingClientRect();
+  for (const el of shown) el.hidden = true;
   return r;
 }
 
-/** Fit the whole court between the score bar and the shot pad. */
-export function fitCamera() {
+/** Screen area the court must fit in: the start screen's gap, or between score bar and pad. */
+function fitRect(demo, W, H, port) {
+  if (demo) {
+    const t = rectOf('brand').bottom + 6;
+    const b = Math.max(t + 160, rectOf('menuFoot').top - 4);
+    return { l: 10, r: W - 10, t, b };
+  }
+  const tb = rectOf('hud').bottom;
+  const pr = rectOf('pad');
+  const top = tb + (S.hits < 80 ? 46 : 8); // leave room for coaching tips while learning
+  return port
+    ? { l: 10, r: W - 10, t: top, b: Math.max(top + 200, pr.top + pr.height * 0.38) }
+    : { l: 14, r: Math.max(W * 0.5, pr.left - 8), t: top, b: H - 10 };
+}
+
+/** Fit the whole court in the free part of the screen (see fitRect). */
+export function fitCamera(demo = false) {
   const W = innerWidth;
   const H = innerHeight;
   const asp = W / H;
   const port = asp < 1;
-  const tb = rectOf('hud').bottom;
-  const pr = rectOf('pad');
-  const top = tb + (S.hits < 80 ? 46 : 8); // leave room for coaching tips while learning
-  const rect = port
-    ? { l: 10, r: W - 10, t: top, b: Math.max(top + 200, pr.top + pr.height * 0.38) }
-    : { l: 14, r: Math.max(W * 0.5, pr.left - 8), t: top, b: H - 10 };
+  const rect = fitRect(demo, W, H, port);
 
   camera.clearViewOffset();
   camera.aspect = asp;
-  camera.fov = port ? 40 : 34;
+  // a wider lens on the landscape start screen keeps the camera close enough to stay out of the fog
+  camera.fov = port ? 40 : demo ? 50 : 34;
   camera.updateProjectionMatrix();
   const pitch = ((port ? PITCH_PORTRAIT : PITCH_LANDSCAPE) * Math.PI) / 180;
   const look = new V3(0, 0.6, 0.5);
@@ -125,6 +141,7 @@ export function fitCamera() {
   FIT.pos.copy(camera.position);
   FIT.look.copy(look);
   FIT.on = true;
+  FIT.demo = demo;
 }
 
 /** Drop the fitted view (eagle eye or menu take over the camera). */
