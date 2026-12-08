@@ -11,6 +11,7 @@ import { renderer, scene, camera } from './render/scene.js';
 import './render/court.js';
 import './game/umpire.js';
 import './render/effects.js';
+import './render/crowd.js';
 
 import { DT } from './config/court.js';
 import { hide } from './core/util.js';

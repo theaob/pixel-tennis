@@ -1,4 +1,4 @@
-/** Static world: court surface and lines (singles + doubles alleys), net, walls, trees, clouds. */
+/** Static world: court surface and lines (singles + doubles alleys), net, walls, trees, clouds. Stands: crowd.js. */
 import * as THREE from 'three';
 import { scene, toon, toonOpts, plane, box, cyl, withOutline, amb, sun } from './scene.js';
 import { HL, SW, DW, SL, NET, LW } from '../config/court.js';
@@ -67,8 +67,9 @@ const seed = { s: 7 };
 const sr = () => (seed.s = (seed.s * 16807) % 2147483647) / 2147483647;
 for (let i = 0; i < 26; i++) {
   const side = i % 3 === 0 ? 0 : i % 2 ? 1 : -1;
-  const x = side === 0 ? rnd(-26, 26) : side * rnd(13.5, 24);
-  const z = side === 0 ? -rnd(22, 30) : rnd(-28, 16);
+  // kept clear of the stands (render/crowd.js)
+  const x = side === 0 ? rnd(-26, 26) : side * rnd(16, 26);
+  const z = side === 0 ? -rnd(24.5, 32) : rnd(-30, 16);
   const tr = new THREE.Group();
   const trunk = cyl(0.18, 0.24, 1.2, 0x7a4a2a, 0.05, 5);
   trunk.position.y = 0.6;
