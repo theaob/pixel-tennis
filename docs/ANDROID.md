@@ -57,12 +57,12 @@ Nothing secret is stored in the repo.
 
 3. **On GitHub Actions:** add these repository secrets (Settings → Secrets and variables → Actions):
 
-   | Secret                      | Value                                         |
-   | --------------------------- | --------------------------------------------- |
+   | Secret                      | Value                                          |
+   | --------------------------- | ---------------------------------------------- |
    | `ANDROID_KEYSTORE_BASE64`   | output of `base64 -w0 pixel-tennis-upload.jks` |
-   | `ANDROID_KEYSTORE_PASSWORD` | keystore password                             |
-   | `ANDROID_KEY_ALIAS`         | key alias, e.g. `upload`                      |
-   | `ANDROID_KEY_PASSWORD`      | key password                                  |
+   | `ANDROID_KEYSTORE_PASSWORD` | keystore password                              |
+   | `ANDROID_KEY_ALIAS`         | key alias, e.g. `upload`                       |
+   | `ANDROID_KEY_PASSWORD`      | key password                                   |
 
    Every run builds the release AAB (`bundleRelease`) and APK. When `ANDROID_KEYSTORE_BASE64` is
    set they are signed and uploaded as the `pixel-tennis-release` artifact; upload
