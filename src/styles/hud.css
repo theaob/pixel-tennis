@@ -453,6 +453,25 @@
   opacity: 1;
   text-shadow: 1px 1px 0 var(--ink);
 }
+/* rally drill: one pixel box per hit still needed (TUT_EACH) */
+.pips i.chip b {
+  display: inline-block;
+  width: 6px;
+  height: 6px;
+  margin-left: 3px;
+  vertical-align: 1px;
+  border: 1px solid var(--ink);
+}
+.pips i.chip b.on {
+  background: var(--c);
+}
+.pips i.chip.on b {
+  background: var(--ink);
+  border-color: #fff;
+}
+.pips i.chip:has(b.on) {
+  opacity: 0.85;
+}
 #tutMsg {
   font-weight: 700;
   font-size: 15px;

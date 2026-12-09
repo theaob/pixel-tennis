@@ -146,7 +146,7 @@ export function endPoint(w, txt) {
   }
   if (G.demo) return;
   if (G.tut) {
-    if (w === 'o' && G.lastHitter === 'o') tutEvent({ kind: 'miss' });
+    if (w === 'o') tutEvent({ kind: G.lastHitter === 'o' ? 'miss' : 'out' });
     G.nextAt = G.t + 1.1;
     return;
   }

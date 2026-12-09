@@ -12,7 +12,7 @@ import { shoot, planFor, spinScaled } from './physics.js';
 import { me, opp } from './players.js';
 import { aiPickIntent, oppSpeed } from './ai.js';
 import { addCh } from './progress.js';
-import { tutEvent } from './tutorial.js';
+import { tutEvent, tutRally } from './tutorial.js';
 
 /**
  * Send the ball from its current position to (tx, tz).
@@ -52,13 +52,13 @@ export function launch(who, tx, tz, T, sp, o = {}) {
     G.pContact = true;
     G.plan = null;
     G.incomingSuper = false;
-    G.oppPlan = G.tut ? null : planFor(-1); // the tutorial coach lets the ball go
+    // the tutorial coach lets the ball go, except in a rally drill
+    G.oppPlan = G.tut && !tutRally() ? null : planFor(-1);
     G.oppMoveAt = G.t + Math.max(0.06, 0.22 - G.lv * 0.02);
     G.aiIntent = aiPickIntent();
     const op = G.oppPlan;
-    // (op is null in the tutorial)
     // the AI may go for an overhead if it can get there in time
-    if (op && op.smash && Math.random() < 0.5 + G.lv * 0.05) {
+    if (op && op.smash && !G.tut && Math.random() < 0.5 + G.lv * 0.05) {
       const dd = Math.hypot(opp.pos.x - op.smash.p.x - 0.95, opp.pos.z - op.smash.p.z);
       if (dd / Math.max(0.05, op.smash.t - G.oppMoveAt) < oppSpeed() * 0.9) op.useSmash = true;
     }
