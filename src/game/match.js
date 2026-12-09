@@ -1,13 +1,14 @@
 /** Match flow: starting matches and points, line calls, scoring and the end of a match. */
 import { PTS, GAMES_TO_WIN } from '../config/data.js';
 import { $, show, hide } from '../core/util.js';
-import { S, save, oppFor, myStats } from '../core/save.js';
+import { S, save } from '../core/save.js';
+import { nextMatch, recordMatch } from '../core/tour.js';
 import { nationTag } from '../ui/flags.js';
 import { snd, buzz } from '../core/audio.js';
 import { ballM, mark, puff, trailPos } from '../render/effects.js';
 import { banner, toast, coach } from '../ui/feedback.js';
 import { hud } from '../ui/hud.js';
-import { showResult } from '../ui/screens.js';
+import { showResult, applyLook } from '../ui/screens.js';
 import { G, ST, other, isMatch } from './state.js';
 import { inBounds } from './physics.js';
 import { me, opp, setMe, setOpp } from './players.js';
@@ -60,15 +61,16 @@ export function setupPoint() {
   hud();
 }
 
-/** Start the next world tour match. */
+/** Start the next match on the tour calendar, on that tournament's surface. */
 export function startMatch() {
   clearTutorial();
   G.demo = false;
   G.mode = 'play';
   G.pp = G.op = G.pg = G.og = 0;
-  G.lv = S.stage;
-  G.opp = oppFor(S.stage);
-  ST.p = myStats();
+  G.tm = nextMatch();
+  G.lv = G.tm.lv;
+  G.opp = G.tm.opp;
+  applyLook();
   ST.o = G.opp;
   setMe();
   setOpp(G.opp);
@@ -96,8 +98,8 @@ export function startDemo() {
   G.mode = 'demo';
   G.pp = G.op = 0;
   G.lv = 4;
-  const o = oppFor(S.stage);
-  ST.p = myStats();
+  const o = nextMatch().opp;
+  applyLook();
   ST.o = o;
   setMe();
   setOpp(o);
@@ -205,25 +207,29 @@ export function endPoint(w, txt) {
   }
 }
 
-/** Pay out, unlock the beaten opponent, advance the tour and show the result screen. */
+/**
+ * Pay out, unlock the beaten opponent, move on through the draw (or to the
+ * next tournament after a title or a loss) and show the result screen.
+ */
 export function finishMatch() {
   const won = G.pg > G.og;
   G.mode = 'result';
   const lines = [['Shots & points', G.m.coins]];
   let unlocked = null;
+  const out = recordMatch(won);
   if (won) {
-    lines.push(['Win bonus', 30 + G.lv * 5]);
+    lines.push([out.title ? 'Win + title bonus' : 'Win bonus', out.coins]);
     if (!S.unlocked.includes(G.opp.id)) {
       S.unlocked.push(G.opp.id);
       unlocked = G.opp.n;
     }
-    S.stage++;
     S.wins++;
     addCh('win', 1);
   } else lines.push(['Good effort', 8]);
   const total = lines.reduce((a, l) => a + l[1], 0);
   S.coins += total;
   save();
-  showResult(won, lines, unlocked);
+  showResult(won, lines, unlocked, out);
   snd(won ? 660 : 200, 0.25, 'square', 0.05, won ? 990 : 120);
+  if (out.title) setTimeout(() => snd(1320, 0.3, 'square', 0.05, 1760), 260);
 }

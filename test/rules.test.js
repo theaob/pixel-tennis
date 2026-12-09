@@ -1,7 +1,7 @@
 import { describe, it, expect, beforeEach } from 'vitest';
 import { G, ST } from '../src/game/state.js';
 import { scoreCall } from '../src/game/scoring.js';
-import { challengeIndexFor, streakReward, oppFor, dayString } from '../src/core/save.js';
+import { challengeIndexFor, streakReward, dayString } from '../src/core/save.js';
 import { CHALLENGES, TOUR } from '../src/config/data.js';
 
 describe('scoreCall', () => {
@@ -36,10 +36,6 @@ describe('progress helpers', () => {
   it('caps the streak reward', () => {
     expect(streakReward(1)).toBe(20);
     expect(streakReward(30)).toBe(140);
-  });
-  it('numbers opponents on later laps', () => {
-    expect(oppFor(0).full).toBe(TOUR[0].n);
-    expect(oppFor(TOUR.length).full).toBe(TOUR[0].n + ' II');
   });
   it('formats days as YYYY-MM-DD', () => {
     expect(dayString(new Date(2026, 0, 5))).toBe('2026-01-05');

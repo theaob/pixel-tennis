@@ -38,3 +38,13 @@
 #pName .nat {
   margin-left: 0.5em;
 }
+/* host country next to a tournament name: two-thirds size */
+.evt .nat .flag,
+.cal .nat .flag {
+  width: calc(13 * var(--u) * 2 / 3);
+  height: calc(9 * var(--u) * 2 / 3);
+}
+.cal .nat {
+  margin-left: 0.4em;
+  vertical-align: 0;
+}

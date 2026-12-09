@@ -68,12 +68,14 @@
       <div class="coins"><span class="coin"></span><b id="mCoins">0</b></div>
       <div class="foot" id="menuFoot">
         <div class="next">
-          Match <b id="mStage">1/8</b> · vs <b id="mOpp">Rae</b>
+          <div class="evt" id="mEvent">Harbour Open</div>
+          <span id="mRound">Semifinal</span> · vs <b id="mOpp">Rae</b>
           <div class="dots" id="dots"></div>
         </div>
         <button class="big" id="playBtn">PLAY</button>
-        <div class="btns">
+        <div class="btns four">
           <button id="playerBtn" class="alt">Player</button>
+          <button id="tourBtn" class="alt">Tour</button>
           <button id="shopBtn" class="alt">Shop</button>
           <button id="helpBtn" class="alt">Help</button>
         </div>
@@ -114,7 +116,7 @@
         <h2>You're ready!</h2>
         <ul class="recap">
           <li>A match is first to <b>2 games</b>. At deuce, the next point wins.</li>
-          <li>Beat each world tour player to unlock them.</li>
+          <li>Win your way through the tour's slams, 1000s and 500s. Beat a player to unlock them.</li>
           <li>Want to run around yourself? Set <b>Move: stick</b> in the pause menu.</li>
         </ul>
         <button class="big" id="tutGo">PLAY MATCH</button>
@@ -139,10 +141,28 @@
     <section id="result" class="ov dim" hidden>
       <div class="card">
         <h2 id="rTitle">Victory!</h2>
+        <div class="stat evt" id="rEvent"></div>
         <div class="stat" id="rSub"></div>
         <div class="box" id="rLines"></div>
         <button class="big" id="rNext">NEXT MATCH</button>
-        <button id="rMenu" class="wide">Menu</button>
+        <div class="btns two">
+          <button id="rCal">Calendar</button>
+          <button id="rMenu" class="alt">Menu</button>
+        </div>
+      </div>
+    </section>
+
+    <section id="cal" class="ov dim" hidden>
+      <div class="card">
+        <div class="row">
+          <h2 style="margin: 0">Season <span id="calSeason">1</span></h2>
+          <div class="stat">Rank <b id="calRank">#200</b></div>
+        </div>
+        <div class="row small">
+          <span><b id="calPts">0</b> ranking points</span><span>Titles <b id="calTitles">0</b></span>
+        </div>
+        <ol class="cal" id="calList"></ol>
+        <button class="big" id="calClose">DONE</button>
       </div>
     </section>
 

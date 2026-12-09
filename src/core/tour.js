@@ -1,0 +1,113 @@
+/**
+ * Tour progress: which tournament and round is next, who you play, how hard
+ * they are, and ranking points. Pure logic on top of the saved profile S.tour;
+ * no DOM. See config/tour.js for the calendar.
+ *
+ * S.tour = { season, ev, round, res } where ev indexes CALENDAR, round counts
+ * matches won in the current event, and res[ev] is your last result there
+ * ({ r: round short name or 'W', pts, s: season }). Ranking points are the sum
+ * of res, so each event's points stay until you play it again a season later,
+ * like a rolling 52-week ranking.
+ */
+import { TOUR } from '../config/data.js';
+import { CALENDAR, TIERS, ROUNDS, courtOf } from '../config/tour.js';
+import { S } from './save.js';
+
+export const tierOf = (ev) => TIERS[ev.tier];
+
+/** Name of round i (0 = first round) in an event with n rounds. */
+export const roundOf = (n, i) => ROUNDS[n - 1 - i];
+
+/** Small seeded generator so a tournament's draw is the same every time you look at it. */
+function rng(seed) {
+  let s = seed >>> 0 || 1;
+  return () => {
+    s = (Math.imul(s ^ (s >>> 15), 0x2c1b3c6d) + 0x9e3779b9) >>> 0;
+    return s / 4294967296;
+  };
+}
+
+/**
+ * The opponents you meet in event i of a season, one per round. Distinct
+ * players, weakest first (TOUR is ordered by strength), so the final is the
+ * toughest match.
+ */
+export function drawFor(season, i) {
+  const n = tierOf(CALENDAR[i]).rounds;
+  const r = rng(season * 977 + i * 131 + 7);
+  const idx = TOUR.map((_, k) => k);
+  for (let k = idx.length - 1; k > 0; k--) {
+    const j = Math.floor(r() * (k + 1));
+    [idx[k], idx[j]] = [idx[j], idx[k]];
+  }
+  return idx
+    .slice(0, n)
+    .sort((a, b) => a - b)
+    .map((k) => TOUR[k]);
+}
+
+/** AI level for a match: rises through the season, with the tier, by round and each new season. */
+export const levelFor = (season, i, round) => Math.floor(i * 0.4) + tierOf(CALENDAR[i]).lv + round + season * 7;
+
+/** Everything about the next match on the tour. */
+export function nextMatch() {
+  const { season, ev: i, round } = S.tour;
+  const ev = CALENDAR[i];
+  const tier = tierOf(ev);
+  const lv = levelFor(season, i, round);
+  const o = drawFor(season, i)[round];
+  return {
+    i,
+    ev,
+    tier,
+    court: courtOf(ev),
+    round,
+    rname: roundOf(tier.rounds, round),
+    opp: Object.assign({}, o, { lv, full: o.n }),
+    lv,
+  };
+}
+
+/** Close the current event with result index k into tier.pts (0 = champion) and move on. */
+function closeEvent(k) {
+  const { season, ev: i } = S.tour;
+  const tier = tierOf(CALENDAR[i]);
+  const r = k === 0 ? 'W' : ROUNDS[k - 1].short;
+  const pts = tier.pts[k] || 0;
+  S.tour.res[i] = { r, pts, s: season };
+  S.tour.round = 0;
+  S.tour.ev = i + 1;
+  if (S.tour.ev >= CALENDAR.length) {
+    S.tour.ev = 0;
+    S.tour.season++;
+  }
+  return { r, pts };
+}
+
+/**
+ * Record the match just played. Returns what happened:
+ * { won, title, out, coins, pts, r, nextRound } where out/title mean the event is over.
+ */
+export function recordMatch(won) {
+  const tier = tierOf(CALENDAR[S.tour.ev]);
+  const n = tier.rounds;
+  const round = S.tour.round;
+  if (!won) {
+    // knocked out: points for the round you lost in (losing the final = runner-up)
+    const { r, pts } = closeEvent(n - round);
+    return { won, out: true, title: false, coins: 0, pts, r };
+  }
+  if (round + 1 >= n) {
+    S.titles = (S.titles || 0) + 1;
+    const { r, pts } = closeEvent(0);
+    return { won, out: false, title: true, coins: tier.win + tier.title, pts, r };
+  }
+  S.tour.round = round + 1;
+  return { won, out: false, title: false, coins: tier.win, pts: 0, nextRound: roundOf(n, round + 1) };
+}
+
+/** Ranking points: your last result at each event. */
+export const rankPoints = () => S.tour.res.reduce((a, r) => a + ((r && r.pts) || 0), 0);
+
+/** World ranking from points: #200 with none, about #60 after a slam title, #1 near 9000. */
+export const rankFor = (pts) => Math.max(1, Math.min(200, Math.round(200 * Math.exp(-pts / 1700))));

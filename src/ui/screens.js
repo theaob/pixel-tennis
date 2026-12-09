@@ -1,7 +1,9 @@
-/** Start screen, player picker, tutorial buttons, daily bonus, pro shop, pause and result screens. */
-import { ROSTER, TOUR, SHOP, COURTS, CHALLENGES, ERAS } from '../config/data.js';
+/** Start screen, player picker, tour calendar, tutorial buttons, daily bonus, pro shop, pause and result screens. */
+import { ROSTER, SHOP, CHALLENGES, ERAS } from '../config/data.js';
+import { CALENDAR, TIERS, surfaceName } from '../config/tour.js';
 import { $, clamp, hex, show, hide } from '../core/util.js';
-import { S, save, oppFor, streakReward, myStats } from '../core/save.js';
+import { S, save, streakReward, myStats } from '../core/save.js';
+import { nextMatch, rankPoints, rankFor } from '../core/tour.js';
 import { snd } from '../core/audio.js';
 import { applyCourtLook } from '../render/court.js';
 import { G, ST, isMatch } from '../game/state.js';
@@ -10,7 +12,7 @@ import { setMe } from '../game/players.js';
 import { startMatch, startDemo } from '../game/match.js';
 import { startTutorial, skipTutorial, initTutorialInput } from '../game/tutorial.js';
 import { toast } from './feedback.js';
-import { nationTag } from './flags.js';
+import { nationTag, flagTag } from './flags.js';
 import logoUrl from '../assets/logo-anim.png';
 
 /* ---------- player picker ---------- */
@@ -38,9 +40,8 @@ function renderPick() {
   a.style.background = own ? hex(r.c) : '#8a8499';
   a.style.setProperty('--sk', own ? hex(r.skin) : '#5a5468');
   $('cBars').innerHTML = statBars(r);
-  const ti = TOUR.findIndex((t) => t.id === r.id);
   $('cLock').hidden = own;
-  $('cLock').textContent = own ? '' : 'Beat ' + r.n + ' on the world tour (match ' + (ti + 1) + ') to unlock';
+  $('cLock').textContent = own ? '' : 'Beat ' + r.n + ' in a tournament to unlock';
   $('playersOk').textContent = own ? 'DONE' : 'BACK';
   if (own && S.char !== r.id) {
     S.char = r.id;
@@ -52,14 +53,24 @@ function renderPick() {
 
 /* ---------- start screen ---------- */
 
+/** Tier badge: SLAM, 1000 or 500. */
+const tierTag = (ev) => `<span class="tier ${ev.tier}">${TIERS[ev.tier].short}</span>`;
+/** A little pixel court in the event's own colours. */
+const surfTag = (ev) => `<span class="surf" style="--in:${hex(ev.look.in)};--out:${hex(ev.look.out)}"></span>`;
+/** Event name with its host country's flag. */
+const evName = (ev) => ev.n + flagTag(ev.cc, { code: false });
+
 /** Show the start screen: logo on top, the demo rally behind, play and a few buttons below. */
 export function menu() {
   $('mCoins').textContent = S.coins;
-  const lap = S.stage % TOUR.length;
-  $('mStage').textContent = lap + 1 + '/' + TOUR.length;
-  $('dots').innerHTML = TOUR.map((_, i) => `<i class="${i < lap ? 'done' : i === lap ? 'now' : ''}"></i>`).join('');
-  const o = oppFor(S.stage);
-  $('mOpp').innerHTML = o.full + nationTag(o);
+  const nm = nextMatch();
+  $('mEvent').innerHTML = surfTag(nm.ev) + evName(nm.ev) + tierTag(nm.ev);
+  $('mRound').textContent = nm.rname.name;
+  $('dots').innerHTML = Array.from(
+    { length: nm.tier.rounds },
+    (_, i) => `<i class="${i < nm.round ? 'done' : i === nm.round ? 'now' : ''}"></i>`,
+  ).join('');
+  $('mOpp').innerHTML = nm.opp.full + nationTag(nm.opp);
   const c = CHALLENGES[S.ch.i];
   $('chName').textContent = 'Daily: ' + c.n;
   $('chTxt').textContent = S.ch.done ? '✓' : S.ch.prog + '/' + c.goal;
@@ -76,6 +87,33 @@ function openPlayers() {
   renderPick();
   hide('menu');
   show('players');
+}
+
+/* ---------- tour calendar ---------- */
+
+function openCalendar() {
+  const { season, ev: cur, round, res } = S.tour;
+  const pts = rankPoints();
+  $('calSeason').textContent = season + 1;
+  $('calRank').textContent = '#' + rankFor(pts);
+  $('calPts').textContent = pts;
+  $('calTitles').textContent = S.titles || 0;
+  $('calList').innerHTML = CALENDAR.map((ev, i) => {
+    const r = res[i];
+    const now = i === cur;
+    // results from this season, or last season's for events still to come
+    const st = now
+      ? `<b class="res now">${nextMatch().rname.short}</b>`
+      : r
+        ? `<b class="res ${r.r === 'W' ? 'w' : ''}">${r.r}</b>`
+        : '<b class="res"></b>';
+    const cls = [now ? 'now' : '', i < cur ? 'past' : '', ev.tier].join(' ');
+    return `<li class="${cls}"><span class="mo">${ev.m}</span>${surfTag(ev)}<span class="en">${evName(ev)}<small>${surfaceName(ev)} · ${TIERS[ev.tier].rounds} rounds${now && round ? ' · in progress' : ''}</small></span>${tierTag(ev)}${st}</li>`;
+  }).join('');
+  hide('menu');
+  show('cal');
+  const li = $('calList').querySelector('.now');
+  if (li) li.scrollIntoView({ block: 'center' });
 }
 
 /* ---------- daily bonus ---------- */
@@ -124,7 +162,6 @@ function shopRender() {
   const sec = [
     ['shirt', 'Kits'],
     ['racket', 'Rackets'],
-    ['court', 'Courts'],
   ];
   const card = (i) => {
     const k = i.kind;
@@ -146,11 +183,11 @@ function shopRender() {
   $('shopList').innerHTML = sec.map(([k, t]) => `<div class="shopsec"><h3>${t}</h3>${body(k)}</div>`).join('');
 }
 
-/** Apply equipped kit, racket and court to the scene and physics. */
+/** Apply the equipped kit and racket, and the next tournament's surface, to the scene and physics. */
 export function applyLook() {
   ST.p = myStats();
   setMe();
-  const c = COURTS[S.eq.court];
+  const c = nextMatch().court;
   applyCourtLook(c);
   CB.rest = c.rest;
   CB.fric = c.fric;
@@ -158,20 +195,30 @@ export function applyLook() {
 
 /* ---------- result ---------- */
 
-/** Fill and show the result screen. lines = [[label, coins], ...]. */
-export function showResult(won, lines, unlocked) {
+/**
+ * Fill and show the result screen. lines = [[label, coins], ...];
+ * out = what recordMatch() said (title, knocked out, ranking points).
+ */
+export function showResult(won, lines, unlocked, out) {
   const total = lines.reduce((a, l) => a + l[1], 0);
   const c = CHALLENGES[S.ch.i];
+  const tm = G.tm;
+  const over = out.title || out.out;
   const row = (k, v) => `<div class="row stat"><span>${k}</span><b>${v}</b></div>`;
-  $('rTitle').textContent = won ? 'Victory!' : 'So close!';
+  $('rTitle').textContent = out.title ? 'Champion!' : won ? 'Victory!' : 'Knocked out';
+  $('result').classList.toggle('champ', out.title);
+  $('rEvent').innerHTML = surfTag(tm.ev) + evName(tm.ev) + tierTag(tm.ev);
   $('rSub').innerHTML =
-    (won ? 'You beat ' : 'You lost to ') + G.opp.full + nationTag(G.opp) + ' · ' + G.pg + '–' + G.og;
+    tm.rname.name + ': ' + (won ? 'beat ' : 'lost to ') + G.opp.full + nationTag(G.opp) + ' · ' + G.pg + '–' + G.og;
   $('rLines').innerHTML =
     row('<span class="coin"></span>Coins', '+' + total) +
+    (over
+      ? row('Ranking points', '+' + out.pts) + row('World ranking', '#' + rankFor(rankPoints()))
+      : row('Next', nextMatch().rname.name + ' · ' + nextMatch().opp.n + nationTag(nextMatch().opp))) +
     row('Longest rally', G.m.best) +
     row('Daily challenge', S.ch.done ? '✓' : S.ch.prog + '/' + c.goal) +
     (unlocked ? `<div class="row stat unlock"><span>New player unlocked</span><b>${unlocked}</b></div>` : '');
-  $('rNext').textContent = won ? 'NEXT MATCH' : 'REMATCH';
+  $('rNext').textContent = over ? 'NEXT EVENT' : 'PLAY ' + out.nextRound.name.toUpperCase();
   ['hud', 'pad', 'coach', 'focus'].forEach(hide);
   show('result');
 }
@@ -260,6 +307,11 @@ export function initScreens() {
   };
   initTutorialInput();
   $('shopBtn').onclick = openShop;
+  $('tourBtn').onclick = openCalendar;
+  $('calClose').onclick = () => {
+    hide('cal');
+    menu();
+  };
   $('shopClose').onclick = () => {
     hide('shop');
     menu();
@@ -271,6 +323,11 @@ export function initScreens() {
   $('rNext').onclick = () => {
     hide('result');
     startMatch();
+  };
+  $('rCal').onclick = () => {
+    hide('result');
+    startDemo();
+    openCalendar();
   };
   $('rMenu').onclick = () => {
     hide('result');
