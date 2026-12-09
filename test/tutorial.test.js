@@ -1,5 +1,5 @@
 import { describe, it, expect } from 'vitest';
-import { TUT_STEPS, TUT_SHOTS, tutProgress, tutApply } from '../src/config/tutorial.js';
+import { TUT_STEPS, TUT_SHOTS, TUT_EACH, tutProgress, tutApply } from '../src/config/tutorial.js';
 
 const at = (id) => tutProgress(TUT_STEPS.findIndex((s) => s.id === id));
 const shot = (o) => ({ kind: 'shot', type: 'top', charge: 0, hot: false, aimed: false, blocked: false, ...o });
@@ -22,15 +22,18 @@ describe('tutorial steps', () => {
     expect(tutApply(p, { kind: 'serve', q: 'perfect' })).toBe('');
   });
 
-  it('needs each of the four shots once', () => {
+  it('needs each of the four shots twice in the rally', () => {
     const p = at('shots');
+    expect(TUT_STEPS[p.i].rally).toBe(true);
+    expect(TUT_STEPS[p.i].need).toBe(TUT_SHOTS.length * TUT_EACH);
     expect(tutApply(p, shot({ type: 'top' }))).toBe('rep');
-    expect(tutApply(p, shot({ type: 'top' }))).toMatch(/not used/);
-    expect(tutApply(p, shot({ type: 'bunt' }))).toMatch(/not used/);
-    expect(tutApply(p, shot({ type: 'slice' }))).toBe('rep');
-    expect(tutApply(p, shot({ type: 'lob' }))).toBe('rep');
+    expect(tutApply(p, shot({ type: 'top' }))).toBe('rep');
+    expect(tutApply(p, shot({ type: 'top' }))).toMatch(/TOP done/);
+    expect(tutApply(p, shot({ type: 'bunt' }))).toMatch(/four shot/);
+    expect(tutApply(p, { kind: 'out' })).toMatch(/Out/);
+    for (const t of ['slice', 'lob', 'drop', 'slice', 'lob']) expect(tutApply(p, shot({ type: t }))).toBe('rep');
     expect(tutApply(p, shot({ type: 'drop' }))).toBe('done');
-    expect(p.st.tried).toEqual(TUT_SHOTS);
+    expect(p.st.hits).toEqual({ top: 2, slice: 2, lob: 2, drop: 2 });
   });
 
   it('wants a charged shot, then aim, hot, smash, super and a block', () => {
