@@ -1,5 +1,5 @@
 /**
- * Pixel-art country flags for the world tour players, drawn like the rest of
+ * Pixel-art country flags for the tour players and tournament hosts, drawn like the rest of
  * the skin (ui/skin.js): an 11x7 pixel field inside a 1-pixel navy outline,
  * turned into an SVG data URL.
  */
@@ -15,6 +15,14 @@ const GREEN = '#1f9a4a';
 const BLUE = '#2a4fc8';
 const GOLD = '#ffc21a';
 const BLACK = '#141018';
+const NAVY = '#1f2f8a';
+const SKY = '#75aadb';
+
+const horiz = (a, b, c) => (x, y) => (y < 2 ? a : y < 5 ? b : c);
+/** Union flag in the top-left 5x3 pixels (for AUS, NZL), field colour elsewhere. */
+const canton = (x, y) => (y === 1 || x === 2 ? RED : (x + y) % 2 === 0 ? WHITE : NAVY);
+const stars = (pts, col, field) => (x, y) =>
+  x < 5 && y < 3 ? canton(x, y) : pts.some(([a, b]) => a === x && b === y) ? col : field;
 
 const vert = (a, b, c) => (x) => (x < 4 ? a : x < 7 ? b : c);
 
@@ -28,6 +36,49 @@ const PATTERNS = {
   // Nordic crosses sit towards the hoist
   SWE: (x, y) => (x === 3 || y === 3 ? GOLD : BLUE),
   NOR: (x, y) => (x === 3 || y === 3 ? BLUE : (x >= 2 && x <= 4) || (y >= 2 && y <= 4) ? WHITE : RED),
+  AUS: stars(
+    [
+      [8, 1],
+      [9, 3],
+      [7, 3],
+      [8, 5],
+      [2, 5],
+    ],
+    WHITE,
+    NAVY,
+  ),
+  NZL: stars(
+    [
+      [8, 1],
+      [9, 3],
+      [7, 3],
+      [8, 5],
+    ],
+    RED,
+    NAVY,
+  ),
+  GBR: (x, y) => {
+    if (x === 5 || y === 3) return RED;
+    if (Math.abs(x - 5) <= 1 || Math.abs(y - 3) <= 1) return WHITE;
+    return Math.abs(Math.abs(x - 5) / 5 - Math.abs(y - 3) / 3) < 0.2 ? WHITE : NAVY;
+  },
+  USA: (x, y) => (x < 5 && y < 4 ? (x % 2 && y % 2 ? WHITE : NAVY) : y % 2 ? WHITE : RED),
+  CAN: (x, y) => (x < 3 || x > 7 ? RED : Math.abs(x - 5) + Math.abs(y - 3) <= 2 || (x === 5 && y === 5) ? RED : WHITE),
+  ARG: (x, y) => (y === 3 && x === 5 ? GOLD : y < 2 || y > 4 ? SKY : WHITE),
+  ARE: (x, y) => (x < 3 ? RED : horiz(GREEN, WHITE, BLACK)(x, y)),
+  MCO: (x, y) => (y < 4 ? RED : WHITE),
+  NED: horiz(RED, WHITE, NAVY),
+  GER: horiz(BLACK, RED, GOLD),
+  CHN: (x, y) =>
+    Math.abs(x - 2) + Math.abs(y - 2) <= 1 ||
+    [
+      [4, 1],
+      [5, 2],
+      [5, 3],
+      [4, 4],
+    ].some(([a, b]) => a === x && b === y)
+      ? GOLD
+      : RED,
   JAM: (x, y) => {
     const dx = Math.abs(x - 5) / 5;
     const dy = Math.abs(y - 3) / 3;
@@ -55,9 +106,13 @@ export const flagUrl = (code) => (cache[code] ||= svgUrl(gridSvg(flagGrid(code))
  * Markup for a roster entry's flag (and country code unless code: false).
  * Empty for characters without a nationality.
  */
-export function nationTag(r, { code = true } = {}) {
+export function nationTag(r, opts) {
   const c = nationOf(r);
-  if (!c) return '';
+  return c ? flagTag(c, opts) : '';
+}
+
+/** Markup for a country's flag (and its code unless code: false). */
+export function flagTag(c, { code = true } = {}) {
   return (
     `<span class="nat" title="${NATIONS[c].name}">` +
     `<i class="flag" style='background-image:${flagUrl(c)}'></i>` +

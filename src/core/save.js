@@ -1,17 +1,18 @@
 /**
- * Player profile persisted in localStorage: coins, tour stage, unlocks,
+ * Player profile persisted in localStorage: coins, tour progress, unlocks,
  * shop items, settings and the daily streak/challenge.
  *
  * `S` is a single shared object. It is mutated in place (never reassigned),
  * so every module that imports it sees the same data. Call save() after changes.
  */
-import { ROSTER, TOUR, CHALLENGES, SHOP } from '../config/data.js';
+import { ROSTER, CHALLENGES, SHOP } from '../config/data.js';
 
 const STORAGE_KEY = 'pixelRally.v2';
 
 const DEFAULTS = {
   coins: 0,
-  stage: 0, // world tour match index (keeps counting past one lap)
+  tour: { season: 0, ev: 0, round: 0, res: [] }, // see core/tour.js
+  titles: 0,
   wins: 0,
   best: 0, // best rally
   streak: 0,
@@ -21,8 +22,8 @@ const DEFAULTS = {
   auto: true, // auto-move: the stick only aims
   char: 'pip',
   unlocked: ['pip'],
-  owned: ['shirt0', 'racket0', 'court0'],
-  eq: { shirt: 'shirt0', racket: 'racket0', court: 'court0' },
+  owned: ['shirt0', 'racket0'],
+  eq: { shirt: 'shirt0', racket: 'racket0' },
   ch: { day: '', i: 0, prog: 0, done: false }, // today's challenge
   sound: true,
   voice: true,
@@ -46,6 +47,8 @@ export function load(hot) {
   Object.assign(S, clone(DEFAULTS), s || {});
   S.eq = Object.assign({}, DEFAULTS.eq, S.eq);
   S.ch = Object.assign({}, DEFAULTS.ch, S.ch);
+  S.tour = Object.assign(clone(DEFAULTS.tour), S.tour);
+  migrateCourts();
   if (!CHALLENGES[S.ch.i]) S.ch.i = 0;
   if (!ROSTER.find((r) => r.id === S.char)) S.char = 'pip';
   for (const id of DEFAULTS.owned) if (!S.owned.includes(id)) S.owned.push(id);
@@ -54,6 +57,17 @@ export function load(hot) {
     const it = SHOP.find((i) => i.id === S.eq[k] && i.kind === k);
     if (!it || !S.owned.includes(it.id)) S.eq[k] = DEFAULTS.eq[k];
   }
+}
+
+/** Courts used to be bought in the shop. They now come with the tour calendar: refund them once. */
+const OLD_COURT_COST = { court1: 300, court2: 450, court3: 900 };
+function migrateCourts() {
+  if (!S.owned.some((id) => id.startsWith('court')) && !('stage' in S)) return;
+  for (const [id, c] of Object.entries(OLD_COURT_COST)) if (S.owned.includes(id)) S.coins += c;
+  S.owned = S.owned.filter((id) => !id.startsWith('court'));
+  delete S.eq.court;
+  delete S.stage; // the old one-match-at-a-time world tour
+  save(); // so the refund is paid once
 }
 
 export function save() {
@@ -103,12 +117,6 @@ export function dailyCheck() {
 
 /* ---------- roster lookups ---------- */
 
-/** Opponent for tour stage st. Later laps add a numeral: "Rae II". */
-export const oppFor = (st) => {
-  const o = TOUR[st % TOUR.length];
-  const lap = Math.floor(st / TOUR.length);
-  return Object.assign({}, o, { lv: st, full: o.n + (lap ? ' ' + 'I'.repeat(lap + 1) : '') });
-};
 export const charOf = (id) => ROSTER.find((r) => r.id === id);
 export const racketOf = (id) =>
   SHOP.find((i) => i.id === id && i.kind === 'racket') || SHOP.find((i) => i.id === 'racket0');

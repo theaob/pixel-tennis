@@ -22,7 +22,7 @@ The build is a single HTML file, so it can be hosted anywhere or published as an
 - Four charged shots (topspin, slice, lob, drop), hot spots, jump smashes and a super shot with aim
 - Umpire on a high chair who calls the score (optional speech voice)
 - Eagle Eye replay for close line calls
-- World tour with 8 opponents, unlockable players, pro shop (kits, rackets, courts), daily bonus and challenges
+- Tour calendar: a season of 12 tournaments (4 slams, 1000s and 500s), each with its own court look and host country, ranking points and titles; 8 opponents to unlock, pro shop (kits, rackets), daily bonus and challenges
 - Touch controls (floating stick + shot pad) and keyboard: WASD/arrows to move, J/K/U/I for top/slice/lob/drop, Space for super
 
 Progress is saved in `localStorage` (key `pixelRally.v2`).

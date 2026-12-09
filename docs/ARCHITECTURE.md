@@ -12,11 +12,13 @@ src/
                         (scripts/icon/generate.py logo); played by .logo in styles/screens.css
   config/
     court.js          court dimensions, ball radius, DT, gravity
-    data.js           roster, shots, shop, court surfaces, challenges (balance lives here)
+    data.js           roster, shots, shop, challenges (balance lives here)
+    tour.js           tour calendar: tiers, rounds, surfaces, each event's court look and host country
     tutorial.js       tutorial lessons: text, what counts as a good rep, hints
   core/
     util.js           $, clamp, lerp, rnd, hex, ease, show/hide
     save.js           S (saved profile), load/save, daily streak, roster lookups
+    tour.js           next tournament match, draws, AI level by round, results, ranking points
     audio.js          chiptune blips, vibration, speech
   game/               rules and simulation; no three.js scene building
     state.js          G (live match state), ST (both players' stats)
@@ -46,7 +48,7 @@ src/
   ui/
     feedback.js       judge, banner, toast, coach
     hud.js            score, meters, pad highlights, coaching line
-    screens.js        start screen, player picker, tutorial buttons, daily, shop, pause, result
+    screens.js        start screen, player picker, tour calendar, tutorial buttons, daily, shop, pause, result
     skin.js           pixel-art UI skin: frames, shot balls, coins as SVG data URLs in CSS vars
   styles/             CSS split by area, imported in order by main.css
 test/                 Vitest unit tests for pure logic
@@ -67,7 +69,7 @@ test/                 Vitest unit tests for pure logic
 
 ## Adding things
 
-- A new player, shop item or court: add a row in `config/data.js`.
+- A new player or shop item: add a row in `config/data.js`. A new tournament or court look: add an event to `CALENDAR` in `config/tour.js` (and its host flag in `ui/flags.js`).
 - A new shot: add it to `SHOT`, a button in `index.html` with `data-s="<name>"`, a colour in `styles/theme.css`
   and a ball in `BALLS` in `ui/skin.js`.
 - A framed UI element: add its selector to the frame list in `styles/theme.css`, then set `--fr: var(--fr-<name>)`

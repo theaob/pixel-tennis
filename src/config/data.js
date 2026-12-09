@@ -1,5 +1,5 @@
 /**
- * Game content: players, shots, shop items, court surfaces and daily challenges.
+ * Game content: players, shots, shop items and daily challenges (tour calendar and courts: tour.js).
  * Tweak balance here; nothing in this file touches the DOM or three.js.
  */
 
@@ -21,7 +21,7 @@ export const ROSTER = [
   { id: 'cass', n: 'Cass', type: 'All-round', spd: 1.15, pow: 1.15, ctl: 1.15, rch: 1.1, c: 0xffc21a, skin: 0xf0c8a0, hair: 0xeeeeee, band: 0x1b1530 },
 ];
 
-/** World tour opponents, in order. Beating one unlocks them as a player. */
+/** Tour opponents, weakest first. Beating one in any tournament unlocks them as a player. */
 export const TOUR = ROSTER.slice(1);
 
 /**
@@ -74,23 +74,7 @@ export const SHOP = [
   { id: 'racket8', kind: 'racket', era: 3, name: 'Mid plus', cost: 760, c: 0xf4ecd0, d: 'Touch', pow: 0.95, spin: 1.05, ctl: 1.2 },
   { id: 'racket3', kind: 'racket', era: 4, name: 'Poly spin', cost: 1100, c: 0xff4f8b, d: 'Spin', pow: 1, spin: 1.38, ctl: 0.96 },
   { id: 'racket6', kind: 'racket', era: 4, name: 'Carbon tour', cost: 1300, c: 0xb06bff, d: 'Attack', pow: 1.14, spin: 1.12, ctl: 1.06 },
-  { id: 'court0', kind: 'court', name: 'Hard court', cost: 0, c: 0x3a6fd6, d: 'Even bounce' },
-  { id: 'court1', kind: 'court', name: 'Red clay', cost: 300, c: 0xd2693a, d: 'Slow, high bounce' },
-  { id: 'court2', kind: 'court', name: 'Lawn', cost: 450, c: 0x5cbf4a, d: 'Fast, low bounce' },
-  { id: 'court3', kind: 'court', name: 'Night lights', cost: 900, c: 0x24307a, d: 'Even bounce' },
 ];
-
-/**
- * Court surfaces, keyed by shop id. Colours for the in/out areas, grass,
- * sky and back walls; light levels; bounce (rest) and friction (fric) multipliers.
- */
-// prettier-ignore
-export const COURTS = {
-  court0: { in: 0x3a6fd6, out: 0x2f9e58, ground: 0x3fae5f, sky: 0x8fd8ff, wall: 0x1f6b4a, amb: 0.62, sun: 0.75, rest: 1, fric: 1 },
-  court1: { in: 0xd2693a, out: 0xc25b2f, ground: 0x5aa64e, sky: 0xffd29a, wall: 0x2a6b3c, amb: 0.62, sun: 0.75, rest: 1.1, fric: 0.88 },
-  court2: { in: 0x5cbf4a, out: 0x4aa63c, ground: 0x3f9a3c, sky: 0xa8e6ff, wall: 0x2b4f8f, amb: 0.62, sun: 0.75, rest: 0.86, fric: 1.06 },
-  court3: { in: 0x2c4fb8, out: 0x1d6a45, ground: 0x173d2c, sky: 0x181a40, wall: 0x0f2a22, amb: 0.42, sun: 0.85, rest: 1, fric: 1 },
-};
 
 /** Daily challenges. max: progress is the best single value, not a running total. */
 // prettier-ignore
