@@ -1,6 +1,5 @@
 /** Start screen, player picker, tour calendar, tutorial buttons, daily bonus, pro shop, pause and result screens. */
 import { ROSTER, SHOP, CHALLENGES, ERAS } from '../config/data.js';
-import { CALENDAR, TIERS, surfaceName } from '../config/tour.js';
 import { $, clamp, hex, show, hide } from '../core/util.js';
 import { S, save, streakReward, myStats } from '../core/save.js';
 import { nextMatch, rankPoints, rankFor } from '../core/tour.js';
@@ -12,7 +11,8 @@ import { setMe } from '../game/players.js';
 import { startMatch, startDemo } from '../game/match.js';
 import { startTutorial, skipTutorial, initTutorialInput } from '../game/tutorial.js';
 import { toast } from './feedback.js';
-import { nationTag, flagTag } from './flags.js';
+import { nationTag } from './flags.js';
+import { openCalendar, initCalendar, surfTag, tierTag, evName } from './calendar.js';
 import logoUrl from '../assets/logo-anim.png';
 
 /* ---------- player picker ---------- */
@@ -53,13 +53,6 @@ function renderPick() {
 
 /* ---------- start screen ---------- */
 
-/** Tier badge: SLAM, 1000 or 500. */
-const tierTag = (ev) => `<span class="tier ${ev.tier}">${TIERS[ev.tier].short}</span>`;
-/** A little pixel court in the event's own colours. */
-const surfTag = (ev) => `<span class="surf" style="--in:${hex(ev.look.in)};--out:${hex(ev.look.out)}"></span>`;
-/** Event name with its host country's flag. */
-const evName = (ev) => ev.n + flagTag(ev.cc, { code: false });
-
 /** Show the start screen: logo on top, the demo rally behind, play and a few buttons below. */
 export function menu() {
   $('mCoins').textContent = S.coins;
@@ -87,33 +80,6 @@ function openPlayers() {
   renderPick();
   hide('menu');
   show('players');
-}
-
-/* ---------- tour calendar ---------- */
-
-function openCalendar() {
-  const { season, ev: cur, round, res } = S.tour;
-  const pts = rankPoints();
-  $('calSeason').textContent = season + 1;
-  $('calRank').textContent = '#' + rankFor(pts);
-  $('calPts').textContent = pts;
-  $('calTitles').textContent = S.titles || 0;
-  $('calList').innerHTML = CALENDAR.map((ev, i) => {
-    const r = res[i];
-    const now = i === cur;
-    // results from this season, or last season's for events still to come
-    const st = now
-      ? `<b class="res now">${nextMatch().rname.short}</b>`
-      : r
-        ? `<b class="res ${r.r === 'W' ? 'w' : ''}">${r.r}</b>`
-        : '<b class="res"></b>';
-    const cls = [now ? 'now' : '', i < cur ? 'past' : '', ev.tier].join(' ');
-    return `<li class="${cls}"><span class="mo">${ev.m}</span>${surfTag(ev)}<span class="en">${evName(ev)}<small>${surfaceName(ev)} · ${TIERS[ev.tier].rounds} rounds${now && round ? ' · in progress' : ''}</small></span>${tierTag(ev)}${st}</li>`;
-  }).join('');
-  hide('menu');
-  show('cal');
-  const li = $('calList').querySelector('.now');
-  if (li) li.scrollIntoView({ block: 'center' });
 }
 
 /* ---------- daily bonus ---------- */
@@ -307,6 +273,7 @@ export function initScreens() {
   };
   initTutorialInput();
   $('shopBtn').onclick = openShop;
+  initCalendar();
   $('tourBtn').onclick = openCalendar;
   $('calClose').onclick = () => {
     hide('cal');

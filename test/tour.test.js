@@ -1,5 +1,5 @@
 import { describe, it, expect, beforeEach } from 'vitest';
-import { CALENDAR, TIERS, SURFACES, courtOf } from '../src/config/tour.js';
+import { CALENDAR, TIERS, SURFACES, courtOf, eventDates, dateRange } from '../src/config/tour.js';
 import { NATIONS } from '../src/config/nations.js';
 import { flagUrl } from '../src/ui/flags.js';
 import { TOUR, SHOP } from '../src/config/data.js';
@@ -132,5 +132,26 @@ describe('old saves', () => {
     expect(S.eq.court).toBeUndefined();
     expect(S.stage).toBeUndefined();
     expect(S.tour.ev).toBe(0);
+  });
+});
+
+describe('calendar dates', () => {
+  it('starts every event on a Monday, in season order, without overlaps', () => {
+    for (const year of [2027, 2028, 2031]) {
+      let prevEnd = 0;
+      for (const ev of CALENDAR) {
+        const [a, b] = eventDates(ev, year);
+        expect(a.getUTCDay(), ev.id).toBe(1);
+        expect(a.getTime()).toBeGreaterThan(prevEnd);
+        expect(b.getUTCFullYear()).toBe(year);
+        expect(Math.round((b - a) / 86400000) + 1).toBe(TIERS[ev.tier].days);
+        prevEnd = b.getTime();
+      }
+    }
+  });
+  it('formats date ranges within and across months', () => {
+    expect(dateRange(CALENDAR[0], 2027)).toBe('Jan 4 – 10');
+    const sky = CALENDAR.find((e) => e.id === 'skyline');
+    expect(dateRange(sky, 2027)).toMatch(/^Aug \d+ – Sep \d+$/);
   });
 });

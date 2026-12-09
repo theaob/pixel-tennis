@@ -15,6 +15,7 @@
 }
 @media (prefers-reduced-motion: reduce) {
   .dots i.now,
+  .days i.evd.now,
   .eb.full i,
   .sb.hot::after,
   .sb.try::after,
