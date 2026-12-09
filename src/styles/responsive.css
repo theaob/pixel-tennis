@@ -1,4 +1,6 @@
-/* Small phones and reduced motion. Keep last so these override. */
+/* Small phones. Keep last so these override.
+   No prefers-reduced-motion block on purpose: the game's own animations always play,
+   whatever the phone's "remove animations" setting says. */
 @media (max-width: 360px) {
   .sc {
     font-size: 11px;
@@ -11,19 +13,5 @@
   #shots,
   .sb.super {
     scale: 0.86;
-  }
-}
-@media (prefers-reduced-motion: reduce) {
-  .dots i.now,
-  .days i.evd.now,
-  .eb.full i,
-  .sb.hot::after,
-  .sb.try::after,
-  #tut.go,
-  .sb.super:not([disabled])::after,
-  .logo,
-  .logo-sway,
-  .brand h1 {
-    animation: none;
   }
 }

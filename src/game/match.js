@@ -16,7 +16,7 @@ import { umpSay, umpCall } from './umpire.js';
 import { cancelReplay } from './replay.js';
 import { scoreCall } from './scoring.js';
 import { addCh } from './progress.js';
-import { SW, HL } from '../config/court.js';
+import { SW, HL, LW, R } from '../config/court.js';
 import { clearTutorial, tutEvent } from './tutorial.js';
 
 /** A bounce this close to a line (m) triggers the eagle eye replay. */
@@ -108,11 +108,14 @@ export function startDemo() {
   setupPoint();
 }
 
+/** The ball's footprint overlaps a baseline or singles sideline (a white puff would vanish on the white paint). */
+const onLine = (p) => Math.min(Math.abs(Math.abs(p.x) - SW), Math.abs(Math.abs(p.z) - HL)) < LW / 2 + R;
+
 /** Ball bounced: first bounce decides in/out (and flags close calls), second ends the point. */
 export function onBounce() {
   const b = G.ball;
   G.bounces++;
-  puff(b.p.x, b.p.z, G.bounces === 1 && !inBounds(b.p) ? 0xff4f8b : 0xffffff);
+  puff(b.p.x, b.p.z, G.bounces === 1 && !inBounds(b.p) ? 0xff4f8b : onLine(b.p) ? 0xe4ff3a : 0xffffff);
   snd(150, 0.05, 'triangle', 0.08);
   if (G.bounces === 1) {
     const side = b.p.z > 0 ? 'p' : 'o';
