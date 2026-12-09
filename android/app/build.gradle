@@ -13,8 +13,9 @@ android {
     defaultConfig {
         applicationId "com.onurbaykal.tennis"
         minSdkVersion rootProject.ext.minSdkVersion
-        // Bump versionCode for every upload to Google Play; versionName follows package.json.
-        versionCode 1
+        // Google Play needs a higher versionCode for every upload. CI sets ANDROID_VERSION_CODE to
+        // the workflow run number; local builds use 1. versionName follows package.json.
+        versionCode((System.getenv('ANDROID_VERSION_CODE') ?: '1') as int)
         versionName "0.7.0"
         testInstrumentationRunner "androidx.test.runner.AndroidJUnitRunner"
         aaptOptions {
