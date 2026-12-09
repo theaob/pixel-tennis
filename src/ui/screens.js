@@ -1,7 +1,7 @@
 /** Start screen, player picker, tour calendar, tutorial buttons, daily bonus, pro shop, pause and result screens. */
 import { ROSTER, SHOP, CHALLENGES, ERAS } from '../config/data.js';
 import { $, clamp, hex, show, hide } from '../core/util.js';
-import { S, save, streakReward, myStats, setEra, tourOf } from '../core/save.js';
+import { S, save, streakReward, myStats, setEra, tourOf, eraOpen } from '../core/save.js';
 import { nextMatch, myRank, era, ranking } from '../core/tour.js';
 import { TIMES, STYLE_NAMES, eraOf } from '../config/eras.js';
 import { seasonYear } from '../config/tour.js';
@@ -95,17 +95,18 @@ function openPlayers() {
 /* ---------- eras ---------- */
 
 function erasRender() {
-  $('eraList').innerHTML = TIMES.map((e) => {
+  $('eraList').innerHTML = TIMES.map((e, k) => {
     const t = tourOf(e.id);
+    const open = eraOpen(e.id);
     const star = e.players[e.players.length - 1];
     const started = t && (t.season || t.ev || t.round || t.res.some(Boolean));
-    let prog = 'New';
+    let prog = open ? 'New' : `<b class="lk">Locked</b>Finish a season of the ${TIMES[k - 1].short}`;
     if (started) {
       const pts = t.res.reduce((a, r) => a + ((r && r.pts) || 0), 0);
       prog = 'Season ' + (t.season + 1) + ' · #' + ranking(e, t.season, pts).find((r) => r.me).rank;
     }
     const flags = e.players.map((p) => nationTag(p, { code: false })).join('');
-    return `<button class="erab ${e.id === S.era ? 'on' : ''}" data-era="${e.id}" style="--eb:${hex(e.grade ? e.grade.tint : 0x3fe0a0)}">
+    return `<button class="erab ${e.id === S.era ? 'on' : ''} ${open ? '' : 'lock'}" data-era="${e.id}" style="--eb:${hex(e.grade ? e.grade.tint : 0x3fe0a0)}">
       <b class="yr">${e.short}</b>
       <span class="et"><b>${e.n}</b> <small>from ${e.year}</small><small>${e.tag}</small>
       <small class="star">Star: ${star.n}${nationTag(star)}</small><span class="fl">${flags}</span></span>
@@ -222,7 +223,8 @@ export function showResult(won, lines, unlocked, out) {
       : row('Next', nextMatch().rname.name + ' · ' + nextMatch().opp.n + nationTag(nextMatch().opp))) +
     row('Longest rally', G.m.best) +
     row('Daily challenge', S.ch.done ? '✓' : S.ch.prog + '/' + c.goal) +
-    (unlocked ? `<div class="row stat unlock"><span>New player unlocked</span><b>${unlocked}</b></div>` : '');
+    (unlocked ? `<div class="row stat unlock"><span>New player unlocked</span><b>${unlocked}</b></div>` : '') +
+    (out.newEra ? `<div class="row stat unlock"><span>Era complete! Unlocked</span><b>${out.newEra.n}</b></div>` : '');
   $('rNext').textContent = over ? 'NEXT EVENT' : 'PLAY ' + out.nextRound.name.toUpperCase();
   ['hud', 'pad', 'coach', 'focus'].forEach(hide);
   show('result');
@@ -289,7 +291,12 @@ export function initScreens() {
   $('eraList').addEventListener('click', (e) => {
     const b = e.target.closest('[data-era]');
     if (!b) return;
-    setEra(eraOf(b.dataset.era).id);
+    const to = eraOf(b.dataset.era);
+    if (!eraOpen(to.id)) {
+      toast('Finish a season of ' + TIMES[TIMES.indexOf(to) - 1].n + ' to unlock ' + to.n);
+      return;
+    }
+    setEra(to.id);
     snd(880, 0.1);
     startDemo(); // the new era's look and a player from its tour behind the menu
     erasRender();

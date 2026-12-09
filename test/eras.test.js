@@ -4,12 +4,12 @@ import { ROSTER, TOUR } from '../src/config/data.js';
 import { CALENDAR, TIERS, courtOf } from '../src/config/tour.js';
 import { NATIONS, nationOf } from '../src/config/nations.js';
 import { flagUrl } from '../src/ui/flags.js';
-import { S, load, setEra, tourOf, charOf } from '../src/core/save.js';
+import { S, load, setEra, tourOf, charOf, eraOpen } from '../src/core/save.js';
 import { drawFor, nextMatch, recordMatch, ranking, myRank, rankFor } from '../src/core/tour.js';
 
 describe('eras', () => {
   it('runs from the 70s to today, oldest first, with today as the existing tour', () => {
-    expect(TIMES.map((e) => e.id)).toEqual(['70s', '80s', '90s', '00s', 'now']);
+    expect(TIMES.map((e) => e.id)).toEqual(['70s', '80s', '90s', '00s', '10s', 'now']);
     for (let i = 1; i < TIMES.length; i++) expect(TIMES[i].year).toBeGreaterThan(TIMES[i - 1].year);
     expect(eraOf('now').players).toBe(TOUR);
     expect(eraOf('nope').id).toBe('now');
@@ -41,7 +41,7 @@ describe('eras', () => {
   });
   it('never uses a real player’s name', () => {
     const real =
-      /borg|connors|mcenroe|lendl|becker|sampras|agassi|federer|nadal|djokovic|evert|navratilova|graf|seles|williams|hingis|henin|roddick|hewitt|safin|vilas|nastase|edberg|wilander|noah|muster|rios|ivanisevic|goolagong|rosewall|laver|newcombe|bjorn|björn|rafa|roger|serena|venus|pete|andre|ivan|boris|stefan|chris|martina|steffi|monica|martina|lleyton|marat|justine/i;
+      /borg|connors|mcenroe|lendl|becker|sampras|agassi|federer|nadal|djokovic|evert|navratilova|graf|seles|williams|hingis|henin|roddick|hewitt|safin|vilas|nastase|edberg|wilander|noah|muster|rios|ivanisevic|goolagong|rosewall|laver|newcombe|bjorn|björn|rafa|roger|serena|venus|pete|andre|ivan|boris|stefan|chris|martina|steffi|monica|martina|lleyton|marat|justine|djokovic|novak|nole|murray|wawrinka|potro|delpo|halep|simona|kvitova|petra|sharapova|maria|stan\b|andy|juan/i;
     for (const p of LEGENDS) {
       expect(p.n, p.id).not.toMatch(real);
       expect(p.d, p.id).not.toMatch(real);
@@ -58,10 +58,39 @@ describe('eras', () => {
   });
 });
 
+describe('unlocking eras', () => {
+  it('starts a new player in the 70s with only the 70s open', () => {
+    load({ save: { era: '70s' } });
+    expect(S.era).toBe('70s');
+    expect(TIMES.filter((e) => eraOpen(e.id)).map((e) => e.id)).toEqual(['70s']);
+    setEra('80s');
+    expect(S.era).toBe('70s');
+  });
+  it('opens the next era after a full season of the one before', () => {
+    load({ save: { era: '70s' } });
+    S.tour.ev = CALENDAR.length - 1;
+    const r = recordMatch(false);
+    expect(S.tour.season).toBe(1);
+    expect(r.newEra.id).toBe('80s');
+    expect(eraOpen('80s')).toBe(true);
+    expect(eraOpen('90s')).toBe(false);
+    setEra('80s');
+    expect(S.era).toBe('80s');
+    expect(eraOpen('70s')).toBe(true);
+  });
+  it('keeps a profile from before eras on today’s tour, with the 70s open too', () => {
+    load({ save: { coins: 5, tour: { season: 0, ev: 3, round: 0, res: [] } } });
+    expect(S.era).toBe('now');
+    expect(eraOpen('now')).toBe(true);
+    expect(eraOpen('70s')).toBe(true);
+    expect(eraOpen('80s')).toBe(false);
+  });
+});
+
 describe('playing an era', () => {
   beforeEach(() => load({ save: { coins: 0 } }));
 
-  it('starts on today’s tour', () => {
+  it('keeps old profiles on today’s tour', () => {
     expect(S.era).toBe('now');
     expect(nextMatch().era.id).toBe('now');
   });
@@ -79,6 +108,7 @@ describe('playing an era', () => {
     }
   });
   it('keeps each era’s tour when switching', () => {
+    S.eraOpen.push('70s');
     recordMatch(true);
     const now = JSON.stringify(S.tour);
     setEra('70s');

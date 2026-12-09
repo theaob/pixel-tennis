@@ -23,6 +23,7 @@ The build is a single HTML file, so it can be hosted anywhere or published as an
 - Umpire on a high chair who calls the score (optional speech voice)
 - Eagle Eye replay for close line calls
 - Tour calendar: a season of 12 tournaments (4 slams, 1000s and 500s), each with its own court look and host country, ranking points and titles; 8 opponents to unlock, pro shop (kits, rackets), daily bonus and challenges
+- Eras: play the tour in the 70s, 80s, 90s, 2000s, 2010s or today, against stars inspired by each era (made-up nicknames, no real names), in one mixed men's and women's ranking (World Court Union)
 - Touch controls (floating stick + shot pad) and keyboard: WASD/arrows to move, J/K/U/I for top/slice/lob/drop, Space for super
 
 Progress is saved in `localStorage` (key `pixelRally.v2`).

@@ -1,5 +1,5 @@
 /**
- * Eras of tennis: play the tour in the 70s, 80s, 90s, 2000s or today. Each era has its own
+ * Eras of tennis: play the tour in the 70s, 80s, 90s, 2000s, 2010s or today. Each era has its own
  * field of stars, its own season years, ball, opponents' rackets and a colour grade on the
  * courts. Nothing here touches the DOM or three.js.
  *
@@ -124,6 +124,24 @@ const NOUGHTIES = [
     c: 0xffffff, skin: 0xf0c8a0, hair: 0x4a2a1a, band: 0xffffff, look: { bandana: 1 }, d: 'Effortless, every shot in the book' },
 ];
 
+// prettier-ignore
+const TEENS = [
+  { id: 'giant', n: 'Gentle Giant', sb: 'GIANT', g: 'm', cc: 'ARG', style: 'power', type: 'Power', spd: 0.9, pow: 1.38, ctl: 0.98, rch: 1.22,
+    c: 0x75aadb, skin: 0xe0a878, hair: 0x2a1a10, band: false, look: { hairdo: 'curly' }, d: 'Towering, with a sledgehammer forehand' },
+  { id: 'rocket', n: 'Romanian Rocket', sb: 'ROCKET', g: 'f', cc: 'ROU', style: 'counter', type: 'Speed', spd: 1.32, pow: 0.95, ctl: 1.18, rch: 1.05,
+    c: 0xffd23f, skin: 0xe8b88a, hair: 0x2a1a10, band: false, look: { hairdo: 'pony', skirt: 1 }, d: 'Small, quick and never gives up a point' },
+  { id: 'lightning', n: 'Czech Lightning', sb: 'BOLT', g: 'f', cc: 'CZE', style: 'power', type: 'Power', spd: 1.02, pow: 1.36, ctl: 0.98, rch: 1.12,
+    c: 0xb06bff, skin: 0xf2c49b, hair: 0x5a3a1a, band: false, look: { hairdo: 'pony', skirt: 1 }, d: 'Lefty, flat and fast: winners or errors' },
+  { id: 'hammer', n: 'The Hammer', sb: 'HAMMER', g: 'm', cc: 'SUI', style: 'power', type: 'Power', spd: 1.02, pow: 1.32, ctl: 1.05, rch: 1.08,
+    c: 0x3a6fd6, skin: 0xf0c8a0, hair: 0x3a2414, band: false, d: 'One-handed backhand like a cannon' },
+  { id: 'siren', n: 'Siberian Siren', sb: 'SIREN', g: 'f', cc: 'RUS', style: 'power', type: 'Power', spd: 1.05, pow: 1.32, ctl: 1.1, rch: 1.1,
+    c: 0xffffff, skin: 0xf6d6b8, hair: 0xf0d080, band: false, cap: 0xffffff, look: { hairdo: 'pony', skirt: 1 }, d: 'Loudest grunt on tour, fiercest will' },
+  { id: 'grit', n: 'Scottish Grit', sb: 'GRIT', g: 'm', cc: 'GBR', style: 'counter', type: 'Defense', spd: 1.22, pow: 1.05, ctl: 1.2, rch: 1.22,
+    c: 0x1b1530, skin: 0xf2c49b, hair: 0x6a4a2a, band: false, d: 'Defends, scraps and lobs you to death' },
+  { id: 'rubber', n: 'The Rubber Man', sb: 'RUBBER', g: 'm', cc: 'SRB', style: 'counter', type: 'All-round', spd: 1.3, pow: 1.15, ctl: 1.3, rch: 1.32,
+    c: 0xe8303a, skin: 0xf0c49a, hair: 0x2a1a10, band: false, d: 'Elastic Serbian baseliner: slides into splits, returns everything' },
+];
+
 /**
  * Eras, oldest first. year = the first season's calendar year. ball = ball colour
  * (white until yellow balls took over), racket = colour of the opponents' frames.
@@ -140,6 +158,8 @@ export const TIMES = [
     grade: { sat: 1.12, tint: 0x6ad1ff, k: 0.06 }, tag: 'Neon kits and serve-and-volley', players: NINETIES },
   { id: '00s', n: 'The 2000s', short: '00s', year: 2005, ball: 0xe4ff3a, racket: 0x1b1530,
     grade: { sat: 0.95, tint: 0xc8d8ff, k: 0.05 }, tag: 'Bandanas, power and the great rivalries', players: NOUGHTIES },
+  { id: '10s', n: 'The 2010s', short: '10s', year: 2015, ball: 0xe4ff3a, racket: 0x1b1530,
+    grade: { sat: 1.05, tint: 0x9ff0ff, k: 0.04 }, tag: 'Elastic defence and endless rallies', players: TEENS },
   { id: 'now', n: 'Today', short: 'Now', year: 2027, ball: 0xe4ff3a, racket: 0x1b1530,
     grade: null, tag: 'Today\'s tour: spin, speed and stamina', players: TOUR },
 ];

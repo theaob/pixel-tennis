@@ -10,7 +10,7 @@
  * like a rolling 52-week ranking.
  */
 import { CALENDAR, TIERS, ROUNDS, courtOf } from '../config/tour.js';
-import { eraOf, gradeLook } from '../config/eras.js';
+import { TIMES, eraOf, gradeLook } from '../config/eras.js';
 import { S } from './save.js';
 
 /** The era being played. */
@@ -82,16 +82,21 @@ function closeEvent(k) {
   S.tour.res[i] = { r, pts, s: season };
   S.tour.round = 0;
   S.tour.ev = i + 1;
+  let newEra = null;
   if (S.tour.ev >= CALENDAR.length) {
     S.tour.ev = 0;
     S.tour.season++;
+    // a first full season completes the era and opens the next one
+    const k = TIMES.findIndex((e) => e.id === S.era);
+    if (S.tour.season === 1 && TIMES[k + 1]) newEra = TIMES[k + 1];
   }
-  return { r, pts };
+  return { r, pts, newEra };
 }
 
 /**
  * Record the match just played. Returns what happened:
- * { won, title, out, coins, pts, r, nextRound } where out/title mean the event is over.
+ * { won, title, out, coins, pts, r, nextRound, newEra } where out/title mean the event is over
+ * and newEra is the era that finishing this season just opened.
  */
 export function recordMatch(won) {
   const tier = tierOf(CALENDAR[S.tour.ev]);
@@ -99,13 +104,13 @@ export function recordMatch(won) {
   const round = S.tour.round;
   if (!won) {
     // knocked out: points for the round you lost in (losing the final = runner-up)
-    const { r, pts } = closeEvent(n - round);
-    return { won, out: true, title: false, coins: 0, pts, r };
+    const { r, pts, newEra } = closeEvent(n - round);
+    return { won, out: true, title: false, coins: 0, pts, r, newEra };
   }
   if (round + 1 >= n) {
     S.titles = (S.titles || 0) + 1;
-    const { r, pts } = closeEvent(0);
-    return { won, out: false, title: true, coins: tier.win + tier.title, pts, r };
+    const { r, pts, newEra } = closeEvent(0);
+    return { won, out: false, title: true, coins: tier.win + tier.title, pts, r, newEra };
   }
   S.tour.round = round + 1;
   return { won, out: false, title: false, coins: tier.win, pts: 0, nextRound: roundOf(n, round + 1) };

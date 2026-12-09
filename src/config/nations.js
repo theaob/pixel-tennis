@@ -26,6 +26,8 @@ export const NATIONS = {
   CRO: { name: 'Croatia' },
   RUS: { name: 'Russia' },
   BEL: { name: 'Belgium' },
+  CZE: { name: 'Czechia' },
+  SRB: { name: 'Serbia' },
   // tournament hosts (config/tour.js)
   NZL: { name: 'New Zealand' },
   ARE: { name: 'United Arab Emirates' },

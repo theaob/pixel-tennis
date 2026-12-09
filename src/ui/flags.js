@@ -85,6 +85,10 @@ const PATTERNS = {
   RUS: horiz(WHITE, BLUE, RED),
   // white over red with a blue wedge from the hoist
   TCH: (x, y) => (x <= Math.min(y, 6 - y) * 1.6 ? BLUE : y < 3 || (y === 3 && x > 5) ? WHITE : RED),
+  CZE: (x, y) => PATTERNS.TCH(x, y),
+  // red, blue, white with the shield towards the hoist
+  SRB: (x, y) =>
+    x >= 2 && x <= 4 && y >= 1 && y <= 4 ? (x === 3 && y >= 2 ? WHITE : RED) : horiz(RED, BLUE, WHITE)(x, y),
   // white over red, blue square with a white star at the hoist
   CHI: (x, y) => (x < 4 && y < 4 ? ((x === 1 && y === 1) || (x === 2 && y === 2) ? WHITE : BLUE) : y < 4 ? WHITE : RED),
   SUI: (x, y) => ((x === 5 && y >= 1 && y <= 5) || (y === 3 && x >= 3 && x <= 7) ? WHITE : RED),
