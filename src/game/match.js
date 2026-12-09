@@ -79,8 +79,8 @@ export function startMatch() {
   G.gameServer = 'p';
   G.server = 'p';
   G.m = { coins: 0, hot: 0, supers: 0, best: 0, charged: 0 };
-  $('pName').innerHTML = ST.p.n.toUpperCase() + nationTag(ST.p, { code: false });
-  $('oName').innerHTML = nationTag(G.opp, { code: false }) + G.opp.n.toUpperCase();
+  $('pName').innerHTML = (ST.p.sb || ST.p.n.toUpperCase()) + nationTag(ST.p, { code: false });
+  $('oName').innerHTML = nationTag(G.opp, { code: false }) + (G.opp.sb || G.opp.n.toUpperCase());
   ['hud', 'pad'].forEach(show);
   ['menu', 'result', 'tutDone'].forEach(hide);
   setupPoint();

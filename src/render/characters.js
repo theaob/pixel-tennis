@@ -12,7 +12,8 @@ const V3 = THREE.Vector3;
 
 /**
  * Build a character and add it to the scene.
- * @param o colours: skin, hair, shirt, racket, band, optional shorts and cap
+ * @param o colours: skin, hair, shirt, racket, band (false = none), optional shorts and cap;
+ *   era looks (config/eras.js): hairdo, stache, capBack, bandana, skirt
  * @returns the rig plus animation state (pos, spd, swingT, anim, prep, side, knock, ...)
  */
 export function makeChar(o) {
@@ -33,9 +34,16 @@ export function makeChar(o) {
     hip.add(sh);
     legs.push(hip);
   }
-  const shorts = box(0.46, 0.3, 0.26, o.shorts || 0x2a2a48);
-  shorts.position.y = 0.95;
-  body.add(shorts);
+  if (o.skirt) {
+    // a tennis skirt: shorter and flared
+    const sk = box(0.58, 0.24, 0.38, o.shorts || 0xffffff);
+    sk.position.y = 0.97;
+    body.add(sk);
+  } else {
+    const shorts = box(0.46, 0.3, 0.26, o.shorts || 0x2a2a48);
+    shorts.position.y = 0.95;
+    body.add(shorts);
+  }
   const shirtMat = toon(o.shirt);
   const shirt = box(0.5, 0.56, 0.3, shirtMat);
   shirt.position.y = 1.36;
@@ -49,15 +57,27 @@ export function makeChar(o) {
   hair.position.set(0, 0.05, 0.04);
   hair.scale.set(1, 0.75, 1);
   headG.add(hair);
-  const band = box(0.43, 0.06, 0.43, o.band || 0xffffff, 0.025);
-  band.position.y = 0.08;
-  headG.add(band);
+  hairdo(headG, hair, o);
+  if (o.band !== false) {
+    const band = box(0.43, o.bandana ? 0.09 : 0.06, 0.43, o.band || 0xffffff, 0.025);
+    band.position.y = 0.08;
+    headG.add(band);
+    if (o.bandana) {
+      // knot tails at the back
+      for (const s of [-1, 1]) {
+        const tl = box(0.06, 0.16, 0.03, o.band || 0xffffff, 0.02);
+        tl.position.set(s * 0.05, -0.02, 0.24);
+        tl.rotation.z = s * 0.25;
+        headG.add(tl);
+      }
+    }
+  }
   if (o.cap) {
     const cap = box(0.44, 0.12, 0.44, o.cap, 0.03);
     cap.position.y = 0.15;
     headG.add(cap);
     const brim = box(0.32, 0.04, 0.22, o.cap, 0.025);
-    brim.position.set(0, 0.1, -0.3);
+    brim.position.set(0, 0.1, o.capBack ? 0.3 : -0.3);
     headG.add(brim);
   }
 
@@ -146,6 +166,38 @@ export function makeChar(o) {
     phase: 0, // run cycle phase
     knock: 0, // knocked-over timer after a super
   };
+}
+
+/** Hairstyles and moustaches from the era looks (the face is at -z, the back of the head at +z). */
+function hairdo(headG, hair, o) {
+  const add = (m, x, y, z) => {
+    m.position.set(x, y, z);
+    headG.add(m);
+    return m;
+  };
+  switch (o.hairdo) {
+    case 'curly':
+      hair.scale.set(1.2, 0.95, 1.2);
+      hair.position.y = 0.07;
+      break;
+    case 'long': // straight to the shoulders
+      add(box(0.38, 0.36, 0.12, o.hair, 0.025), 0, -0.12, 0.15);
+      break;
+    case 'dreads':
+      for (const x of [-0.13, 0, 0.13]) add(box(0.1, 0.42, 0.1, o.hair, 0.02), x, -0.14, 0.16);
+      break;
+    case 'mullet': // short on top, long at the back
+      add(box(0.3, 0.22, 0.1, o.hair, 0.025), 0, -0.14, 0.17);
+      break;
+    case 'pony':
+      add(sph(0.08, o.hair, 0.02, 6, 4), 0, 0.06, 0.22);
+      add(box(0.08, 0.24, 0.08, o.hair, 0.02), 0, -0.08, 0.26).rotation.x = 0.25;
+      break;
+    case 'bun':
+      add(sph(0.1, o.hair, 0.02, 6, 4), 0, 0.2, 0.12);
+      break;
+  }
+  if (o.stache) add(box(0.15, 0.04, 0.04, o.hair, 0.015), 0, -0.07, -0.19);
 }
 
 /** Pose a character for this frame. dt is game time (slowed during focus). */

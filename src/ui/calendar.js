@@ -6,7 +6,8 @@
 import { CALENDAR, TIERS, MONTHS, surfaceName, seasonYear, eventDates, dateRange } from '../config/tour.js';
 import { $, hex, show, hide } from '../core/util.js';
 import { S } from '../core/save.js';
-import { nextMatch, rankPoints, rankFor } from '../core/tour.js';
+import { nextMatch, rankPoints, myRank, era, ranking } from '../core/tour.js';
+import { ASSOCIATION } from '../config/eras.js';
 import { nationTag, flagTag } from './flags.js';
 
 /** Tier badge: SLAM, 1000 or 500. */
@@ -16,7 +17,7 @@ export const surfTag = (ev) => `<span class="surf" style="--in:${hex(ev.look.in)
 /** Event name with its host country's flag. */
 export const evName = (ev) => ev.n + flagTag(ev.cc, { code: false });
 
-let view = 'grid'; // 'grid' (year planner) or 'list'
+let view = 'grid'; // 'grid' (year planner), 'list' or 'rank'
 let sel = 0; // selected event index
 
 /** Status of event i: 'now', a result like 'W' / 'QF', or '' if not played yet. */
@@ -110,22 +111,52 @@ function listHTML(year) {
   }).join('');
 }
 
+/* ---------- association ranking ---------- */
+
+/** Little man / woman marker for the mixed ranking. */
+export const gTag = (p) => (p && p.g ? `<i class="gx ${p.g}" title="${p.g === 'f' ? 'Woman' : 'Man'}"></i>` : '');
+
+function rankHTML() {
+  const e = era();
+  $('calAssoc').innerHTML =
+    `<b>${ASSOCIATION.short}</b> ${ASSOCIATION.name}<small>${ASSOCIATION.d} · ${e.n}</small>` +
+    `<small class="key"><i class="gx m"></i>Men <i class="gx f"></i>Women</small>`;
+  let last = 0;
+  return ranking(e)
+    .map((r) => {
+      // dots for the unnamed players between the stars and you
+      const gap = r.rank > last + 1 ? '<li class="gap">···</li>' : '';
+      last = r.rank;
+      return gap + row(r);
+    })
+    .join('');
+}
+
+function row(r) {
+  return r.me
+    ? `<li class="me"><b class="rk">${r.rank}</b><span class="nm">You</span><b class="pt">${r.pts}</b></li>`
+    : `<li><b class="rk">${r.rank}</b><span class="nm">${gTag(r.p)}${r.p.n}${nationTag(r.p)}</span><b class="pt">${r.pts}</b></li>`;
+}
+
 /* ---------- screen ---------- */
 
 function render() {
-  const year = seasonYear(S.tour.season);
+  const year = seasonYear(S.tour.season, era().year);
   const pts = rankPoints();
   $('calSeason').textContent = S.tour.season + 1;
-  $('calYear').textContent = year;
-  $('calRank').textContent = '#' + rankFor(pts);
+  $('calYear').textContent = era().n + ' · ' + year;
+  $('calRank').textContent = '#' + myRank();
   $('calPts').textContent = pts;
   $('calTitles').textContent = S.titles || 0;
   const grid = view === 'grid';
   $('calGridBtn').classList.toggle('on', grid);
-  $('calListBtn').classList.toggle('on', !grid);
+  $('calListBtn').classList.toggle('on', view === 'list');
+  $('calRankBtn').classList.toggle('on', view === 'rank');
   $('calYearView').hidden = !grid;
-  $('calList').hidden = grid;
-  if (grid) {
+  $('calList').hidden = view !== 'list';
+  $('calRankView').hidden = view !== 'rank';
+  if (view === 'rank') $('calRanking').innerHTML = rankHTML();
+  else if (grid) {
     const map = dayMap(year);
     $('calMonths').innerHTML = MONTHS.map((_, m) => monthHTML(year, m, map)).join('');
     $('calInfo').innerHTML = infoHTML(year);
@@ -138,7 +169,9 @@ export function openCalendar() {
   render();
   hide('menu');
   show('cal');
-  const el = $('cal').querySelector(view === 'grid' ? '.chip.now' : '#calList .now');
+  const el = $('cal').querySelector(
+    view === 'grid' ? '.chip.now' : view === 'list' ? '#calList .now' : '#calRanking .me',
+  );
   if (el) el.scrollIntoView({ block: 'center' });
 }
 
@@ -152,6 +185,10 @@ export function initCalendar() {
     view = 'list';
     render();
   };
+  $('calRankBtn').onclick = () => {
+    view = 'rank';
+    render();
+  };
   $('calMonths').addEventListener('click', (e) => {
     const t = e.target.closest('[data-ev]');
     if (t) sel = +t.dataset.ev;
@@ -160,7 +197,7 @@ export function initCalendar() {
       const m = e.target.closest('.mon.has');
       if (!m) return;
       const tapped = m.querySelector('[data-ev]');
-      const year = seasonYear(S.tour.season);
+      const year = seasonYear(S.tour.season, era().year);
       const evs = CALENDAR.map((_, i) => i).filter(
         (i) => eventDates(CALENDAR[i], year)[0].getUTCMonth() === +m.dataset.m,
       );

@@ -15,7 +15,7 @@ import './render/crowd.js';
 
 import { DT } from './config/court.js';
 import { hide } from './core/util.js';
-import { S, load, dailyCheck } from './core/save.js';
+import { S, load, dailyCheck, charOf } from './core/save.js';
 import { CAM, FIT, resize } from './render/camera.js';
 import { animate } from './render/frame.js';
 import { G, ST } from './game/state.js';
@@ -26,7 +26,7 @@ import { initInput } from './input/input.js';
 import { initScreens, menu, dailyPanel, applyLook } from './ui/screens.js';
 import { applySkin } from './ui/skin.js';
 import { beginStep } from './game/tutorial.js';
-import { me } from './game/players.js';
+import { me, opp, setOpp } from './game/players.js';
 
 /** Max simulation steps per frame, so a long stall cannot spiral. */
 const MAX_STEPS = 12;
@@ -82,7 +82,18 @@ function start(hot) {
 
 if (import.meta.env.DEV) {
   // handy in the browser console while developing: pixelRally.G, pixelRally.S, pixelRally.tutStep(i)
-  window.pixelRally = { G, S, ST, FIT, camera, tutStep: beginStep, me: () => me };
+  // pixelRally.opp('iceberg') puts any player or era star on the far court (pixelRally.them())
+  window.pixelRally = {
+    G,
+    S,
+    ST,
+    FIT,
+    camera,
+    tutStep: beginStep,
+    me: () => me,
+    them: () => opp,
+    opp: (id) => setOpp(charOf(id)),
+  };
 }
 
 if (window.claude?.hot?.ready) window.claude.hot.ready(start);

@@ -6,12 +6,16 @@
  * so every module that imports it sees the same data. Call save() after changes.
  */
 import { ROSTER, CHALLENGES, SHOP } from '../config/data.js';
+import { LEGENDS, TIMES, eraOf } from '../config/eras.js';
 
 const STORAGE_KEY = 'pixelRally.v2';
 
 const DEFAULTS = {
   coins: 0,
-  tour: { season: 0, ev: 0, round: 0, res: [] }, // see core/tour.js
+  tour: { season: 0, ev: 0, round: 0, res: [] }, // the current era's tour, see core/tour.js
+  era: '70s', // era being played (config/eras.js); new players start in the 70s
+  tours: {}, // the other eras' tours, kept while you play another era
+  eraOpen: [], // eras open without finishing the one before (saves from before eras: today's tour)
   titles: 0,
   wins: 0,
   best: 0, // best rally
@@ -45,12 +49,18 @@ export function load(hot) {
   }
   for (const k of Object.keys(S)) delete S[k];
   Object.assign(S, clone(DEFAULTS), s || {});
+  // a profile from before eras keeps playing today's tour, which stays open
+  if (s && !('era' in s)) {
+    S.era = 'now';
+    S.eraOpen = ['now'];
+  }
   S.eq = Object.assign({}, DEFAULTS.eq, S.eq);
   S.ch = Object.assign({}, DEFAULTS.ch, S.ch);
   S.tour = Object.assign(clone(DEFAULTS.tour), S.tour);
+  if (!TIMES.some((e) => e.id === S.era)) S.era = TIMES[0].id;
   migrateCourts();
   if (!CHALLENGES[S.ch.i]) S.ch.i = 0;
-  if (!ROSTER.find((r) => r.id === S.char)) S.char = 'pip';
+  if (!charOf(S.char)) S.char = 'pip';
   for (const id of DEFAULTS.owned) if (!S.owned.includes(id)) S.owned.push(id);
   // equipped items must exist and be owned (older saves, removed items)
   for (const k of Object.keys(DEFAULTS.eq)) {
@@ -117,7 +127,38 @@ export function dailyCheck() {
 
 /* ---------- roster lookups ---------- */
 
-export const charOf = (id) => ROSTER.find((r) => r.id === id);
+/** A playable character: the roster or an era star (unlocked by beating them). */
+export const charOf = (id) => ROSTER.find((r) => r.id === id) || LEGENDS.find((r) => r.id === id);
+
+/**
+ * Switch to another era. Each era keeps its own tour (season, results, ranking), so you can
+ * leave the 70s mid-season and pick up where you were later.
+ */
+export function setEra(id) {
+  const e = eraOf(id);
+  if (e.id === S.era || !eraOpen(e.id)) return;
+  S.tours[S.era] = S.tour;
+  S.tour = Object.assign(clone(DEFAULTS.tour), S.tours[e.id]);
+  delete S.tours[e.id];
+  S.era = e.id;
+  save();
+}
+
+/** An era's tour, whether it is being played or set aside. */
+export const tourOf = (id) => (id === S.era ? S.tour : S.tours[id]) || null;
+
+/** An era is complete once you have played a full season of it (every event on the calendar). */
+export const eraDone = (id) => {
+  const t = tourOf(id);
+  return !!t && t.season >= 1;
+};
+
+/** Eras open one by one: the 70s from the start, each next one when the one before is complete. */
+export function eraOpen(id) {
+  const i = TIMES.findIndex((e) => e.id === id);
+  if (i <= 0 || id === S.era || S.eraOpen.includes(id)) return i >= 0;
+  return eraDone(TIMES[i - 1].id);
+}
 export const racketOf = (id) =>
   SHOP.find((i) => i.id === id && i.kind === 'racket') || SHOP.find((i) => i.id === 'racket0');
 

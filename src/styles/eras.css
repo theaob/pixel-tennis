@@ -1,0 +1,181 @@
+/* Eras: the era chip on the start screen, the era picker and the association ranking. */
+.erachip {
+  --fr: var(--fr-alt);
+  --frd: var(--fr-alt-down);
+  display: inline-flex;
+  align-items: baseline;
+  gap: 8px;
+  margin: 0 auto 6px;
+  padding: 1px 10px;
+  min-height: 0;
+  color: var(--ink);
+  text-shadow: none;
+  font-size: 13px;
+}
+.erachip b {
+  font:
+    11px 'Press Start 2P',
+    monospace;
+}
+.erachip::after {
+  content: '▸';
+  font-size: 12px;
+}
+.eranote {
+  margin: 0 0 8px;
+}
+.eralist {
+  display: grid;
+  gap: 6px;
+  margin-bottom: 12px;
+}
+.erab {
+  --fr: var(--fr-alt);
+  --frd: var(--fr-alt-down);
+  display: grid;
+  grid-template-columns: 58px minmax(0, 1fr) auto;
+  align-items: center;
+  gap: 8px;
+  padding: 4px 6px;
+  text-align: left;
+  font-size: 15px;
+  line-height: 1.15;
+}
+.erab.on {
+  --fr: var(--fr-mint);
+  --frd: var(--fr-mint-down);
+}
+.erab .yr {
+  display: grid;
+  place-items: center;
+  height: 46px;
+  color: #fff;
+  background: var(--ink);
+  box-shadow: inset 0 calc(-2 * var(--u)) 0 var(--eb);
+  font:
+    13px 'Press Start 2P',
+    monospace;
+}
+.erab .et small {
+  display: block;
+  font-size: 12px;
+  opacity: 0.75;
+}
+.erab .et small.star {
+  opacity: 1;
+  font-weight: 700;
+}
+.erab .fl {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 2px;
+  margin-top: 2px;
+}
+.erab .pg {
+  font-size: 12px;
+  text-align: right;
+  max-width: 76px;
+}
+.erab .pg b {
+  display: block;
+  color: #0f7a4f;
+}
+.seg.three {
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+}
+.assoc {
+  padding: 4px 6px;
+  margin-bottom: 6px;
+  color: #fff;
+  background: var(--ink);
+  font-size: 15px;
+}
+.assoc b {
+  font:
+    11px 'Press Start 2P',
+    monospace;
+  color: var(--ball);
+}
+.assoc small {
+  display: block;
+  font-size: 12px;
+  opacity: 0.8;
+}
+.rank {
+  list-style: none;
+  margin: 0 0 12px;
+  padding: 0;
+  display: grid;
+  gap: 2px;
+}
+.rank li {
+  display: grid;
+  grid-template-columns: 40px minmax(0, 1fr) auto;
+  align-items: center;
+  gap: 6px;
+  padding: 3px 6px;
+  font-size: 15px;
+  border-bottom: 2px dotted rgba(27, 21, 48, 0.18);
+}
+.rank .rk,
+.rank .pt {
+  font:
+    10px 'Press Start 2P',
+    monospace;
+}
+.rank li.me {
+  background: var(--ball);
+  border: 2px solid var(--ink);
+  font-weight: 700;
+}
+/* man / woman marker in the mixed ranking: a pixel dot in blue or pink */
+.gx {
+  display: inline-block;
+  width: 8px;
+  height: 8px;
+  margin-right: 5px;
+  border: 2px solid var(--ink);
+  vertical-align: 0;
+  background: var(--slice);
+}
+.gx.f {
+  background: var(--pink);
+}
+/* small flags in the era cards and the ranking */
+.erab .nat .flag,
+.rank .nat .flag {
+  width: calc(13 * var(--u) * 2 / 3);
+  height: calc(9 * var(--u) * 2 / 3);
+}
+.erab .fl .nat .flag {
+  width: calc(13 * var(--u) / 2);
+  height: calc(9 * var(--u) / 2);
+}
+.erab .nat,
+.rank .nat {
+  margin-left: 0.35em;
+}
+.erab .fl .nat {
+  margin: 0;
+}
+.rank li.gap {
+  display: block;
+  padding: 0 6px;
+  text-align: center;
+  border: 0;
+  opacity: 0.5;
+}
+/* an era you haven't reached yet */
+.erab.lock {
+  --fr: var(--fr-alt);
+  background-color: #e8e0c8;
+}
+.erab.lock .yr,
+.erab.lock .et,
+.erab.lock .fl {
+  filter: grayscale(1);
+  opacity: 0.55;
+}
+.erab .pg b.lk {
+  color: var(--pink);
+}

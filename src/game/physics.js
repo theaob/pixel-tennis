@@ -75,6 +75,7 @@ export function planFor(s) {
   let n = 0;
   let land = null;
   let smash = null;
+  let volley = null;
   for (let i = 0; i < 1400; i++) {
     const ev = stepBall(c);
     t += DT;
@@ -84,10 +85,13 @@ export function planFor(s) {
       if (n === 1) land = c.p.clone();
       else break;
     }
+    // where a serve-and-volleyer at the net could take it out of the air: points every 0.05 s
+    if (n === 0 && i % 6 === 0 && s * c.p.z > 3 && s * c.p.z < 7.5 && c.p.y > 0.35 && c.p.y < 2.05)
+      (volley ||= []).push({ p: c.p.clone(), t: G.t + t });
     if (!smash && s * c.p.z > 4.5 && s * c.p.z < 15 && Math.abs(c.v.z) < 15 && c.v.y < 0 && c.p.y > 2.05 && c.p.y < 3.1)
       smash = { p: c.p.clone(), t: G.t + t };
     if (n === 1 && ((c.v.y < 0 && c.p.y < 1.15) || s * c.p.z > 12.7))
-      return { land, hit: c.p.clone(), t: G.t + t, out: !inBounds(land), smash };
+      return { land, hit: c.p.clone(), t: G.t + t, out: !inBounds(land), smash, volley };
   }
   return land ? { land, hit: null, t: G.t + t, out: !inBounds(land), smash } : null;
 }

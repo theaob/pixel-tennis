@@ -68,6 +68,7 @@
       <div class="coins"><span class="coin"></span><b id="mCoins">0</b></div>
       <div class="foot" id="menuFoot">
         <div class="next">
+          <button class="erachip" id="eraBtn"><b id="mEra">Now</b><span id="mEraYr">2027</span></button>
           <div class="evt" id="mEvent">Harbour Open</div>
           <span id="mRound">Semifinal</span> · vs <b id="mOpp">Rae</b>
           <div class="dots" id="dots"></div>
@@ -161,13 +162,32 @@
         <div class="row small">
           <span><b id="calPts">0</b> ranking points</span><span>Titles <b id="calTitles">0</b></span>
         </div>
-        <div class="seg"><button id="calGridBtn" class="on">Calendar</button><button id="calListBtn">List</button></div>
+        <div class="seg three">
+          <button id="calGridBtn" class="on">Calendar</button><button id="calListBtn">List</button
+          ><button id="calRankBtn">Ranking</button>
+        </div>
         <div id="calYearView">
           <div class="months" id="calMonths"></div>
           <div class="box calinfo" id="calInfo"></div>
         </div>
         <ol class="cal" id="calList" hidden></ol>
+        <div id="calRankView" hidden>
+          <div class="assoc" id="calAssoc"></div>
+          <ol class="rank" id="calRanking"></ol>
+        </div>
         <button class="big" id="calClose">DONE</button>
+      </div>
+    </section>
+
+    <section id="eras" class="ov dim" hidden>
+      <div class="card">
+        <h2>Choose an era</h2>
+        <p class="small eranote">
+          Each era has its own tour, stars and ranking, and keeps your progress. Play a full season of an era to unlock
+          the next.
+        </p>
+        <div class="eralist" id="eraList"></div>
+        <button class="big" id="erasClose">DONE</button>
       </div>
     </section>
 

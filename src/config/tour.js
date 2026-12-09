@@ -85,8 +85,8 @@ export const surfaceName = (ev) => SURFACES[ev.court].name + (ev.night ? ' · ni
 
 export const MONTHS = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
 
-/** The calendar year a season is played in. */
-export const seasonYear = (season) => 2027 + season;
+/** The calendar year a season is played in; base = the era's first year (config/eras.js). */
+export const seasonYear = (season, base = 2027) => base + season;
 
 const DAY = 86400000;
 /** First Monday of January (UTC). */
