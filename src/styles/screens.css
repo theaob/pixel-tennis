@@ -557,6 +557,74 @@ button.alt {
 .item.locked {
   opacity: 0.6;
 }
+/* Racket cards: name on top, power / spin / control bars across the bottom. */
+.item.rk {
+  flex-wrap: wrap;
+  align-content: center;
+  row-gap: 4px;
+  padding: 4px 6px 6px;
+}
+.item .nm {
+  min-width: 0;
+  flex: 1 1 0;
+}
+.era {
+  margin: 10px 0 5px;
+  font-size: 13px;
+  text-transform: uppercase;
+  opacity: 0.75;
+}
+.shopsec h3 + .era {
+  margin-top: 0;
+}
+.item small.rty {
+  font-weight: 700;
+  opacity: 1;
+  color: var(--court);
+}
+.rbars {
+  flex-basis: 100%;
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr);
+  gap: 2px 6px;
+  align-items: center;
+  font-size: 11px;
+  line-height: 1;
+}
+.rbars i {
+  --fr: var(--fr-outline);
+  --k: 1;
+  display: block;
+  height: 10px;
+  background: #fff padding-box;
+  position: relative;
+}
+.rbars i::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  width: var(--w);
+  background: var(--court);
+  -webkit-mask: repeating-linear-gradient(90deg, #000 0 calc(2 * var(--u)), transparent 0 calc(3 * var(--u)));
+  mask: repeating-linear-gradient(90deg, #000 0 calc(2 * var(--u)), transparent 0 calc(3 * var(--u)));
+}
+.rbars i.up::after {
+  background: #2f9e58;
+}
+.rbars i.dn::after {
+  background: #d2693a;
+}
+/* a standard frame's level (1.0), so trade-offs read at a glance */
+.rbars i::before {
+  content: '';
+  position: absolute;
+  top: -2px;
+  bottom: -2px;
+  left: 50%;
+  width: var(--u);
+  background: var(--ink);
+  z-index: 1;
+}
 .recap {
   margin: 0 0 12px;
   padding-left: 20px;

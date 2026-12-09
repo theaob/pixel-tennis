@@ -1,7 +1,7 @@
 /** Match flow: starting matches and points, line calls, scoring and the end of a match. */
 import { PTS, GAMES_TO_WIN } from '../config/data.js';
 import { $, show, hide } from '../core/util.js';
-import { S, save, oppFor, charOf } from '../core/save.js';
+import { S, save, oppFor, myStats } from '../core/save.js';
 import { nationTag } from '../ui/flags.js';
 import { snd, buzz } from '../core/audio.js';
 import { ballM, mark, puff, trailPos } from '../render/effects.js';
@@ -68,7 +68,7 @@ export function startMatch() {
   G.pp = G.op = G.pg = G.og = 0;
   G.lv = S.stage;
   G.opp = oppFor(S.stage);
-  ST.p = charOf(S.char);
+  ST.p = myStats();
   ST.o = G.opp;
   setMe();
   setOpp(G.opp);
@@ -97,7 +97,7 @@ export function startDemo() {
   G.pp = G.op = 0;
   G.lv = 4;
   const o = oppFor(S.stage);
-  ST.p = charOf(S.char);
+  ST.p = myStats();
   ST.o = o;
   setMe();
   setOpp(o);

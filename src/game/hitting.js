@@ -8,7 +8,7 @@ import { judge, coach } from '../ui/feedback.js';
 import { hud } from '../ui/hud.js';
 import { stickVec } from '../input/controls.js';
 import { G, ST, isMatch } from './state.js';
-import { shoot, planFor } from './physics.js';
+import { shoot, planFor, spinScaled } from './physics.js';
 import { me, opp } from './players.js';
 import { aiPickIntent, oppSpeed } from './ai.js';
 import { addCh } from './progress.js';
@@ -19,16 +19,27 @@ import { tutEvent } from './tutorial.js';
  * @param who 'p' or 'o'
  * @param T base flight time
  * @param sp shot parameters from SHOT
- * @param o { serve, spin, kind, net } kind tags the ball ('super', 'hot', 'bunt');
- *          net halves the lift so the ball finds the net (AI errors)
+ * @param o { serve, spin, dip, kind, net } kind tags the ball ('super', 'hot', 'bunt');
+ *          net halves the lift so the ball finds the net (AI errors);
+ *          dip scales how far the shot's gravity and bounce friction differ from a flat ball
+ *          (racket spin: more topspin dip and kick, more slice float and skid)
  */
 export function launch(who, tx, tz, T, sp, o = {}) {
   const b = G.ball;
-  const g = sp.g || 1;
+  const k = o.dip || 1;
+  const g = spinScaled(sp.g || 1, k);
   const ax = sp.curve ? (tx >= 0 ? 1 : -1) * sp.curve * (o.spin || 1) : 0;
   b.v.copy(shoot(b.p, tx, tz, T, g, ax, sp.clear || 1.15));
   if (o.net) b.v.y *= 0.5;
-  Object.assign(b, { g, ax, rest: sp.rest, fx: sp.fx, fz: sp.fz, netHit: false, kind: o.kind || '' });
+  Object.assign(b, {
+    g,
+    ax,
+    rest: sp.rest,
+    fx: spinScaled(sp.fx, k),
+    fz: spinScaled(sp.fz, k),
+    netHit: false,
+    kind: o.kind || '',
+  });
   G.lastHitter = who;
   G.bounces = 0;
   G.phase = 'flight';
@@ -135,6 +146,7 @@ export function playerContact() {
   launch('p', tx, tz, T, sp, {
     kind: type === 'super' ? 'super' : hot ? 'hot' : type === 'bunt' ? 'bunt' : '',
     spin: (st.spin || 1) * (hot ? 1.5 : 1),
+    dip: type === 'top' || type === 'slice' ? st.rspin || 1 : 1,
   });
   me.swingT = 0;
   me.anim = type === 'smash' || (type === 'super' && y > 2) ? 'smash' : dxs >= 0 ? 'fh' : 'bh';

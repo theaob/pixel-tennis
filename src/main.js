@@ -18,7 +18,7 @@ import { hide } from './core/util.js';
 import { S, load, dailyCheck } from './core/save.js';
 import { CAM, FIT, resize } from './render/camera.js';
 import { animate } from './render/frame.js';
-import { G } from './game/state.js';
+import { G, ST } from './game/state.js';
 import { tick } from './game/tick.js';
 import { startDemo } from './game/match.js';
 import { replayUpdate } from './game/replay.js';
@@ -82,7 +82,7 @@ function start(hot) {
 
 if (import.meta.env.DEV) {
   // handy in the browser console while developing: pixelRally.G, pixelRally.S, pixelRally.tutStep(i)
-  window.pixelRally = { G, S, FIT, camera, tutStep: beginStep, me: () => me };
+  window.pixelRally = { G, S, ST, FIT, camera, tutStep: beginStep, me: () => me };
 }
 
 if (window.claude?.hot?.ready) window.claude.hot.ready(start);
