@@ -14,6 +14,7 @@ src/
     court.js          court dimensions, ball radius, DT, gravity
     data.js           roster, shots, shop, challenges (balance lives here)
     tour.js           tour calendar: tiers, rounds, surfaces, dates, each event's court look and host country
+    eras.js           eras (70s to today): each era's stars, AI play styles, ball, court grade; the association
     tutorial.js       tutorial lessons: text, what counts as a good rep, hints
   core/
     util.js           $, clamp, lerp, rnd, hex, ease, show/hide
@@ -70,7 +71,8 @@ test/                 Vitest unit tests for pure logic
 
 ## Adding things
 
-- A new player or shop item: add a row in `config/data.js`. A new tournament or court look: add an event to `CALENDAR` in `config/tour.js` (and its host flag in `ui/flags.js`).
+- A new player or shop item: add a row in `config/data.js`. A new era star: add them to their era in `config/eras.js`
+  (made-up nickname, never a real name; a new country also needs a flag in `ui/flags.js`). A new tournament or court look: add an event to `CALENDAR` in `config/tour.js` (and its host flag in `ui/flags.js`).
 - A new shot: add it to `SHOT`, a button in `index.html` with `data-s="<name>"`, a colour in `styles/theme.css`
   and a ball in `BALLS` in `ui/skin.js`.
 - A framed UI element: add its selector to the frame list in `styles/theme.css`, then set `--fr: var(--fr-<name>)`

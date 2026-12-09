@@ -13,18 +13,27 @@ export const NATIONS = {
   NOR: { name: 'Norway' },
   JAM: { name: 'Jamaica' },
   ITA: { name: 'Italy' },
+  // era stars (config/eras.js)
+  USA: { name: 'United States' },
+  AUS: { name: 'Australia' },
+  ARG: { name: 'Argentina' },
+  GER: { name: 'Germany' },
+  ROU: { name: 'Romania' },
+  TCH: { name: 'Czechoslovakia' },
+  CHI: { name: 'Chile' },
+  AUT: { name: 'Austria' },
+  SUI: { name: 'Switzerland' },
+  CRO: { name: 'Croatia' },
+  RUS: { name: 'Russia' },
+  BEL: { name: 'Belgium' },
   // tournament hosts (config/tour.js)
   NZL: { name: 'New Zealand' },
-  AUS: { name: 'Australia' },
   ARE: { name: 'United Arab Emirates' },
-  ARG: { name: 'Argentina' },
   MCO: { name: 'Monaco' },
   NED: { name: 'Netherlands' },
   GBR: { name: 'Great Britain' },
   CAN: { name: 'Canada' },
-  USA: { name: 'United States' },
   CHN: { name: 'China' },
-  GER: { name: 'Germany' },
 };
 
 /** Roster id -> country code. */
@@ -39,5 +48,5 @@ export const NATION_OF = {
   cass: 'ITA',
 };
 
-/** Country code for a roster entry (or null). */
-export const nationOf = (r) => (r && NATION_OF[r.id]) || null;
+/** Country code for a roster entry (or null). Era stars carry their own cc. */
+export const nationOf = (r) => (r && (r.cc || NATION_OF[r.id])) || null;

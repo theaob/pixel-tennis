@@ -6,12 +6,15 @@
  * so every module that imports it sees the same data. Call save() after changes.
  */
 import { ROSTER, CHALLENGES, SHOP } from '../config/data.js';
+import { LEGENDS, TIMES, eraOf } from '../config/eras.js';
 
 const STORAGE_KEY = 'pixelRally.v2';
 
 const DEFAULTS = {
   coins: 0,
-  tour: { season: 0, ev: 0, round: 0, res: [] }, // see core/tour.js
+  tour: { season: 0, ev: 0, round: 0, res: [] }, // the current era's tour, see core/tour.js
+  era: 'now', // era being played (config/eras.js)
+  tours: {}, // the other eras' tours, kept while you play another era
   titles: 0,
   wins: 0,
   best: 0, // best rally
@@ -48,9 +51,10 @@ export function load(hot) {
   S.eq = Object.assign({}, DEFAULTS.eq, S.eq);
   S.ch = Object.assign({}, DEFAULTS.ch, S.ch);
   S.tour = Object.assign(clone(DEFAULTS.tour), S.tour);
+  if (!TIMES.some((e) => e.id === S.era)) S.era = 'now';
   migrateCourts();
   if (!CHALLENGES[S.ch.i]) S.ch.i = 0;
-  if (!ROSTER.find((r) => r.id === S.char)) S.char = 'pip';
+  if (!charOf(S.char)) S.char = 'pip';
   for (const id of DEFAULTS.owned) if (!S.owned.includes(id)) S.owned.push(id);
   // equipped items must exist and be owned (older saves, removed items)
   for (const k of Object.keys(DEFAULTS.eq)) {
@@ -117,7 +121,25 @@ export function dailyCheck() {
 
 /* ---------- roster lookups ---------- */
 
-export const charOf = (id) => ROSTER.find((r) => r.id === id);
+/** A playable character: the roster or an era star (unlocked by beating them). */
+export const charOf = (id) => ROSTER.find((r) => r.id === id) || LEGENDS.find((r) => r.id === id);
+
+/**
+ * Switch to another era. Each era keeps its own tour (season, results, ranking), so you can
+ * leave the 70s mid-season and pick up where you were later.
+ */
+export function setEra(id) {
+  const e = eraOf(id);
+  if (e.id === S.era) return;
+  S.tours[S.era] = S.tour;
+  S.tour = Object.assign(clone(DEFAULTS.tour), S.tours[e.id]);
+  delete S.tours[e.id];
+  S.era = e.id;
+  save();
+}
+
+/** An era's tour, whether it is being played or set aside. */
+export const tourOf = (id) => (id === S.era ? S.tour : S.tours[id]) || null;
 export const racketOf = (id) =>
   SHOP.find((i) => i.id === id && i.kind === 'racket') || SHOP.find((i) => i.id === 'racket0');
 

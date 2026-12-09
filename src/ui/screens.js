@@ -1,8 +1,11 @@
 /** Start screen, player picker, tour calendar, tutorial buttons, daily bonus, pro shop, pause and result screens. */
 import { ROSTER, SHOP, CHALLENGES, ERAS } from '../config/data.js';
 import { $, clamp, hex, show, hide } from '../core/util.js';
-import { S, save, streakReward, myStats } from '../core/save.js';
-import { nextMatch, rankPoints, rankFor } from '../core/tour.js';
+import { S, save, streakReward, myStats, setEra, tourOf } from '../core/save.js';
+import { nextMatch, myRank, era, ranking } from '../core/tour.js';
+import { TIMES, STYLE_NAMES, eraOf } from '../config/eras.js';
+import { seasonYear } from '../config/tour.js';
+import { ballM } from '../render/effects.js';
 import { snd } from '../core/audio.js';
 import { applyCourtLook } from '../render/court.js';
 import { G, ST, isMatch } from '../game/state.js';
@@ -12,7 +15,7 @@ import { startMatch, startDemo } from '../game/match.js';
 import { startTutorial, skipTutorial, initTutorialInput } from '../game/tutorial.js';
 import { toast } from './feedback.js';
 import { nationTag } from './flags.js';
-import { openCalendar, initCalendar, surfTag, tierTag, evName } from './calendar.js';
+import { openCalendar, initCalendar, surfTag, tierTag, evName, gTag } from './calendar.js';
 import logoUrl from '../assets/logo-anim.png';
 
 /* ---------- player picker ---------- */
@@ -30,12 +33,17 @@ function statBars(r) {
     .join('');
 }
 
+/** Who you can pick: yourself (Pip), then the era's players, unlocked by beating them. */
+const pickable = () => [ROSTER[0], ...era().players];
+
 let pickI = 0;
 function renderPick() {
-  const r = ROSTER[pickI];
+  const list = pickable();
+  const r = list[pickI % list.length];
   const own = S.unlocked.includes(r.id);
-  $('cName').innerHTML = r.n + nationTag(r);
-  $('cType').textContent = r.type + (r.spin ? ' · extra spin' : '');
+  $('cName').innerHTML = gTag(r) + r.n + nationTag(r);
+  $('cType').textContent =
+    (r.style ? STYLE_NAMES[r.style] : r.type) + (r.spin ? ' · extra spin' : '') + (r.d ? ' · ' + r.d : '');
   const a = $('ava');
   a.style.background = own ? hex(r.c) : '#8a8499';
   a.style.setProperty('--sk', own ? hex(r.skin) : '#5a5468');
@@ -57,6 +65,8 @@ function renderPick() {
 export function menu() {
   $('mCoins').textContent = S.coins;
   const nm = nextMatch();
+  $('mEra').textContent = nm.era.short;
+  $('mEraYr').textContent = seasonYear(S.tour.season, nm.era.year);
   $('mEvent').innerHTML = surfTag(nm.ev) + evName(nm.ev) + tierTag(nm.ev);
   $('mRound').textContent = nm.rname.name;
   $('dots').innerHTML = Array.from(
@@ -73,13 +83,40 @@ export function menu() {
 function openPlayers() {
   pickI = Math.max(
     0,
-    ROSTER.findIndex((r) => r.id === S.char),
+    pickable().findIndex((r) => r.id === S.char),
   );
   $('mBest').textContent = S.best;
   $('streakTxt').textContent = 'Day ' + S.streak + ' streak';
   renderPick();
   hide('menu');
   show('players');
+}
+
+/* ---------- eras ---------- */
+
+function erasRender() {
+  $('eraList').innerHTML = TIMES.map((e) => {
+    const t = tourOf(e.id);
+    const star = e.players[e.players.length - 1];
+    const started = t && (t.season || t.ev || t.round || t.res.some(Boolean));
+    let prog = 'New';
+    if (started) {
+      const pts = t.res.reduce((a, r) => a + ((r && r.pts) || 0), 0);
+      prog = 'Season ' + (t.season + 1) + ' · #' + ranking(e, t.season, pts).find((r) => r.me).rank;
+    }
+    const flags = e.players.map((p) => nationTag(p, { code: false })).join('');
+    return `<button class="erab ${e.id === S.era ? 'on' : ''}" data-era="${e.id}" style="--eb:${hex(e.grade ? e.grade.tint : 0x3fe0a0)}">
+      <b class="yr">${e.short}</b>
+      <span class="et"><b>${e.n}</b> <small>from ${e.year}</small><small>${e.tag}</small>
+      <small class="star">Star: ${star.n}${nationTag(star)}</small><span class="fl">${flags}</span></span>
+      <span class="pg">${e.id === S.era ? '<b>Playing</b>' : ''}${prog}</span></button>`;
+  }).join('');
+}
+
+function openEras() {
+  erasRender();
+  hide('menu');
+  show('eras');
 }
 
 /* ---------- daily bonus ---------- */
@@ -153,8 +190,10 @@ function shopRender() {
 export function applyLook() {
   ST.p = myStats();
   setMe();
-  const c = nextMatch().court;
+  const nm = nextMatch();
+  const c = nm.court;
   applyCourtLook(c);
+  ballM.material.color.setHex(nm.era.ball);
   CB.rest = c.rest;
   CB.fric = c.fric;
 }
@@ -179,7 +218,7 @@ export function showResult(won, lines, unlocked, out) {
   $('rLines').innerHTML =
     row('<span class="coin"></span>Coins', '+' + total) +
     (over
-      ? row('Ranking points', '+' + out.pts) + row('World ranking', '#' + rankFor(rankPoints()))
+      ? row('Ranking points', '+' + out.pts) + row('World ranking', '#' + myRank())
       : row('Next', nextMatch().rname.name + ' · ' + nextMatch().opp.n + nationTag(nextMatch().opp))) +
     row('Longest rally', G.m.best) +
     row('Daily challenge', S.ch.done ? '✓' : S.ch.prog + '/' + c.goal) +
@@ -235,12 +274,29 @@ export function initScreens() {
   });
 
   $('prevChar').onclick = () => {
-    pickI = (pickI + ROSTER.length - 1) % ROSTER.length;
+    const n = pickable().length;
+    pickI = (pickI + n - 1) % n;
     renderPick();
   };
   $('nextChar').onclick = () => {
-    pickI = (pickI + 1) % ROSTER.length;
+    pickI = (pickI + 1) % pickable().length;
     renderPick();
+  };
+  $('eraBtn').onclick = () => {
+    snd(660, 0.08);
+    openEras();
+  };
+  $('eraList').addEventListener('click', (e) => {
+    const b = e.target.closest('[data-era]');
+    if (!b) return;
+    setEra(eraOf(b.dataset.era).id);
+    snd(880, 0.1);
+    startDemo(); // the new era's look and a player from its tour behind the menu
+    erasRender();
+  });
+  $('erasClose').onclick = () => {
+    hide('eras');
+    menu();
   };
   $('playerBtn').onclick = openPlayers;
   $('playersOk').onclick = () => {

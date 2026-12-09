@@ -1,5 +1,6 @@
 /** Opponent AI: shot choice, reach and errors scale with the tour level G.lv. */
 import { SHOT, PAD_SHOTS } from '../config/data.js';
+import { STYLES } from '../config/eras.js';
 import { clamp, rnd } from '../core/util.js';
 import { snd, buzz } from '../core/audio.js';
 import { flash } from '../render/effects.js';
@@ -7,6 +8,18 @@ import { judge } from '../ui/feedback.js';
 import { G, ST, isMatch } from './state.js';
 import { me, opp } from './players.js';
 import { launch } from './hitting.js';
+
+const styleOf = (st) => (!G.demo && STYLES[st.style]) || null;
+
+/** Pick a rally shot from a style's mix. */
+function fromMix(mix) {
+  let r = Math.random();
+  for (let i = 0; i < 4; i++) if ((r -= mix[i]) < 0) return PAD_SHOTS[i];
+  return 'top';
+}
+
+/** Where the opponent waits after hitting: the baseline, or the net for a serve-and-volleyer. */
+export const oppHome = () => (styleOf(ST.o) && ST.o.style === 'sv' ? -6.2 : -12.2);
 
 /** Difficulty level, capped. */
 const level = () => Math.min(G.lv, 14);
@@ -22,12 +35,14 @@ export function oppSpeed() {
 export function aiPickIntent() {
   const L = level();
   const st = ST.o;
+  const sy = styleOf(st);
   let type;
   if (G.oe >= 1 && !G.demo) type = 'super';
   else if (me.pos.z < 7.5 && Math.random() < 0.55) type = 'lob';
   else if (me.pos.z > 11.5 && Math.random() < 0.1 + (st.spin ? 0.15 : 0)) type = 'drop';
+  else if (sy) type = fromMix(sy.mix);
   else type = Math.random() < 0.55 ? 'top' : 'slice';
-  return { type, charge: clamp(rnd(0, 0.35 + L * 0.08), 0, 1) };
+  return { type, charge: clamp(rnd(0, 0.35 + L * 0.08) + (sy ? sy.charge : 0), 0, 1) };
 }
 
 /** The AI's swing at its planned contact time. May miss, return weakly, or err. */
@@ -106,7 +121,9 @@ export function aiTry() {
       tz = rnd(9, 11);
     }
     // unforced errors: net, wide or long
-    const err = G.demo ? 0.1 : b.kind === 'bunt' ? 0.02 : Math.max(0.03, 0.15 - L * 0.017);
+    const sy = styleOf(st);
+    const err =
+      (G.demo ? 0.1 : b.kind === 'bunt' ? 0.02 : Math.max(0.03, 0.15 - L * 0.017)) * (sy && !G.demo ? sy.err : 1);
     if (type !== 'super' && Math.random() < err) {
       const r = Math.random();
       if (r < 0.4) net = true;

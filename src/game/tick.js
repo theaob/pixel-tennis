@@ -10,7 +10,7 @@ import { stepBall } from './physics.js';
 import { me, opp } from './players.js';
 import { serveTick } from './serve.js';
 import { playerContact } from './hitting.js';
-import { aiTry, oppSpeed } from './ai.js';
+import { aiTry, oppSpeed, oppHome } from './ai.js';
 import { setupPoint, onBounce, endPoint, finishMatch } from './match.js';
 import { umpCall } from './umpire.js';
 import { startReplay } from './replay.js';
@@ -134,8 +134,11 @@ export function tick() {
       if (!op.side) op.side = (pt.x <= opp.pos.x + 0.4 && pt.x + 0.95 < 8.5) || pt.x - 0.95 < -8.5 ? 'fh' : 'bh';
       moveTo(opp, pt.x + (op.side === 'fh' ? 0.95 : -0.95), Math.min(-1.5, pt.z - 0.1), os);
     }
-  } else if (G.phase === 'flight' && G.lastHitter === 'o') moveTo(opp, -0.5, -12.2, os * 0.6);
-  else opp.spd = lerp(opp.spd, 0, 0.1);
+  } else if (G.phase === 'flight' && G.lastHitter === 'o') {
+    // recover to the baseline, or charge the net (serve and volley)
+    const home = oppHome();
+    moveTo(opp, -0.5, home, os * (home > -10 ? 0.85 : 0.6));
+  } else opp.spd = lerp(opp.spd, 0, 0.1);
 
   // ready positions
   me.prep = G.armed ? 1 : 0;

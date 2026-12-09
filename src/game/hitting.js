@@ -62,6 +62,15 @@ export function launch(who, tx, tz, T, sp, o = {}) {
       const dd = Math.hypot(opp.pos.x - op.smash.p.x - 0.95, opp.pos.z - op.smash.p.z);
       if (dd / Math.max(0.05, op.smash.t - G.oppMoveAt) < oppSpeed() * 0.9) op.useSmash = true;
     }
+    // a serve-and-volleyer at the net volleys the first ball it can reach before the bounce
+    if (op && !op.out && !op.useSmash && op.volley && ST.o.style === 'sv' && !G.demo && !G.tut && opp.pos.z > -9) {
+      const v = op.volley.find(
+        (q) =>
+          Math.hypot(opp.pos.x - q.p.x - 0.95, opp.pos.z - q.p.z) / Math.max(0.05, q.t - G.oppMoveAt) <
+          oppSpeed() * 0.9,
+      );
+      if (v) Object.assign(op, { hit: v.p, t: v.t, isVolley: true });
+    }
   } else {
     G.pContact = false;
     G.armed = null;
