@@ -763,3 +763,153 @@ button.alt {
 .res.now {
   color: var(--pink);
 }
+/* Calendar / list toggle */
+.seg {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 6px;
+  margin: 6px 0 8px;
+}
+.seg button {
+  --fr: var(--fr-alt);
+  --frd: var(--fr-alt-down);
+  min-height: 36px;
+  font-size: 15px;
+}
+.seg button.on {
+  --fr: var(--fr-mint);
+  --frd: var(--fr-mint-down);
+}
+#calYear {
+  font-size: 11px;
+  opacity: 0.6;
+}
+/* Year planner: 12 little month pages; days are pixel squares, tournament days in court colours. */
+.months {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 6px;
+}
+.mon {
+  padding: 4px 4px 3px;
+  background: #fff;
+  border: 2px solid var(--ink);
+  box-shadow: 0 var(--u) 0 rgba(27, 21, 48, 0.25);
+  cursor: pointer;
+}
+.mon:not(.has) {
+  opacity: 0.55;
+  cursor: default;
+}
+.mon .mn {
+  display: block;
+  margin: -4px -4px 4px;
+  padding: 2px 0 1px;
+  text-align: center;
+  color: #fff;
+  background: var(--court);
+  font:
+    9px 'Press Start 2P',
+    monospace;
+  text-transform: uppercase;
+}
+.days {
+  display: grid;
+  grid-template-columns: repeat(7, minmax(0, 1fr));
+  align-items: start;
+  gap: 2px;
+}
+.days span {
+  text-align: center;
+  font:
+    6px 'Press Start 2P',
+    monospace;
+  opacity: 0.45;
+  line-height: 8px;
+}
+.days i {
+  display: block;
+  height: auto;
+  min-height: 0;
+  aspect-ratio: 1;
+  background: #ece3c8;
+}
+.days i.pad {
+  background: none;
+}
+.days i.evd {
+  background: var(--c);
+  box-shadow: inset 0 -2px 0 rgba(27, 21, 48, 0.3);
+}
+.days i.evd.slam {
+  box-shadow: inset 0 -2px 0 #ffc21a;
+}
+.days i.evd.won {
+  box-shadow: inset 0 -2px 0 #c88a00;
+}
+.days i.evd.sel {
+  outline: 2px solid var(--ink);
+  outline-offset: -1px;
+  z-index: 1;
+}
+.days i.evd.now {
+  animation: nowday 0.8s steps(2) infinite;
+}
+@keyframes nowday {
+  50% {
+    background: var(--pink);
+  }
+}
+.chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 3px;
+  margin-top: 4px;
+  min-height: 15px;
+}
+.chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 3px;
+  padding: 1px 3px 1px 1px;
+  border: 2px solid var(--ink);
+  background: #e2a35c;
+  font:
+    7px 'Press Start 2P',
+    monospace;
+}
+.chip.slam {
+  background: #ffc21a;
+}
+.chip.m1000 {
+  background: #dfe5ec;
+}
+.chip.sel {
+  outline: 2px solid var(--pink);
+}
+.chip .nat .flag {
+  width: calc(13 * var(--u) / 3);
+  height: calc(9 * var(--u) / 3);
+}
+.calinfo {
+  margin-bottom: 10px;
+}
+.calinfo .ttl {
+  font-weight: 700;
+  font-size: 16px;
+}
+.calinfo .ttl .nat {
+  margin-left: 0.4em;
+}
+.calinfo .ttl .nat .flag {
+  width: calc(13 * var(--u) * 2 / 3);
+  height: calc(9 * var(--u) * 2 / 3);
+}
+.calinfo .stl {
+  margin-top: 3px;
+  font-size: 15px;
+}
+.calinfo .stl .nat .flag {
+  width: calc(13 * var(--u) * 2 / 3);
+  height: calc(9 * var(--u) * 2 / 3);
+}

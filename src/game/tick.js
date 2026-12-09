@@ -14,7 +14,7 @@ import { aiTry, oppSpeed } from './ai.js';
 import { setupPoint, onBounce, endPoint, finishMatch } from './match.js';
 import { umpCall } from './umpire.js';
 import { startReplay } from './replay.js';
-import { tutNext } from './tutorial.js';
+import { tutNext, tutReturn } from './tutorial.js';
 
 /** Base player run speed (m/s) before character stats. */
 const RUN = 6.2;
@@ -80,7 +80,10 @@ export function tick() {
           G.bounces ? G.lastHitter : other(G.lastHitter),
           G.bounces ? (G.lastHitter === 'p' ? 'WINNER' : 'MISSED') : 'OUT',
         );
-      if (G.phase === 'flight' && G.oppPlan && G.t >= (G.oppPlan.useSmash ? G.oppPlan.smash.t : G.oppPlan.t)) aiTry();
+      if (G.phase === 'flight' && G.oppPlan && G.t >= (G.oppPlan.useSmash ? G.oppPlan.smash.t : G.oppPlan.t)) {
+        if (G.tut) tutReturn();
+        else aiTry();
+      }
       // demo: the "player" charges a random shot shortly before contact
       if (
         G.phase === 'flight' &&
@@ -123,7 +126,7 @@ export function tick() {
   } else me.spd = lerp(me.spd, 0, 0.1);
 
   // opponent movement
-  const os = oppSpeed();
+  const os = oppSpeed() * (G.tut ? 1.6 : 1); // the coach chases down every rally ball
   const op = G.oppPlan;
   if (G.phase === 'flight' && op && !op.out && G.t >= G.oppMoveAt) {
     const pt = op.useSmash ? op.smash.p : op.hit;

@@ -1,18 +1,19 @@
 /**
  * Interactive tutorial. Runs a match-like mode (G.mode 'play', G.tut true) on the
  * normal court: a coach feeds balls and the player works through the drills in
- * config/tutorial.js. Nothing is scored; the coach never returns the ball, so each
- * rep is one feed (or one serve) and one shot.
+ * config/tutorial.js. Nothing is scored. In most drills the coach never returns the
+ * ball, so each rep is one feed (or one serve) and one shot; in a rally drill the
+ * coach keeps returning until the step is passed or the ball dies.
  */
 import { SHOT, PAD_SHOTS } from '../config/data.js';
-import { TUT_STEPS, TUT_SHOTS, tutProgress, tutApply } from '../config/tutorial.js';
+import { TUT_STEPS, TUT_SHOTS, TUT_EACH, tutProgress, tutApply } from '../config/tutorial.js';
 import { $, rnd, hex, show, hide } from '../core/util.js';
 import { S, save, charOf, myStats } from '../core/save.js';
 import { snd, buzz } from '../core/audio.js';
 import { FIT } from '../render/camera.js';
 import { judge } from '../ui/feedback.js';
 import { G, ST } from './state.js';
-import { me, setMe, setOpp } from './players.js';
+import { me, opp, setMe, setOpp } from './players.js';
 import { launch } from './hitting.js';
 import { setupPoint, startMatch, startDemo } from './match.js';
 import { menu } from '../ui/screens.js';
@@ -29,13 +30,17 @@ const step = () => TUT_STEPS[T.prog.i];
 
 /* ---------- card ---------- */
 
+/** How many times shot t has counted in the four-shots rally. */
+const hits = (t) => T.prog.st.hits[t] || 0;
+
 function renderPips() {
   const s = step();
   if (s.id === 'shots') {
-    $('tutPips').innerHTML = TUT_SHOTS.map(
-      (t) =>
-        `<i class="chip ${T.prog.st.tried.includes(t) ? 'on' : ''}" style="--c:${hex(SHOT[t].col)}">${t.toUpperCase()}</i>`,
-    ).join('');
+    $('tutPips').innerHTML = TUT_SHOTS.map((t) => {
+      const n = hits(t);
+      const dots = Array.from({ length: TUT_EACH }, (_, k) => `<b class="${k < n ? 'on' : ''}"></b>`).join('');
+      return `<i class="chip ${n >= TUT_EACH ? 'on' : ''}" style="--c:${hex(SHOT[t].col)}">${t.toUpperCase()}${dots}</i>`;
+    }).join('');
   } else
     $('tutPips').innerHTML = Array.from(
       { length: s.need },
@@ -43,7 +48,7 @@ function renderPips() {
     ).join('');
   // pulse the shot buttons still to try
   document.querySelectorAll('.sb[data-s]').forEach((b) => {
-    b.classList.toggle('try', s.id === 'shots' && !T.prog.st.tried.includes(b.dataset.s));
+    b.classList.toggle('try', s.id === 'shots' && TUT_SHOTS.includes(b.dataset.s) && hits(b.dataset.s) < TUT_EACH);
   });
 }
 
@@ -158,7 +163,9 @@ export function tutEvent(e) {
   const r = tutApply(T.prog, e);
   if (r === 'done' || r === 'rep') {
     renderPips();
-    say(r === 'done' ? 'Great! ✓' : 'Nice! ' + T.prog.n + '/' + step().need, true);
+    const msg =
+      step().id === 'shots' ? e.type.toUpperCase() + ' ' + hits(e.type) + '/' + TUT_EACH : T.prog.n + '/' + step().need;
+    say(r === 'done' ? 'Great! ✓' : 'Nice! ' + msg, true);
     snd(r === 'done' ? 880 : 740, 0.1);
     if (r === 'done') {
       judge('LESSON DONE!', '#3fe0a0');
@@ -169,11 +176,33 @@ export function tutEvent(e) {
 
 /* ---------- the coach's feeds ---------- */
 
+/** True while the coach should keep returning the player's shots. */
+export function tutRally() {
+  const s = step();
+  return !!(G.tut && s.rally && T.prog.n < s.need);
+}
+
+/** A friendly ball to somewhere near the player. */
+function feedNormal() {
+  const side = Math.random() < 0.5 ? -1 : 1;
+  const tx = Math.max(-3.4, Math.min(3.4, me.pos.x + side * rnd(0.6, 2)));
+  launch('o', tx, rnd(9, 10.6), 1.45, SHOT.top);
+}
+
+/** Rally drill: the coach reaches the player's ball and sends back an easy one. */
+export function tutReturn() {
+  const pl = G.oppPlan; // consumed
+  G.oppPlan = null;
+  if (!pl || pl.out || !tutRally()) return; // out balls and the last ball are let go
+  opp.swingT = 0;
+  opp.anim = pl.side || 'fh';
+  feedNormal();
+}
+
 /** The coach hits the tutorial ball for this step (instead of a serve). */
 export function tutFeed() {
   const kind = step().feed || 'normal';
   const side = Math.random() < 0.5 ? -1 : 1;
-  const tx = Math.max(-3.4, Math.min(3.4, me.pos.x + side * rnd(0.6, 2)));
   if (kind === 'super') {
     launch('o', side * rnd(1.5, 2.8), rnd(9, 10.5), SUPER_T, SHOT.super, { kind: 'super' });
     G.incomingSuper = true;
@@ -184,7 +213,7 @@ export function tutFeed() {
   } else if (kind === 'hot') {
     const t = Math.random() < 0.5 ? 'top' : 'slice';
     launch('o', rnd(-1.5, 1.5), rnd(7.5, 9), SHOT[t].T * 1.3, SHOT[t]);
-  } else launch('o', tx, rnd(9, 10.6), 1.45, SHOT.top);
+  } else feedNormal();
 
   const pl = G.plan;
   if (pl && !pl.out) {
