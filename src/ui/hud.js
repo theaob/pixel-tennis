@@ -17,6 +17,38 @@ export function hud() {
   $('rally').textContent = G.rally >= 3 ? 'RALLY ' + G.rally : '';
 }
 
+/**
+ * Put both names on the scoreboard: the flag sits on the plate's inner side for the
+ * opponent and after the name for the player, so it is never cut off.
+ */
+export function scoreNames(p, o) {
+  $('pName').innerHTML = '<span class="nm"></span>' + p.flag;
+  $('oName').innerHTML = o.flag + '<span class="nm"></span>';
+  $('pName').firstChild.dataset.full = p.name;
+  $('oName').lastChild.dataset.full = o.name;
+  fitNames();
+}
+
+/**
+ * Shorten names that don't fit their plate on narrow phones ("FRÄULEIN" -> "FRÄUL."),
+ * so the flag, game balls and points always stay readable.
+ */
+export function fitNames() {
+  if ($('hud').hidden) return; // nothing to measure; startMatch fits them on show
+  const tags = [...document.querySelectorAll('.sc .nm')];
+  tags.forEach((t) => (t.textContent = t.dataset.full || ''));
+  // trim the longest overflowing name a letter at a time: the plates share the row,
+  // so freeing space on one side can be enough for the other
+  for (let guard = 0; guard < 40; guard++) {
+    const over = tags.filter((t) => t.scrollWidth > t.clientWidth + 0.5 && t.textContent.length > 2);
+    if (!over.length) return;
+    const t = over.reduce((a, b) => (b.textContent.length > a.textContent.length ? b : a));
+    const full = t.dataset.full;
+    const keep = (t.textContent.endsWith('.') ? t.textContent.length - 1 : full.length) - 1;
+    t.textContent = full.slice(0, Math.max(1, keep)).trimEnd() + '.';
+  }
+}
+
 let uiKey = '';
 const padButtons = () => document.querySelectorAll('.sb[data-s]');
 
