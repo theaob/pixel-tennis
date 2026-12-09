@@ -13,7 +13,7 @@ src/
   config/
     court.js          court dimensions, ball radius, DT, gravity
     data.js           roster, shots, shop, challenges (balance lives here)
-    tour.js           tour calendar: tiers, rounds, surfaces, each event's court look and host country
+    tour.js           tour calendar: tiers, rounds, surfaces, dates, each event's court look and host country
     tutorial.js       tutorial lessons: text, what counts as a good rep, hints
   core/
     util.js           $, clamp, lerp, rnd, hex, ease, show/hide
@@ -48,7 +48,8 @@ src/
   ui/
     feedback.js       judge, banner, toast, coach
     hud.js            score, meters, pad highlights, coaching line
-    screens.js        start screen, player picker, tour calendar, tutorial buttons, daily, shop, pause, result
+    screens.js        start screen, player picker, tutorial buttons, daily, shop, pause, result
+    calendar.js       tour calendar: year planner (month grids, event days in court colours) and list view
     skin.js           pixel-art UI skin: frames, shot balls, coins as SVG data URLs in CSS vars
   styles/             CSS split by area, imported in order by main.css
 test/                 Vitest unit tests for pure logic
