@@ -32,4 +32,6 @@ Progress is saved in `localStorage` (key `pixelRally.v2`).
 
 The game is also packaged as an Android app (`com.onurbaykal.tennis`) with Capacitor. Every CI run uploads a debug APK; see [docs/ANDROID.md](docs/ANDROID.md) for local builds and release signing.
 
+Google Play listing text, graphics and Play Console steps: [docs/PLAY_STORE.md](docs/PLAY_STORE.md). The privacy policy is served from `site/` by GitHub Pages.
+
 See [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md) for how the code is organised.

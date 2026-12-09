@@ -1,4 +1,5 @@
 /* Order matters: later files override earlier ones. */
+@import './fonts.css';
 @import './base.css';
 @import './theme.css';
 @import './canvas.css';
