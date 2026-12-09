@@ -8,8 +8,10 @@ jobs:
   apk:
     runs-on: ubuntu-latest
     env:
-      # Optional. When set, a signed release APK and AAB are built too (see docs/ANDROID.md).
+      # Optional. When set, the release AAB and APK are signed and uploaded (see docs/ANDROID.md).
       ANDROID_KEYSTORE_BASE64: ${{ secrets.ANDROID_KEYSTORE_BASE64 }}
+      # Every Google Play upload needs a higher versionCode than the last one.
+      ANDROID_VERSION_CODE: ${{ github.run_number }}
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
@@ -33,23 +35,30 @@ jobs:
           name: pixel-tennis-debug-apk
           path: android/app/build/outputs/apk/debug/*.apk
           if-no-files-found: error
-      - name: Build signed release APK and AAB
-        if: env.ANDROID_KEYSTORE_BASE64 != ''
+      - name: Build release AAB and APK (signed when the keystore secrets are set)
         working-directory: android
         env:
-          ANDROID_KEYSTORE_PATH: release.jks
           ANDROID_KEYSTORE_PASSWORD: ${{ secrets.ANDROID_KEYSTORE_PASSWORD }}
           ANDROID_KEY_ALIAS: ${{ secrets.ANDROID_KEY_ALIAS }}
           ANDROID_KEY_PASSWORD: ${{ secrets.ANDROID_KEY_PASSWORD }}
         run: |
-          echo "$ANDROID_KEYSTORE_BASE64" | base64 --decode > release.jks
-          ./gradlew assembleRelease bundleRelease --no-daemon
-          rm release.jks
+          if [ -n "$ANDROID_KEYSTORE_BASE64" ]; then
+            for v in ANDROID_KEYSTORE_PASSWORD ANDROID_KEY_ALIAS ANDROID_KEY_PASSWORD; do
+              if [ -z "${!v}" ]; then echo "::error::Secret $v is missing (see docs/ANDROID.md)"; exit 1; fi
+            done
+            echo "$ANDROID_KEYSTORE_BASE64" | base64 --decode > release.jks
+            export ANDROID_KEYSTORE_PATH=release.jks
+          else
+            echo "::warning::No ANDROID_KEYSTORE_BASE64 secret: release AAB is unsigned and cannot go to Google Play (see docs/ANDROID.md)"
+          fi
+          ./gradlew bundleRelease assembleRelease --no-daemon
+          rm -f release.jks
+      # Only signed builds are uploaded: an unsigned AAB is useless for Google Play.
       - uses: actions/upload-artifact@v4
         if: env.ANDROID_KEYSTORE_BASE64 != ''
         with:
           name: pixel-tennis-release
           path: |
-            android/app/build/outputs/apk/release/*.apk
             android/app/build/outputs/bundle/release/*.aab
+            android/app/build/outputs/apk/release/*.apk
           if-no-files-found: error

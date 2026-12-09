@@ -32,19 +32,22 @@ npm run android:open   # open the project in Android Studio (run on a device/emu
 
 ## Release signing (Google Play)
 
-Release builds need your own upload keystore. Nothing secret is stored in the repo.
+Google Play takes an Android App Bundle (`.aab`) signed with your **upload key**. With Play App
+Signing (the default for new apps) Google keeps the real app signing key and re-signs the app for
+users, so a lost upload key can be reset through Play Console support. Still, keep it safe.
+Nothing secret is stored in the repo.
 
 1. Create a keystore once and keep it (and its passwords) safe. Losing it means you cannot update the app:
 
    ```sh
-   keytool -genkeypair -v -keystore pixel-rally-upload.jks -alias upload \
+   keytool -genkeypair -v -keystore pixel-tennis-upload.jks -alias upload \
      -keyalg RSA -keysize 2048 -validity 10000
    ```
 
 2. **Locally:** create `android/keystore.properties` (git-ignored):
 
    ```properties
-   storeFile=/absolute/path/to/pixel-rally-upload.jks
+   storeFile=/absolute/path/to/pixel-tennis-upload.jks
    storePassword=...
    keyAlias=upload
    keyPassword=...
@@ -54,17 +57,21 @@ Release builds need your own upload keystore. Nothing secret is stored in the re
 
 3. **On GitHub Actions:** add these repository secrets (Settings → Secrets and variables → Actions):
 
-   | Secret                      | Value                                         |
-   | --------------------------- | --------------------------------------------- |
-   | `ANDROID_KEYSTORE_BASE64`   | output of `base64 -w0 pixel-rally-upload.jks` |
-   | `ANDROID_KEYSTORE_PASSWORD` | keystore password                             |
-   | `ANDROID_KEY_ALIAS`         | key alias, e.g. `upload`                      |
-   | `ANDROID_KEY_PASSWORD`      | key password                                  |
+   | Secret                      | Value                                          |
+   | --------------------------- | ---------------------------------------------- |
+   | `ANDROID_KEYSTORE_BASE64`   | output of `base64 -w0 pixel-tennis-upload.jks` |
+   | `ANDROID_KEYSTORE_PASSWORD` | keystore password                              |
+   | `ANDROID_KEY_ALIAS`         | key alias, e.g. `upload`                       |
+   | `ANDROID_KEY_PASSWORD`      | key password                                   |
 
-   When `ANDROID_KEYSTORE_BASE64` is set, the workflow also builds a signed release APK and AAB
-   and uploads them as the `pixel-tennis-release` artifact.
+   Every run builds the release AAB (`bundleRelease`) and APK. When `ANDROID_KEYSTORE_BASE64` is
+   set they are signed and uploaded as the `pixel-tennis-release` artifact; upload
+   `app-release.aab` from it to Play Console. Without the secret the run only checks that the
+   release build works.
 
-Before each Play upload, bump `versionCode` (and `versionName`) in `android/app/build.gradle`.
+`versionCode` comes from the workflow run number (`ANDROID_VERSION_CODE`), so every CI build can
+be uploaded to Play without a manual bump. Local builds use 1. Bump `versionName` with
+`package.json`.
 
 ## App icon and splash
 
