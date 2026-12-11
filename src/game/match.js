@@ -7,7 +7,7 @@ import { nationTag } from '../ui/flags.js';
 import { snd, buzz } from '../core/audio.js';
 import { ballM, mark, puff, trailPos } from '../render/effects.js';
 import { banner, toast, coach } from '../ui/feedback.js';
-import { hud } from '../ui/hud.js';
+import { hud, scoreNames } from '../ui/hud.js';
 import { showResult, applyLook } from '../ui/screens.js';
 import { G, ST, other, isMatch } from './state.js';
 import { inBounds } from './physics.js';
@@ -79,9 +79,11 @@ export function startMatch() {
   G.gameServer = 'p';
   G.server = 'p';
   G.m = { coins: 0, hot: 0, supers: 0, best: 0, charged: 0 };
-  $('pName').innerHTML = (ST.p.sb || ST.p.n.toUpperCase()) + nationTag(ST.p, { code: false });
-  $('oName').innerHTML = nationTag(G.opp, { code: false }) + (G.opp.sb || G.opp.n.toUpperCase());
   ['hud', 'pad'].forEach(show);
+  scoreNames(
+    { name: ST.p.sb || ST.p.n.toUpperCase(), flag: nationTag(ST.p, { code: false }) },
+    { name: G.opp.sb || G.opp.n.toUpperCase(), flag: nationTag(G.opp, { code: false }) },
+  );
   ['menu', 'result', 'tutDone'].forEach(hide);
   setupPoint();
 }

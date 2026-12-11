@@ -3,9 +3,7 @@
    whatever the phone's "remove animations" setting says. */
 @media (max-width: 360px) {
   .sc {
-    font-size: 11px;
-    padding: 5px 6px;
-    gap: 5px;
+    column-gap: 6px;
   }
   .sc b {
     font-size: 14px;

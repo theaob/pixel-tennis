@@ -15,17 +15,36 @@
   gap: 8px;
 }
 .sc {
-  /* stadium scoreboard: dark plate, white names, ball-yellow points */
+  /* stadium scoreboard: dark plate, white name over game balls and ball-yellow points.
+     Two rows, so long names and flags fit side by side on phones. */
   --fr: var(--fr-board);
   color: #fff;
-  padding: 3px 6px;
-  display: flex;
-  gap: 7px;
+  padding: 4px 6px 3px;
+  display: grid;
+  grid-template-columns: auto auto;
+  justify-content: space-between;
   align-items: center;
+  gap: 3px 10px;
   font:
-    13px 'Press Start 2P',
+    11px 'Press Start 2P',
     monospace;
   white-space: nowrap;
+}
+/* the name is the only part of a plate that gives way when space runs out
+   (ui/hud.js shortens it to fit); flag, game balls and points keep their size */
+#pName,
+#oName {
+  grid-column: 1 / -1;
+  display: flex;
+  align-items: center;
+  overflow: hidden;
+}
+.sc .nm {
+  overflow: hidden;
+}
+.sc .nat,
+#pauseBtn {
+  flex: none;
 }
 .sc.me {
   --fr: var(--fr-board-me);

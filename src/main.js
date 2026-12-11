@@ -25,6 +25,7 @@ import { replayUpdate } from './game/replay.js';
 import { initInput } from './input/input.js';
 import { initScreens, menu, dailyPanel, applyLook } from './ui/screens.js';
 import { applySkin } from './ui/skin.js';
+import { fitNames } from './ui/hud.js';
 import { beginStep } from './game/tutorial.js';
 import { me, opp, setOpp } from './game/players.js';
 
@@ -68,6 +69,7 @@ function start(hot) {
   initInput();
   initScreens();
   addEventListener('resize', resize);
+  addEventListener('resize', fitNames);
   // the title font changes the logo block's height once it loads: refit the court under it
   document.fonts?.ready.then(() => (FIT.on = false));
   resize();
