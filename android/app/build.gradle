@@ -58,6 +58,12 @@ android {
     }
 }
 
+// Output files are named after the game and version, e.g. pixel-tennis-0.7.0-55-release.aab
+// and pixel-tennis-0.7.0-55-debug.apk (versionName-versionCode-buildType).
+base {
+    archivesName = "pixel-tennis-${android.defaultConfig.versionName}-${android.defaultConfig.versionCode}"
+}
+
 dependencies {
     implementation fileTree(include: ['*.jar'], dir: 'libs')
     implementation "androidx.appcompat:appcompat:$androidxAppCompatVersion"

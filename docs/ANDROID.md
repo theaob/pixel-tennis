@@ -12,8 +12,12 @@ The native project lives in `android/` and is committed; the web files copied in
 
 Every push to `main` and every pull request runs the **Android** workflow
 (`.github/workflows/android.yml`). Open the run in the GitHub Actions tab and download the
-`pixel-tennis-debug-apk` artifact. Unzip it and install `app-debug.apk` on a phone
-(allow "install unknown apps" for your browser or file manager), or `adb install app-debug.apk`.
+`pixel-tennis-<version>-debug-apk` artifact (from the `apk` job). Unzip it and install
+`pixel-tennis-<version>-debug.apk` on a phone (allow "install unknown apps" for your browser or
+file manager), or `adb install` it.
+
+`<version>` is `versionName-versionCode`, e.g. `0.7.0-55`. Gradle names every output this way
+(`base.archivesName` in `android/app/build.gradle`).
 
 You can also start the workflow by hand from the Actions tab ("Run workflow").
 
@@ -24,7 +28,7 @@ Needs Node 24+ (the Capacitor CLI requires it), JDK 21 and the Android SDK (easi
 ```sh
 npm install
 npm run android:apk    # vite build + cap sync + gradlew assembleDebug
-# APK: android/app/build/outputs/apk/debug/app-debug.apk
+# APK: android/app/build/outputs/apk/debug/pixel-tennis-<version>-debug.apk
 
 npm run android:sync   # after changing game code: rebuild and copy into android/
 npm run android:open   # open the project in Android Studio (run on a device/emulator from there)
@@ -64,10 +68,10 @@ Nothing secret is stored in the repo.
    | `ANDROID_KEY_ALIAS`         | key alias, e.g. `upload`                       |
    | `ANDROID_KEY_PASSWORD`      | key password                                   |
 
-   Every run builds the release AAB (`bundleRelease`) and APK. When `ANDROID_KEYSTORE_BASE64` is
-   set they are signed and uploaded as the `pixel-tennis-release` artifact; upload
-   `app-release.aab` from it to Play Console. Without the secret the run only checks that the
-   release build works.
+   Every run builds the release AAB (`bundleRelease`) in its own `aab` job, next to the debug
+   APK job. When `ANDROID_KEYSTORE_BASE64` is set the AAB is signed and uploaded as the
+   `pixel-tennis-<version>-release-aab` artifact; upload `pixel-tennis-<version>-release.aab`
+   from it to Play Console. Without the secret the job only checks that the release build works.
 
 `versionCode` comes from the workflow run number (`ANDROID_VERSION_CODE`), so every CI build can
 be uploaded to Play without a manual bump. Local builds use 1. Bump `versionName` with

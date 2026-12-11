@@ -4,14 +4,13 @@ on:
     branches: [main]
   pull_request:
   workflow_dispatch:
+env:
+  # Every Google Play upload needs a higher versionCode than the last one.
+  ANDROID_VERSION_CODE: ${{ github.run_number }}
 jobs:
+  # Debug APK for installing straight on a phone.
   apk:
     runs-on: ubuntu-latest
-    env:
-      # Optional. When set, the release AAB and APK are signed and uploaded (see docs/ANDROID.md).
-      ANDROID_KEYSTORE_BASE64: ${{ secrets.ANDROID_KEYSTORE_BASE64 }}
-      # Every Google Play upload needs a higher versionCode than the last one.
-      ANDROID_VERSION_CODE: ${{ github.run_number }}
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
@@ -24,6 +23,8 @@ jobs:
           distribution: temurin
           java-version: 21
       - uses: gradle/actions/setup-gradle@v4
+      - name: Read version (versionName-versionCode)
+        run: echo "VERSION=$(grep -oP 'versionName "\K[^"]+' android/app/build.gradle)-$ANDROID_VERSION_CODE" >> "$GITHUB_ENV"
       - run: npm ci
       - name: Build web app and copy it into the Android project
         run: npm run android:sync
@@ -32,10 +33,33 @@ jobs:
         run: ./gradlew assembleDebug --no-daemon
       - uses: actions/upload-artifact@v4
         with:
-          name: pixel-tennis-debug-apk
+          name: pixel-tennis-${{ env.VERSION }}-debug-apk
           path: android/app/build/outputs/apk/debug/*.apk
           if-no-files-found: error
-      - name: Build release AAB and APK (signed when the keystore secrets are set)
+
+  # Release AAB for Google Play, signed with the upload key when the secrets are set.
+  aab:
+    runs-on: ubuntu-latest
+    env:
+      # Optional. When set, the AAB is signed and uploaded (see docs/ANDROID.md).
+      ANDROID_KEYSTORE_BASE64: ${{ secrets.ANDROID_KEYSTORE_BASE64 }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+          cache: npm
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: 21
+      - uses: gradle/actions/setup-gradle@v4
+      - name: Read version (versionName-versionCode)
+        run: echo "VERSION=$(grep -oP 'versionName "\K[^"]+' android/app/build.gradle)-$ANDROID_VERSION_CODE" >> "$GITHUB_ENV"
+      - run: npm ci
+      - name: Build web app and copy it into the Android project
+        run: npm run android:sync
+      - name: Build release AAB (signed when the keystore secrets are set)
         working-directory: android
         env:
           ANDROID_KEYSTORE_PASSWORD: ${{ secrets.ANDROID_KEYSTORE_PASSWORD }}
@@ -51,14 +75,13 @@ jobs:
           else
             echo "::warning::No ANDROID_KEYSTORE_BASE64 secret: release AAB is unsigned and cannot go to Google Play (see docs/ANDROID.md)"
           fi
-          ./gradlew bundleRelease assembleRelease --no-daemon
+          ./gradlew bundleRelease --no-daemon
           rm -f release.jks
+          ls app/build/outputs/bundle/release/
       # Only signed builds are uploaded: an unsigned AAB is useless for Google Play.
       - uses: actions/upload-artifact@v4
         if: env.ANDROID_KEYSTORE_BASE64 != ''
         with:
-          name: pixel-tennis-release
-          path: |
-            android/app/build/outputs/bundle/release/*.aab
-            android/app/build/outputs/apk/release/*.apk
+          name: pixel-tennis-${{ env.VERSION }}-release-aab
+          path: android/app/build/outputs/bundle/release/*.aab
           if-no-files-found: error
