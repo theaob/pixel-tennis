@@ -32,6 +32,16 @@ export function portraitGrid(r, { locked = false } = {}) {
   }
   if (look.hairdo === 'bun') rect(7, 0, 10, 2, hair);
 
+  if (look.hairdo === 'twin')
+    for (const x of [1, 14]) {
+      rect(x, 5, x + 2, 7, hair);
+      rect(x, 8, x + 1, 11, hairLo);
+    }
+  if (look.hairdo === 'afro') {
+    rect(3, 1, 14, 9, hairLo);
+    rect(2, 3, 15, 7, hairLo);
+  }
+
   // shoulders and neck
   rect(3, 15, 14, 17, shirt);
   rect(2, 16, 15, 17, shirt);
@@ -55,6 +65,18 @@ export function portraitGrid(r, { locked = false } = {}) {
     for (let x = 4; x <= 13; x += 2) g[1][x] = null;
     for (let x = 5; x <= 12; x += 3) g[3][x] = hairLo;
   }
+  if (look.hairdo === 'afro') {
+    rect(5, 0, 12, 0, hair);
+    rect(3, 1, 13, 4, hair);
+    rect(2, 3, 3, 6, hair);
+  }
+  if (look.hairdo === 'spiky') {
+    rect(5, 1, 5, 1, hair);
+    rect(8, 0, 9, 1, hair);
+    rect(12, 1, 13, 1, hair);
+    rect(3, 4, 3, 4, hair);
+    rect(14, 4, 14, 4, hairLo);
+  }
   if (r.cap) {
     const cap = hex(r.cap);
     rect(4, 1, 13, 4, cap);
@@ -64,6 +86,10 @@ export function portraitGrid(r, { locked = false } = {}) {
   // face
   g[8][7] = g[8][10] = C.ink;
   g[9][7] = g[9][10] = C.ink;
+  if (look.beard) {
+    rect(5, 10, 12, 12, hair);
+    rect(6, 13, 11, 13, hairLo);
+  }
   if (look.stache) rect(6, 11, 11, 11, hair);
   else rect(8, 11, 9, 11, mix(skin, '#a02030', 0.5));
 
