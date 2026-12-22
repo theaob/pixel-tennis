@@ -1,157 +1,249 @@
 /**
- * Chunky toon tennis players: model building and per-frame body animation.
+ * Toon tennis players: model building. Poses and animation are in pose.js.
  *
- * Rig: g (root, placed at pos) > body > hips/legs, shirt, head, shoulders.
- * The racket arm is shR > sweep (yaw) > raise (roll) > rk (racket) > tip (glow + particles).
+ * Rig: g (root, placed at pos) > body > hips (legs, shorts) and torso (shirt, head, arms).
+ * Legs bend at knees[i]; the free arm is shL > elL. The racket arm is
+ * shR > sweep (yaw) > raise (roll) > elR (elbow) > rk (racket) > tip (glow + particles).
+ * The face is at -z. With the arm straight the racket's centre is 0.98 from the shoulder:
+ * the game places players around that contact point, so keep it.
  */
 import * as THREE from 'three';
-import { scene, toon, box, sph, cyl, basic, withOutline, glowSprite } from './scene.js';
-import { clamp, lerp, ease } from '../core/util.js';
+import { scene, toon, basic, glowSprite } from './scene.js';
+import { loft, limb, oval } from './loft.js';
 
 const V3 = THREE.Vector3;
+const WHITE = 0xffffff;
+const INK = 0x1b1530;
+
+/** Model scale: metres per model unit for an average player. */
+const SCALE = 1.3;
+export const HIP_Y = 0.84;
+export const THIGH = 0.38;
+export const SHIN = 0.36;
+const UPPER = 0.25;
+const FORE = 0.25;
+
+/**
+ * Outline shell. It is pushed out along the normals and also a little away from the camera,
+ * so it shows around the figure and where a limb crosses the body, but not at every joint.
+ */
+const OUT = 0.042;
+const PUSH = 0.16;
+const shell = (t) => {
+  const m = new THREE.MeshBasicMaterial({ color: INK, side: THREE.BackSide });
+  m.onBeforeCompile = (s) => {
+    s.uniforms.thick = { value: t };
+    s.vertexShader = ('uniform float thick;\n' + s.vertexShader)
+      .replace('#include <begin_vertex>', 'vec3 transformed = position + normal * thick;')
+      .replace(
+        '#include <project_vertex>',
+        `#include <project_vertex>
+        vec4 far = projectionMatrix * (mvPosition - vec4(0., 0., ${PUSH}, 0.));
+        gl_Position.z = far.z / far.w * gl_Position.w;`,
+      );
+  };
+  return m;
+};
+const outline = shell(OUT);
+/** Thinner line for the racket, so its frame does not turn into a black ring. */
+const fineLine = shell(0.024);
+
+/** Toon mesh from a geometry; c is a colour or a material, line the outline shell (false = none). */
+function solid(geo, c, line = outline) {
+  const m = new THREE.Mesh(geo, typeof c === 'number' ? toon(c) : c);
+  if (line) m.add(new THREE.Mesh(geo, line));
+  return m;
+}
+const put = (parent, m, x = 0, y = 0, z = 0) => {
+  m.position.set(x, y, z);
+  parent.add(m);
+  return m;
+};
+const group = (parent, x = 0, y = 0, z = 0) => put(parent, new THREE.Group(), x, y, z);
 
 /**
  * Build a character and add it to the scene.
- * @param o colours: skin, hair, shirt, racket, band (false = none), optional shorts and cap;
- *   era looks (config/eras.js): hairdo, stache, capBack, bandana, skirt
+ * @param o colours: skin, hair, shirt, racket, band (false = none), shorts, trim and optional cap;
+ *   kit (shirt pattern), tall / wide (build, 1 = average), head (racket head radius);
+ *   looks (config/eras.js): hairdo, stache, beard, capBack, bandana, skirt, sleeveless
  * @returns the rig plus animation state (pos, spd, swingT, anim, prep, side, knock, ...)
  */
 export function makeChar(o) {
+  const w = o.wide || 1;
+  // the lights brighten colours by a third: tone the skin down so fair players do not bleach out
+  const skin = toon(o.skin);
+  skin.color.multiplyScalar(0.84);
+  const trim = o.trim ?? WHITE;
+  const shorts = o.shorts ?? 0x2a2a48;
   const g = new THREE.Group();
-  const body = new THREE.Group();
-  g.add(body);
+  const body = group(g);
+  const hips = group(body);
 
   const legs = [];
+  const knees = [];
   for (const s of [-1, 1]) {
-    const hip = new THREE.Group();
-    hip.position.set(s * 0.12, 0.86, 0);
-    body.add(hip);
-    const l = box(0.17, 0.78, 0.19, o.skin);
-    l.position.y = -0.39;
-    hip.add(l);
-    const sh = box(0.2, 0.1, 0.32, 0xffffff, 0.035);
-    sh.position.set(0, -0.8, -0.05);
-    hip.add(sh);
+    const hip = group(hips, s * 0.125 * w, HIP_Y, 0);
+    put(hip, solid(loft(limb(THIGH, 0.105 * w, 0.08 * w)), skin));
+    if (!o.skirt)
+      put(
+        hip,
+        solid(
+          loft([
+            [-0.25, 0.135 * w, 0.145 * w],
+            [-0.1, 0.13 * w, 0.14 * w],
+            [0.06, 0.12 * w, 0.13 * w],
+          ]),
+          shorts,
+        ),
+      );
+    const knee = group(hip, 0, -THIGH, 0);
+    put(knee, solid(loft(limb(SHIN, 0.082 * w, 0.062 * w)), skin));
+    put(
+      knee,
+      solid(
+        loft([
+          [-SHIN, 0.075 * w, 0.075 * w],
+          [-0.2, 0.085 * w, 0.085 * w],
+        ]),
+        WHITE,
+      ),
+    );
+    // shoe: white upper on a coloured sole, toe towards -z
+    const shoe = group(knee, 0, -SHIN - 0.1, 0);
+    put(
+      shoe,
+      solid(
+        loft([
+          [0.02, 0.095, 0.175, 0, -0.06],
+          [0.08, 0.095, 0.165, 0, -0.055],
+          [0.14, 0.075, 0.09, 0, 0],
+        ]),
+        WHITE,
+      ),
+    );
+    put(
+      shoe,
+      solid(
+        loft([
+          [0, 0.1, 0.185, 0, -0.06],
+          [0.04, 0.102, 0.187, 0, -0.06],
+        ]),
+        trim,
+      ),
+    );
     legs.push(hip);
+    knees.push(knee);
   }
-  if (o.skirt) {
-    // a tennis skirt: shorter and flared
-    const sk = box(0.58, 0.24, 0.38, o.shorts || 0xffffff);
-    sk.position.y = 0.97;
-    body.add(sk);
-  } else {
-    const shorts = box(0.46, 0.3, 0.26, o.shorts || 0x2a2a48);
-    shorts.position.y = 0.95;
-    body.add(shorts);
-  }
-  const shirtMat = toon(o.shirt);
-  const shirt = box(0.5, 0.56, 0.3, shirtMat);
-  shirt.position.y = 1.36;
-  body.add(shirt);
-
-  const headG = new THREE.Group();
-  headG.position.y = 1.85;
-  body.add(headG);
-  headG.add(sph(0.2, o.skin));
-  const hair = sph(0.205, o.hair, 0, 10, 5);
-  hair.position.set(0, 0.05, 0.04);
-  hair.scale.set(1, 0.75, 1);
-  headG.add(hair);
-  hairdo(headG, hair, o);
-  if (o.band !== false) {
-    const band = box(0.43, o.bandana ? 0.09 : 0.06, 0.43, o.band || 0xffffff, 0.025);
-    band.position.y = 0.08;
-    headG.add(band);
-    if (o.bandana) {
-      // knot tails at the back
-      for (const s of [-1, 1]) {
-        const tl = box(0.06, 0.16, 0.03, o.band || 0xffffff, 0.02);
-        tl.position.set(s * 0.05, -0.02, 0.24);
-        tl.rotation.z = s * 0.25;
-        headG.add(tl);
-      }
-    }
-  }
-  if (o.cap) {
-    const cap = box(0.44, 0.12, 0.44, o.cap, 0.03);
-    cap.position.y = 0.15;
-    headG.add(cap);
-    const brim = box(0.32, 0.04, 0.22, o.cap, 0.025);
-    brim.position.set(0, 0.1, o.capBack ? 0.3 : -0.3);
-    headG.add(brim);
-  }
-
-  const shL = new THREE.Group();
-  shL.position.set(-0.33, 1.58, 0);
-  body.add(shL);
-  const aL = box(0.13, 0.5, 0.13, o.skin);
-  aL.position.y = -0.25;
-  shL.add(aL);
-
-  const shR = new THREE.Group();
-  shR.position.set(0.33, 1.58, 0);
-  body.add(shR);
-  const sweep = new THREE.Group();
-  sweep.rotation.y = 0.25;
-  shR.add(sweep);
-  const raise = new THREE.Group();
-  raise.rotation.z = 0.55;
-  sweep.add(raise);
-  const aR = box(0.13, 0.5, 0.13, o.skin);
-  aR.position.y = -0.25;
-  raise.add(aR);
-
-  const rk = new THREE.Group();
-  rk.position.y = -0.5;
-  raise.add(rk);
-  const handle = cyl(0.03, 0.03, 0.3, 0x222222, 0.03, 5);
-  handle.position.y = -0.15;
-  rk.add(handle);
-  const rMat = toon(o.racket);
-  const rh = withOutline(
-    new THREE.Mesh(new THREE.TorusGeometry(0.18, 0.035, 4, 12), rMat),
-    new THREE.TorusGeometry(0.18, 0.065, 4, 12),
+  put(
+    hips,
+    solid(
+      loft(
+        o.skirt
+          ? [
+              [0.68, 0.33 * w, 0.27 * w],
+              [0.8, 0.28 * w, 0.21 * w],
+              [0.98, 0.17 * w, 0.11 * w],
+            ]
+          : [
+              [0.78, 0.2 * w, 0.13 * w],
+              [0.86, 0.23 * w, 0.165 * w],
+              [0.98, 0.18 * w, 0.12 * w],
+            ],
+        12,
+      ),
+      shorts,
+    ),
   );
-  rh.position.y = -0.48;
-  rk.add(rh);
-  const str = new THREE.Mesh(new THREE.CircleGeometry(0.16, 10), basic(0xffffff, 0.45));
-  str.position.y = -0.48;
-  rk.add(str);
 
-  const tip = new THREE.Group();
-  tip.position.y = -0.48;
-  rk.add(tip);
-  const glow = glowSprite(0xffffff, 0);
+  const torso = group(body, 0, 0.94, 0);
+  const shirtMat = toon(o.shirt);
+  buildShirt(torso, shirtMat, trim, w, o);
+  put(torso, solid(loft(limb(0.12, 0.085, 0.09)), skin), 0, 0.75, 0);
+
+  const headG = group(torso, 0, 0.98, 0);
+  const tail = buildHead(headG, o, skin);
+
+  // arms: short sleeve, bare forearm, wristband on the racket hand
+  const arm = (parent) => {
+    put(parent, solid(loft(limb(UPPER, 0.078 * w, 0.062 * w)), skin));
+    if (!o.sleeveless)
+      put(
+        parent,
+        solid(
+          loft([
+            [-0.17, 0.1 * w, 0.1 * w],
+            [-0.04, 0.1 * w, 0.105 * w],
+            [0.05, 0.075 * w, 0.085 * w],
+            [0.08, 0.03, 0.04],
+          ]),
+          shirtMat,
+        ),
+      );
+    const el = group(parent, 0, -UPPER, 0);
+    put(el, solid(loft(limb(FORE - 0.03, 0.064 * w, 0.052 * w)), skin));
+    put(el, solid(loft(oval(0.07, 0.075, 0.07), 8), skin), 0, -FORE, 0);
+    return el;
+  };
+  const sx = 0.285 * w;
+  const shL = group(torso, -sx, 0.61, 0);
+  const elL = arm(shL);
+  const shR = group(torso, sx, 0.61, 0);
+  const sweep = group(shR);
+  const raise = group(sweep);
+  const elR = arm(raise);
+  put(
+    elR,
+    solid(
+      loft([
+        [-0.2, 0.07 * w, 0.07 * w],
+        [-0.13, 0.073 * w, 0.073 * w],
+      ]),
+      trim,
+    ),
+  );
+
+  const rk = group(elR, 0, -FORE, 0);
+  const rMat = toon(o.racket);
+  buildRacket(rk, rMat, o.head || 0.2, trim);
+
+  const tip = group(rk, 0, -0.48, 0);
+  const glow = glowSprite(WHITE, 0);
   glow.scale.setScalar(0.8);
   tip.add(glow);
   const parts = [];
   for (let i = 0; i < 7; i++) {
-    const q = glowSprite(0xffffff, 0);
+    const q = glowSprite(WHITE, 0);
     q.scale.setScalar(0.14);
     tip.add(q);
     parts.push(q);
   }
 
-  const shadow = new THREE.Mesh(new THREE.CircleGeometry(0.42, 10), basic(0x000000, 0.28));
+  const shadow = new THREE.Mesh(new THREE.CircleGeometry(0.42 * w, 12), basic(0x000000, 0.28));
   shadow.rotation.x = -Math.PI / 2;
   shadow.position.y = 0.015;
   g.add(shadow);
 
-  g.scale.setScalar(1.3);
+  g.scale.setScalar(SCALE * (o.tall || 1));
   scene.add(g);
   return {
     g,
     body,
+    hips,
+    torso,
     legs,
+    knees,
     shL,
+    elL,
     shR,
     sweep,
     raise,
+    elR,
     rk,
     tip,
     glow,
     parts,
     headG,
+    tail, // swinging hair (ponytail, dreads...), or null
     shirtMat,
     rMat,
     shadow,
@@ -163,85 +255,242 @@ export function makeChar(o) {
     swingT: -1, // time into the current swing, -1 when idle
     anim: 'fh', // swing type: fh | bh | smash | serve
     prep: 0, // 1 while a shot is charging (racket back)
+    serve: '', // 'hold' before the toss, 'toss' while the ball is up (game/serve.js)
     phase: 0, // run cycle phase
     knock: 0, // knocked-over timer after a super
+    twist: 0, // upper body turn
+    yaw: 0, // hips turned towards the run
+    run: 0, // smoothed 0..1 run amount
+    idle: 0, // clock of the ready bounce
+    last: null, // position last frame, for the run direction
   };
 }
 
-/** Hairstyles and moustaches from the era looks (the face is at -z, the back of the head at +z). */
-function hairdo(headG, hair, o) {
-  const add = (m, x, y, z) => {
-    m.position.set(x, y, z);
-    headG.add(m);
-    return m;
+/** Free a character's meshes when it is rebuilt. */
+export function dropChar(c) {
+  scene.remove(c.g);
+  c.g.traverse((m) => m.isMesh && m.geometry.dispose());
+}
+
+/** Shirt outline from waist to collar: [y, half width, half depth]. */
+const SHIRT = [
+  [-0.06, 0.238, 0.178],
+  [0.14, 0.207, 0.152],
+  [0.4, 0.265, 0.175],
+  [0.55, 0.275, 0.17],
+  [0.65, 0.2, 0.13],
+  [0.7, 0.1, 0.09],
+];
+/** Shirt rings between two heights, grown by e, for patterns that wrap around it. */
+function band(y0, y1, w, e = 0.008) {
+  const at = (y) => {
+    const i = Math.max(1, SHIRT.findIndex((r) => r[0] >= y)); // prettier-ignore
+    const [a, b] = [SHIRT[i - 1], SHIRT[i]];
+    const k = (y - a[0]) / (b[0] - a[0]);
+    return [y, (a[1] + (b[1] - a[1]) * k) * w + e, (a[2] + (b[2] - a[2]) * k) * w + e];
   };
+  return [y0, ...SHIRT.map((r) => r[0]).filter((y) => y > y0 && y < y1), y1].map(at);
+}
+
+function buildShirt(torso, mat, trim, w, o) {
+  put(torso, solid(loft(SHIRT.map(([y, a, b]) => [y, a * w, b * w]), 14), mat)); // prettier-ignore
+  const paint = (rings, c = trim) => put(torso, solid(loft(rings, 14), c, false));
+  switch (o.kit) {
+    case 'polo': // collar and a thin line at the hem
+      paint(band(-0.03, 0.01, w));
+      break;
+    case 'chest': // two stripes across the chest
+      paint(band(0.38, 0.44, w));
+      paint(band(0.27, 0.31, w));
+      break;
+    case 'block': // lower half in the second colour
+      paint(band(-0.055, 0.24, w));
+      break;
+    case 'sides': // panels down both sides
+      for (const s of [-1, 1])
+        paint([
+          [-0.05, 0.05, 0.1, s * 0.178 * w],
+          [0.14, 0.05, 0.1, s * 0.163 * w],
+          [0.4, 0.05, 0.11, s * 0.228 * w],
+        ]);
+      break;
+    case 'yoke': // shoulders in the second colour
+      paint(band(0.5, 0.69, w));
+      break;
+    case 'hoop': // one broad stripe
+      paint(band(0.2, 0.34, w));
+      break;
+  }
+  // collar
+  paint([
+    [0.645, 0.135, 0.12],
+    [0.71, 0.11, 0.105],
+  ]);
+}
+
+function buildRacket(rk, mat, r, grip) {
+  put(rk, solid(loft(limb(0.2, 0.032, 0.028), 6), INK, fineLine), 0, 0.02, 0);
+  put(rk, solid(loft(limb(0.03, 0.036, 0.036), 6), grip, false), 0, -0.14, 0);
+  // throat: two arms opening into the head
+  for (const s of [-1, 1]) {
+    const t = put(rk, solid(loft(limb(0.13, 0.02, 0.02), 6), mat, fineLine), 0, -0.2, 0);
+    t.rotation.z = s * 0.5;
+  }
+  const rim = put(rk, solid(new THREE.TorusGeometry(r, 0.028, 5, 14), mat, fineLine), 0, -0.48, 0);
+  rim.scale.y = 1.15;
+  const str = put(rk, new THREE.Mesh(new THREE.CircleGeometry(r, 14), basic(WHITE, 0.5)), 0, -0.48, 0);
+  str.scale.y = 1.15;
+}
+
+const HEAD = [
+  [-0.25, 0.09, 0.09, 0, -0.02],
+  [-0.2, 0.17, 0.17, 0, -0.02],
+  [-0.08, 0.235, 0.23],
+  [0.05, 0.25, 0.25],
+  [0.17, 0.205, 0.21],
+  [0.24, 0.09, 0.1],
+];
+
+/** Head, face, hair and headgear. Returns the part of the hair that swings, if any. */
+function buildHead(headG, o, skin) {
+  put(headG, solid(loft(HEAD, 12), skin));
+  for (const s of [-1, 1]) {
+    put(headG, solid(loft(oval(0.035, 0.06, 0.045), 6), skin), s * 0.25, -0.03, 0.01);
+    put(headG, solid(loft(oval(0.036, 0.06, 0.03), 6), INK, false), s * 0.095, -0.03, -0.225);
+    const brow = put(headG, solid(loft(oval(0.055, 0.018, 0.025), 6), o.hair, false), s * 0.1, 0.06, -0.232);
+    brow.rotation.z = s * 0.16;
+  }
+  put(headG, solid(loft(oval(0.035, 0.035, 0.04), 6), skin, false), 0, -0.08, -0.245);
+
+  const hair = toon(o.hair);
+  const tail = hairdo(headG, hair, o);
+  if (o.stache) put(headG, solid(loft(oval(0.09, 0.028, 0.035), 8), hair, false), 0, -0.13, -0.225);
+  if (o.beard)
+    put(
+      headG,
+      solid(
+        loft([
+          [-0.29, 0.08, 0.08, 0, -0.05],
+          [-0.2, 0.18, 0.18, 0, -0.03],
+          [-0.12, 0.23, 0.22, 0, -0.02],
+        ], 12), // prettier-ignore
+        hair,
+      ),
+    );
+
+  if (o.band !== false && !o.cap) {
+    const c = o.band || WHITE;
+    const h = o.bandana ? 0.055 : 0.035;
+    const b = put(
+      headG,
+      solid(
+        loft([
+          [-h, 0.283, 0.3],
+          [h, 0.283, 0.3],
+        ], 14), // prettier-ignore
+        c,
+      ),
+      0,
+      0.09,
+      0.005,
+    );
+    b.rotation.x = 0.12;
+    if (o.bandana)
+      for (const s of [-1, 1]) {
+        const k = put(headG, solid(loft(limb(0.2, 0.03, 0.045), 6), c), s * 0.03, 0.05, 0.29);
+        k.rotation.set(-0.35, 0, s * 0.35);
+      }
+  }
+  if (o.cap) {
+    const cap = group(headG, 0, 0.07, 0);
+    cap.rotation.y = o.capBack ? Math.PI : 0;
+    put(cap, solid(loft(oval(0.285, 0.235, 0.29, 0, 1), 14), o.cap));
+    const brim = put(
+      cap,
+      solid(
+        loft([
+          [-0.015, 0.2, 0.17],
+          [0.02, 0.19, 0.16],
+        ], 12), // prettier-ignore
+        o.cap,
+      ),
+      0,
+      0.02,
+      -0.29,
+    );
+    brim.rotation.x = 0.12;
+  }
+  return tail;
+}
+
+/** Hairstyles. The scalp covers the top and back of the head; each style adds to it. */
+function hairdo(headG, mat, o) {
+  const add = (parent, rings, x, y, z, n = 8) => put(parent, solid(loft(rings, n), mat), x, y, z);
+  const ball = (r, x, y, z) => add(headG, oval(r, r, r, -1, 1, 4), x, y, z, 7);
+  const scalp = add(
+    headG,
+    o.cap ? oval(0.262, 0.2, 0.262, -0.1, 1) : oval(0.275, 0.255, 0.28, -0.1, 1),
+    0,
+    0.02,
+    0.025,
+    14,
+  );
+  scalp.rotation.x = 0.5;
+  const tail = () => group(headG, 0, 0.06, 0.25);
+  let t = null;
   switch (o.hairdo) {
     case 'curly':
-      hair.scale.set(1.2, 0.95, 1.2);
-      hair.position.y = 0.07;
+      for (const [x, y, z] of [
+        [0, 0.24, -0.08],
+        [-0.16, 0.2, -0.05],
+        [0.16, 0.2, -0.05],
+        [-0.24, 0.08, 0.08],
+        [0.24, 0.08, 0.08],
+        [-0.14, 0.18, 0.17],
+        [0.14, 0.18, 0.17],
+        [0, 0.02, 0.27],
+        [-0.17, -0.06, 0.2],
+        [0.17, -0.06, 0.2],
+      ])
+        // prettier-ignore
+        ball(0.11, x, y, z);
       break;
-    case 'long': // straight to the shoulders
-      add(box(0.38, 0.36, 0.12, o.hair, 0.025), 0, -0.12, 0.15);
+    case 'afro':
+      add(headG, oval(0.36, 0.33, 0.33, -0.75, 1), 0, 0.16, 0.09, 14);
+      break;
+    case 'long': // to the shoulders
+      add(headG, [[-0.36, 0.2, 0.07], [-0.2, 0.25, 0.11], [0.05, 0.26, 0.13]], 0, 0, 0.15, 10); // prettier-ignore
       break;
     case 'dreads':
-      for (const x of [-0.13, 0, 0.13]) add(box(0.1, 0.42, 0.1, o.hair, 0.02), x, -0.14, 0.16);
+      t = tail();
+      for (const x of [-0.18, -0.06, 0.06, 0.18]) add(t, limb(0.36, 0.055, 0.045), x, 0, -0.04, 6);
       break;
     case 'mullet': // short on top, long at the back
-      add(box(0.3, 0.22, 0.1, o.hair, 0.025), 0, -0.14, 0.17);
+      add(headG, [[-0.33, 0.13, 0.05, 0, 0.05], [-0.18, 0.19, 0.09], [0, 0.2, 0.1]], 0, 0, 0.18, 10); // prettier-ignore
+      ball(0.1, 0, 0.21, -0.13);
       break;
     case 'pony':
-      add(sph(0.08, o.hair, 0.02, 6, 4), 0, 0.06, 0.22);
-      add(box(0.08, 0.24, 0.08, o.hair, 0.02), 0, -0.08, 0.26).rotation.x = 0.25;
+      t = tail();
+      add(t, oval(0.075, 0.075, 0.075), 0, 0.02, 0.03);
+      add(t, [[-0.38, 0.02, 0.02], [-0.24, 0.075, 0.07], [-0.08, 0.085, 0.08], [0.02, 0.04, 0.04]], 0, 0, 0.08); // prettier-ignore
+      t.rotation.x = -0.35;
+      break;
+    case 'twin': // two bunches
+      for (const s of [-1, 1]) {
+        const b = add(headG, limb(0.24, 0.085, 0.04), s * 0.27, 0.05, 0.12);
+        b.rotation.z = s * 0.45;
+      }
       break;
     case 'bun':
-      add(sph(0.1, o.hair, 0.02, 6, 4), 0, 0.2, 0.12);
+      ball(0.13, 0, 0.27, 0.12);
       break;
+    case 'spiky':
+      for (const [x, z, a] of [[0, -0.12, 0], [-0.13, -0.04, 0.4], [0.13, -0.04, -0.4], [0, 0.06, 0]]) // prettier-ignore
+        add(headG, [[-0.08, 0.1, 0.1], [0.04, 0.07, 0.07], [0.16, 0.012, 0.012, 0, -0.03]], x, 0.23, z, 6).rotation.z = a; // prettier-ignore
+      break;
+    default: // short, with a quiff
+      if (o.cap) break;
+      add(headG, oval(0.19, 0.09, 0.11), 0.03, 0.205, -0.13, 10);
   }
-  if (o.stache) add(box(0.15, 0.04, 0.04, o.hair, 0.015), 0, -0.07, -0.19);
-}
-
-/** Pose a character for this frame. dt is game time (slowed during focus). */
-export function animChar(c, dt) {
-  c.g.position.set(c.pos.x, 0, c.pos.z);
-  c.phase += dt * (c.spd > 0.5 ? 13 : 0);
-  const run = clamp(c.spd / 6, 0, 1);
-  c.legs[0].rotation.x = Math.sin(c.phase) * 0.75 * run;
-  c.legs[1].rotation.x = -Math.sin(c.phase) * 0.75 * run;
-  c.shL.rotation.x = -Math.sin(c.phase) * 0.6 * run;
-  c.shL.rotation.z = -0.35;
-  let lift = Math.abs(Math.sin(c.phase)) * 0.07 * run;
-  c.knock = Math.max(0, c.knock - dt);
-  c.body.rotation.x = c.knock > 0 ? -Math.sin((c.knock / 0.7) * Math.PI) * 0.6 : 0;
-
-  if (c.swingT >= 0) {
-    c.swingT += dt;
-    const k = ease(clamp(c.swingT / 0.26, 0, 1));
-    if (c.anim === 'serve' || c.anim === 'smash') {
-      c.sweep.rotation.y = Math.PI / 2;
-      c.raise.rotation.z = lerp(3.05, 0.7, k);
-      c.body.rotation.y = lerp(-0.4, 0.4, k);
-    } else if (c.anim === 'bh') {
-      c.sweep.rotation.y = lerp(3.85, 0.9, k);
-      c.raise.rotation.z = 1.4;
-      c.body.rotation.y = lerp(0.8, -0.45, k);
-    } else {
-      c.sweep.rotation.y = lerp(-1.2, 2.3, k);
-      c.raise.rotation.z = 1.35;
-      c.body.rotation.y = lerp(-0.85, 0.6, k);
-    }
-    if (c.anim === 'smash') lift += Math.sin(clamp(c.swingT / 0.5, 0, 1) * Math.PI) * 0.6;
-    if (c.swingT > 0.55) c.swingT = -1;
-  } else {
-    // ready position: racket back on the expected side while charging
-    const bh = c.side === 'bh';
-    const f = 1 - Math.exp(-dt * 12);
-    const ty = c.prep ? (bh ? 0.8 : -0.85) : -0.15;
-    const sw = c.prep ? (bh ? 3.75 : -1.15) : 0.25;
-    const rz = c.prep ? 1.35 : 0.55;
-    c.body.rotation.y = lerp(c.body.rotation.y, ty, f);
-    c.sweep.rotation.y = lerp(c.sweep.rotation.y, sw, f);
-    c.raise.rotation.z = lerp(c.raise.rotation.z, rz, f);
-  }
-  c.body.position.y = lift;
-  c.shadow.scale.setScalar(1 - lift * 0.5);
+  return t;
 }

@@ -15,6 +15,7 @@ src/
     data.js           roster, shots, shop, challenges (balance lives here)
     tour.js           tour calendar: tiers, rounds, surfaces, dates, each event's court look and host country
     eras.js           eras (70s to today): each era's stars, AI play styles, ball, court grade; the association
+    looks.js          body build from the stats, kit pattern and colours by era, racket head sizes
     tutorial.js       tutorial lessons: text, what counts as a good rep, hints
   core/
     util.js           $, clamp, lerp, rnd, hex, ease, show/hide
@@ -39,7 +40,9 @@ src/
     scene.js          renderer, scene, camera, lights, toon mesh helpers
     court.js          court, net, walls, trees, clouds; court recolouring
     crowd.js          stands and spectators: follow the ball, cheer points, gasp at close calls
-    characters.js     character model and body animation
+    characters.js     character model: body, kit, hair, racket
+    pose.js           character animation: run cycle, ready stance, wind-up, swings, serve
+    loft.js           smooth meshes from a stack of oval rings (used by characters.js)
     effects.js        ball, trail, decals, puffs, flash, charge glow
     camera.js         resize, fitted camera for matches and the start screen demo
     frame.js          per-frame visuals and camera driven by G
@@ -72,7 +75,7 @@ test/                 Vitest unit tests for pure logic
 ## Adding things
 
 - A new player or shop item: add a row in `config/data.js`. A new era star: add them to their era in `config/eras.js`
-  (made-up nickname, never a real name; a new country also needs a flag in `ui/flags.js`). A new tournament or court look: add an event to `CALENDAR` in `config/tour.js` (and its host flag in `ui/flags.js`).
+  (the body build and kit come from `config/looks.js`; `look` in the row overrides them; made-up nickname, never a real name; a new country also needs a flag in `ui/flags.js`). A new tournament or court look: add an event to `CALENDAR` in `config/tour.js` (and its host flag in `ui/flags.js`).
 - A new shot: add it to `SHOT`, a button in `index.html` with `data-s="<name>"`, a colour in `styles/theme.css`
   and a ball in `BALLS` in `ui/skin.js`.
 - A framed UI element: add its selector to the frame list in `styles/theme.css`, then set `--fr: var(--fr-<name>)`
