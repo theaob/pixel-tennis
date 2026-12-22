@@ -67,6 +67,10 @@ Screenshot captions: 1 Smash, slice, lob & drop · 2 Tennis from the 70s to toda
 4 A full season on tour · 5 One ranking for all · 6 Clay, grass & hard courts · 7 Era rackets in the pro shop ·
 8 Night sessions under the lights.
 
+To retake them after a visual change, run the dev server (`npm run dev -- --port 5199`) and
+`node scripts/store/screenshots.mjs` (needs Playwright). Scene names after the command retake only those,
+e.g. `01-rally feature`.
+
 ## App content answers
 
 - **Privacy policy:** `https://theaob.github.io/pixel-tennis/privacy.html`
