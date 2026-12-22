@@ -5,10 +5,11 @@
  */
 import { CALENDAR, TIERS, MONTHS, surfaceName, seasonYear, eventDates, dateRange } from '../config/tour.js';
 import { $, hex, show, hide } from '../core/util.js';
-import { S } from '../core/save.js';
+import { S, charOf } from '../core/save.js';
 import { nextMatch, rankPoints, myRank, era, ranking } from '../core/tour.js';
 import { ASSOCIATION } from '../config/eras.js';
 import { nationTag, flagTag } from './flags.js';
+import { portrait } from './portrait.js';
 
 /** Tier badge: SLAM, 1000 or 500. */
 export const tierTag = (ev) => `<span class="tier ${ev.tier}">${TIERS[ev.tier].short}</span>`;
@@ -119,7 +120,7 @@ export const gTag = (p) => (p && p.g ? `<i class="gx ${p.g}" title="${p.g === 'f
 function rankHTML() {
   const e = era();
   $('calAssoc').innerHTML =
-    `<b>${ASSOCIATION.short}</b> ${ASSOCIATION.name}<small>${ASSOCIATION.d} · ${e.n}</small>` +
+    `<div><b>${ASSOCIATION.short}</b> ${ASSOCIATION.name}<small>${e.n}: men and women, one ranking</small></div>` +
     `<small class="key"><i class="gx m"></i>Men <i class="gx f"></i>Women</small>`;
   let last = 0;
   return ranking(e)
@@ -134,8 +135,8 @@ function rankHTML() {
 
 function row(r) {
   return r.me
-    ? `<li class="me"><b class="rk">${r.rank}</b><span class="nm">You</span><b class="pt">${r.pts}</b></li>`
-    : `<li><b class="rk">${r.rank}</b><span class="nm">${gTag(r.p)}${r.p.n}${nationTag(r.p)}</span><b class="pt">${r.pts}</b></li>`;
+    ? `<li class="me"><b class="rk">${r.rank}</b>${portrait(charOf(S.char))}<span class="nm">You</span><b class="pt">${r.pts}</b></li>`
+    : `<li><b class="rk">${r.rank}</b>${portrait(r.p)}<span class="nm">${gTag(r.p)}${r.p.n}${nationTag(r.p)}</span><b class="pt">${r.pts}</b></li>`;
 }
 
 /* ---------- screen ---------- */
@@ -144,7 +145,7 @@ function render() {
   const year = seasonYear(S.tour.season, era().year);
   const pts = rankPoints();
   $('calSeason').textContent = S.tour.season + 1;
-  $('calYear').textContent = era().n + ' · ' + year;
+  $('calYear').textContent = year;
   $('calRank').textContent = '#' + myRank();
   $('calPts').textContent = pts;
   $('calTitles').textContent = S.titles || 0;
@@ -172,7 +173,8 @@ export function openCalendar() {
   const el = $('cal').querySelector(
     view === 'grid' ? '.chip.now' : view === 'list' ? '#calList .now' : '#calRanking .me',
   );
-  if (el) el.scrollIntoView({ block: 'center' });
+  $('cal').querySelector('.body').scrollTop = 0;
+  if (el) el.scrollIntoView({ block: 'nearest' });
 }
 
 /** Wire the view toggle and event taps. Call once at boot. */

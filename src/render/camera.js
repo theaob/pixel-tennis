@@ -77,6 +77,8 @@ function rectOf(id) {
 function fitRect(demo, W, H, port) {
   if (demo) {
     const t = rectOf('brand').bottom + 6;
+    // landscape: title over the court on the left, match card on the right
+    if (!port) return { l: 10, r: rectOf('menuFoot').left - 10, t, b: Math.max(t + 120, H - 10) };
     const b = Math.max(t + 160, rectOf('menuFoot').top - 4);
     return { l: 10, r: W - 10, t, b };
   }

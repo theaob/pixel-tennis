@@ -93,8 +93,3 @@ python3 scripts/icon/generate.py preview /tmp/icons                  # preview s
 
 On Android 12+ the system splash shows the adaptive icon on the court blue
 (`windowSplashScreenBackground`); older versions show `drawable*/splash.png`.
-
-## Known gaps
-
-- **Fonts** (Press Start 2P, Pixelify Sans) load from Google Fonts, so without a network
-  connection the game falls back to system fonts. Bundling them locally would fix that.

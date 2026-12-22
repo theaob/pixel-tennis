@@ -8,30 +8,27 @@ import { coachTip } from './feedback.js';
 /** Refresh the score (call when points/games/rally change). */
 export function hud() {
   if (!isMatch()) return;
-  const games = (el, n) => [...$(el).children].forEach((i, k) => i.classList.toggle('on', n > k));
-  games('pG', G.pg);
-  games('oG', G.og);
-  const deuce = G.pp === 3 && G.op === 3;
-  $('pP').textContent = deuce ? 'D' : PTS[G.pp];
-  $('oP').textContent = deuce ? 'D' : PTS[G.op];
+  $('pG').textContent = G.pg;
+  $('oG').textContent = G.og;
+  $('pRow').classList.toggle('serve', G.server === 'p');
+  $('oRow').classList.toggle('serve', G.server === 'o');
+  $('pP').textContent = PTS[G.pp];
+  $('oP').textContent = PTS[G.op];
   $('rally').textContent = G.rally >= 3 ? 'RALLY ' + G.rally : '';
 }
 
-/**
- * Put both names on the scoreboard: the flag sits on the plate's inner side for the
- * opponent and after the name for the player, so it is never cut off.
- */
+/** Put both names on the scoreboard, each behind its flag. */
 export function scoreNames(p, o) {
-  $('pName').innerHTML = '<span class="nm"></span>' + p.flag;
+  $('pName').innerHTML = p.flag + '<span class="nm"></span>';
   $('oName').innerHTML = o.flag + '<span class="nm"></span>';
-  $('pName').firstChild.dataset.full = p.name;
+  $('pName').lastChild.dataset.full = p.name;
   $('oName').lastChild.dataset.full = o.name;
   fitNames();
 }
 
 /**
  * Shorten names that don't fit their plate on narrow phones ("FRÄULEIN" -> "FRÄUL."),
- * so the flag, game balls and points always stay readable.
+ * so the flag, games and points always stay readable.
  */
 export function fitNames() {
   if ($('hud').hidden) return; // nothing to measure; startMatch fits them on show

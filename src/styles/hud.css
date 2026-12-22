@@ -11,66 +11,73 @@
 }
 .hudtop {
   display: flex;
-  align-items: stretch;
+  align-items: flex-start;
   gap: 8px;
 }
-.sc {
-  /* stadium scoreboard: dark plate, white name over game balls and ball-yellow points.
-     Two rows, so long names and flags fit side by side on phones. */
-  --fr: var(--fr-board);
-  color: #fff;
-  padding: 4px 6px 3px;
+/* TV scoreboard: one row per player with flag and name, games and points; the thin
+   strip under each row is that player's super meter. */
+.board {
+  flex: 0 1 214px;
+  background: var(--ink);
+  padding: 3px;
   display: grid;
-  grid-template-columns: auto auto;
-  justify-content: space-between;
-  align-items: center;
-  gap: 3px 10px;
-  font:
-    11px 'Press Start 2P',
-    monospace;
+  gap: 3px;
+}
+.sc {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 28px 40px;
+  align-items: stretch;
+  background: var(--night);
+  color: #fff;
+  font-size: 22px;
+  line-height: 26px;
   white-space: nowrap;
 }
-/* the name is the only part of a plate that gives way when space runs out
-   (ui/hud.js shortens it to fit); flag, game balls and points keep their size */
-#pName,
-#oName {
-  grid-column: 1 / -1;
+.sc.me {
+  background: var(--court);
+}
+/* the name is the only part of a row that gives way when space runs out
+   (ui/hud.js shortens it to fit) */
+.sc .who {
   display: flex;
   align-items: center;
+  gap: 6px;
+  padding: 0 6px;
   overflow: hidden;
 }
 .sc .nm {
   overflow: hidden;
+  flex: 0 1 auto;
 }
-.sc .nat,
-#pauseBtn {
+/* ball beside the server's name */
+.sc.serve .who::after {
+  content: '';
+  flex: none;
+  width: 12px;
+  height: 12px;
+  margin-left: auto;
+  background: var(--px-ball) center / 100% 100% no-repeat;
+}
+.sc .nat {
   flex: none;
 }
-.sc.me {
-  --fr: var(--fr-board-me);
+.sc .gm,
+.sc b {
+  text-align: center;
+  font-weight: 400;
+}
+.sc .gm {
+  background: rgba(27, 21, 48, 0.35);
 }
 .sc b {
-  color: var(--ball);
-  text-shadow: 2px 2px 0 var(--ink);
-  font-size: 17px;
-  font-weight: 400;
-  min-width: 2ch;
-  text-align: right;
-}
-.gm {
-  display: flex;
-  gap: 3px;
-}
-.gm i.on {
-  background-image: var(--px-ball);
-}
-.spacer {
-  flex: 1;
+  background: #fff;
+  color: var(--ink);
 }
 #pauseBtn {
   pointer-events: auto;
-  min-height: 40px;
-  width: 44px;
+  flex: none;
+  min-height: 48px;
+  width: 52px;
   padding: 0;
   display: grid;
   place-items: center;
@@ -79,43 +86,30 @@
 #pauseBtn i {
   width: calc(6 * var(--u));
   height: calc(5 * var(--u));
-  background: linear-gradient(90deg, var(--ink) 0 calc(2 * var(--u)), transparent 0 calc(4 * var(--u)), var(--ink) 0);
-}
-.nrg {
-  display: flex;
-  align-items: center;
-  gap: 8px;
-  margin-top: 9px;
+  background: linear-gradient(90deg, #fff 0 calc(2 * var(--u)), transparent 0 calc(4 * var(--u)), #fff 0);
 }
 .eb {
-  --fr: var(--fr-outline);
-  --k: 1;
-  width: min(120px, 28vw);
-  height: 15px;
-  background: rgba(255, 255, 255, 0.45) padding-box;
+  grid-column: 1 / -1;
+  height: 6px;
+  border-top: 2px solid var(--ink);
+  background: #555b8e;
 }
 .eb i {
   display: block;
-  height: 100%;
+  height: 4px;
   width: 0;
   background: var(--pink);
-  /* chunky segments */
-  -webkit-mask: repeating-linear-gradient(90deg, #000 0 calc(2 * var(--u)), transparent 0 calc(3 * var(--u)));
-  mask: repeating-linear-gradient(90deg, #000 0 calc(2 * var(--u)), transparent 0 calc(3 * var(--u)));
 }
 .eb.full i {
   background: var(--ball);
   animation: blink 0.35s steps(2) infinite;
 }
-.eb.op {
-  margin-left: auto;
-}
 #rally {
   flex: 1;
+  padding-top: 10px;
   text-align: center;
-  font:
-    12px 'Press Start 2P',
-    monospace;
+  font-size: 24px;
+  white-space: nowrap;
   color: #fff;
   text-shadow: 2px 2px 0 var(--ink);
 }
@@ -128,7 +122,7 @@
   position: fixed;
   left: 0;
   right: 0;
-  top: calc(env(safe-area-inset-top, 0px) + 82px);
+  top: calc(env(safe-area-inset-top, 0px) + 92px);
   z-index: 3;
   text-align: center;
   pointer-events: none;
@@ -139,9 +133,9 @@
   --fr: var(--fr-line);
   display: inline-block;
   color: #fff;
-  padding: 2px 6px;
-  font-size: 15px;
-  line-height: 1.25;
+  padding: 1px 8px 2px;
+  font-size: 21px;
+  line-height: 1.1;
   max-width: 520px;
 }
 /* Pad: a zero-height strip along the bottom. The four shots sit together bottom-right;
@@ -170,7 +164,7 @@
   padding: 0;
   pointer-events: auto;
   font:
-    700 15px 'Pixelify Sans',
+    24px 'Jersey 10',
     sans-serif;
   color: #fff;
   text-shadow: 2px 2px 0 var(--ink);
@@ -232,7 +226,7 @@
   height: 66px;
   --pu: 3px;
   --ball-img: var(--px-sb-super);
-  font-size: 14px;
+  font-size: 20px;
 }
 .sb.super[disabled] {
   --ball-img: var(--px-sb-super-off);
@@ -281,8 +275,8 @@
   text-shadow: 2px 2px 0 var(--ink);
   padding: 4px 8px;
   font:
-    13px 'Press Start 2P',
-    monospace;
+    24px 'Jersey 10',
+    sans-serif;
 }
 #judge {
   position: fixed;
@@ -292,8 +286,8 @@
   z-index: 3;
   text-align: center;
   font:
-    22px 'Press Start 2P',
-    monospace;
+    48px/1 'Jersey 10',
+    sans-serif;
   color: var(--ball);
   text-shadow:
     3px 3px 0 var(--ink),
@@ -342,10 +336,10 @@
   color: var(--ball);
   text-shadow: 2px 2px 0 var(--ink);
   filter: drop-shadow(0 var(--u) 0 rgba(27, 21, 48, 0.7));
-  padding: 4px 8px;
+  padding: 2px 12px 4px;
   font:
-    14px/1.5 'Press Start 2P',
-    monospace;
+    30px/1.1 'Jersey 10',
+    sans-serif;
 }
 #banner.go {
   animation: blip 1.5s linear forwards;
@@ -373,14 +367,13 @@
   width: max-content;
   max-width: calc(100% - 32px);
   text-align: center;
-  top: calc(env(safe-area-inset-top, 0px) + 70px);
+  top: calc(env(safe-area-inset-top, 0px) + 92px);
   --fr: var(--fr-pink);
   color: #fff;
   text-shadow: 2px 2px 0 var(--ink);
   filter: drop-shadow(0 var(--u) 0 rgba(27, 21, 48, 0.7));
   padding: 4px 8px;
-  font-size: 17px;
-  font-weight: 700;
+  font-size: 24px;
   opacity: 0;
   pointer-events: none;
   z-index: 9;
@@ -389,20 +382,25 @@
   animation: blip 2.2s linear forwards;
 }
 /* ---------- tutorial: lesson card under the HUD, pad buttons still to try ---------- */
-#hud.tut .sc,
-#hud.tut .eb.op,
-#hud.tut .spacer {
-  visibility: hidden;
+#hud.tut #oRow,
+#hud.tut .gm,
+#hud.tut .sc b {
+  display: none;
+}
+/* only the super meter is left: give it some height */
+#hud.tut .eb {
+  height: 12px;
+}
+#hud.tut .eb i {
+  height: 10px;
 }
 #tut {
-  /* the card frame at a smaller art pixel, so the court stays in view */
   --fr: var(--fr-card);
-  --k: 5;
-  --u: 2px;
+  --k: 1;
   width: min(460px, 100%);
   margin: 10px auto 0;
   filter: drop-shadow(0 4px 0 rgba(27, 21, 48, 0.7));
-  padding: 4px 6px 5px;
+  padding: 8px 10px;
   min-height: 132px;
   display: flex;
   flex-direction: column;
@@ -417,28 +415,28 @@
 }
 #tutStep {
   font:
-    10px 'Press Start 2P',
-    monospace;
-  background: var(--ink);
-  color: var(--ball);
-  padding: 4px 5px;
+    20px/1 'Jersey 10',
+    sans-serif;
+  background: var(--court);
+  color: #fff;
+  padding: 3px 7px 4px;
 }
 #tutTitle {
   flex: 1;
   font:
-    13px/1.3 'Press Start 2P',
-    monospace;
+    28px/1 'Jersey 10',
+    sans-serif;
 }
 #tutSkip {
   pointer-events: auto;
-  min-height: 34px;
-  padding: 0 6px;
-  font-size: 15px;
+  min-height: 40px;
+  padding: 0 8px;
+  font-size: 20px;
 }
 #tutTxt {
-  margin: 6px 0;
-  font-size: 16px;
-  line-height: 1.3;
+  margin: 8px 0;
+  font-size: 21px;
+  line-height: 1.1;
   flex: 1;
 }
 .tutfoot {
@@ -460,7 +458,7 @@
   height: auto;
   padding: 1px 4px;
   font:
-    700 11px 'Pixelify Sans',
+    17px/1 'Jersey 10',
     sans-serif;
   font-style: normal;
   color: var(--ink);
@@ -492,12 +490,11 @@
   opacity: 0.85;
 }
 #tutMsg {
-  font-weight: 700;
-  font-size: 15px;
-  line-height: 1.2;
+  font-size: 21px;
+  line-height: 1.05;
 }
 #tutMsg.good {
-  color: #14905e;
+  color: #0d7048;
 }
 #tutMsg.bad {
   color: #c2185b;

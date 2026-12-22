@@ -1,7 +1,7 @@
 /** Start screen, player picker, tour calendar, tutorial buttons, daily bonus, pro shop, pause and result screens. */
 import { ROSTER, SHOP, CHALLENGES, ERAS } from '../config/data.js';
 import { $, clamp, hex, show, hide } from '../core/util.js';
-import { S, save, streakReward, myStats, setEra, tourOf, eraOpen } from '../core/save.js';
+import { S, save, charOf, streakReward, myStats, setEra, tourOf, eraOpen } from '../core/save.js';
 import { nextMatch, myRank, era, ranking } from '../core/tour.js';
 import { TIMES, STYLE_NAMES, eraOf } from '../config/eras.js';
 import { seasonYear } from '../config/tour.js';
@@ -15,7 +15,10 @@ import { startMatch, startDemo } from '../game/match.js';
 import { startTutorial, skipTutorial, initTutorialInput } from '../game/tutorial.js';
 import { toast } from './feedback.js';
 import { nationTag } from './flags.js';
-import { openCalendar, initCalendar, surfTag, tierTag, evName, gTag } from './calendar.js';
+import { setAccent } from './skin.js';
+import { icon, itemUrl } from './icons.js';
+import { portrait } from './portrait.js';
+import { openCalendar, initCalendar, surfTag, tierTag, evName } from './calendar.js';
 import logoUrl from '../assets/logo-anim.png';
 
 /* ---------- player picker ---------- */
@@ -36,27 +39,31 @@ function statBars(r) {
 /** Who you can pick: yourself (Pip), then the era's players, unlocked by beating them. */
 const pickable = () => [ROSTER[0], ...era().players];
 
-let pickI = 0;
+let pickId = 'pip';
 function renderPick() {
   const list = pickable();
-  const r = list[pickI % list.length];
+  const r = list.find((p) => p.id === pickId) || list[0];
   const own = S.unlocked.includes(r.id);
-  $('cName').innerHTML = gTag(r) + r.n + nationTag(r);
-  $('cType').textContent =
-    (r.style ? STYLE_NAMES[r.style] : r.type) + (r.spin ? ' · extra spin' : '') + (r.d ? ' · ' + r.d : '');
-  const a = $('ava');
-  a.style.background = own ? hex(r.c) : '#8a8499';
-  a.style.setProperty('--sk', own ? hex(r.skin) : '#5a5468');
-  $('cBars').innerHTML = statBars(r);
-  $('cLock').hidden = own;
-  $('cLock').textContent = own ? '' : 'Beat ' + r.n + ' in a tournament to unlock';
-  $('playersOk').textContent = own ? 'DONE' : 'BACK';
   if (own && S.char !== r.id) {
     S.char = r.id;
     save();
     ST.p = myStats();
     setMe();
   }
+  $('cName').innerHTML = r.n + nationTag(r);
+  $('cType').textContent =
+    (r.style ? STYLE_NAMES[r.style] : r.type) + (r.spin ? ' · extra spin' : '') + (r.d ? '. ' + r.d : '');
+  $('ava').innerHTML = portrait(r, { locked: !own });
+  $('cBars').innerHTML = statBars(r);
+  $('cLock').classList.toggle('own', own);
+  $('cLock').innerHTML = own ? icon('check') + 'Playing as ' + r.n : icon('lock') + 'Beat them on tour to unlock';
+  $('faces').innerHTML = list
+    .map((p) => {
+      const has = S.unlocked.includes(p.id);
+      const cls = [p === r ? 'on' : '', has ? '' : 'locked'].join(' ');
+      return `<button class="${cls}" data-pick="${p.id}" aria-label="${p.n}">${portrait(p, { locked: !has })}${has ? '' : icon('lock')}</button>`;
+    })
+    .join('');
 }
 
 /* ---------- start screen ---------- */
@@ -73,20 +80,24 @@ export function menu() {
     { length: nm.tier.rounds },
     (_, i) => `<i class="${i < nm.round ? 'done' : i === nm.round ? 'now' : ''}"></i>`,
   ).join('');
-  $('mOpp').innerHTML = nm.opp.full + nationTag(nm.opp);
+  const mine = charOf(S.char);
+  $('mMe').textContent = mine.n;
+  $('mMeFace').innerHTML = portrait(mine);
+  $('mOpp').textContent = nm.opp.full;
+  $('mOppNat').innerHTML = nationTag(nm.opp);
+  $('mOppFace').innerHTML = portrait(nm.opp);
   const c = CHALLENGES[S.ch.i];
   $('chName').textContent = 'Daily: ' + c.n;
-  $('chTxt').textContent = S.ch.done ? '✓' : S.ch.prog + '/' + c.goal;
+  $('chTxt').innerHTML = S.ch.done ? icon('check') : S.ch.prog + '/' + c.goal;
+  $('chBar').style.width = (S.ch.done ? 100 : (S.ch.prog / c.goal) * 100) + '%';
   show('menu');
 }
 
 function openPlayers() {
-  pickI = Math.max(
-    0,
-    pickable().findIndex((r) => r.id === S.char),
-  );
+  pickId = S.char;
   $('mBest').textContent = S.best;
-  $('streakTxt').textContent = 'Day ' + S.streak + ' streak';
+  $('mWins').textContent = S.wins;
+  $('mStreak').textContent = S.streak;
   renderPick();
   hide('menu');
   show('players');
@@ -100,17 +111,21 @@ function erasRender() {
     const open = eraOpen(e.id);
     const star = e.players[e.players.length - 1];
     const started = t && (t.season || t.ev || t.round || t.res.some(Boolean));
-    let prog = open ? 'New' : `<b class="lk">Locked</b>Finish a season of the ${TIMES[k - 1].short}`;
+    if (!open)
+      return `<button class="erab lock" data-era="${e.id}"><b class="yr">${e.short}</b><span class="et"><b>${e.n}</b><small>Finish a season of ${TIMES[k - 1].n.replace('The', 'the')} to unlock</small></span>${icon('lock')}</button>`;
+    let prog = 'Not started';
     if (started) {
       const pts = t.res.reduce((a, r) => a + ((r && r.pts) || 0), 0);
-      prog = 'Season ' + (t.season + 1) + ' · #' + ranking(e, t.season, pts).find((r) => r.me).rank;
+      prog = 'Season ' + (t.season + 1) + ', #' + ranking(e, t.season, pts).find((r) => r.me).rank;
     }
-    const flags = e.players.map((p) => nationTag(p, { code: false })).join('');
-    return `<button class="erab ${e.id === S.era ? 'on' : ''} ${open ? '' : 'lock'}" data-era="${e.id}" style="--eb:${hex(e.grade ? e.grade.tint : 0x3fe0a0)}">
+    const on = e.id === S.era;
+    const faces = e.players.map((p) => portrait(p, { locked: !S.unlocked.includes(p.id) && p !== star })).join('');
+    return `<button class="erab ${on ? 'on' : ''}" data-era="${e.id}">
       <b class="yr">${e.short}</b>
-      <span class="et"><b>${e.n}</b> <small>from ${e.year}</small><small>${e.tag}</small>
-      <small class="star">Star: ${star.n}${nationTag(star)}</small><span class="fl">${flags}</span></span>
-      <span class="pg">${e.id === S.era ? '<b>Playing</b>' : ''}${prog}</span></button>`;
+      <span class="et"><b>${e.n}</b><small>${e.tag}</small></span>
+      <span class="pg">${on ? '<b>Playing</b>' : ''}${prog}</span>
+      <span class="fl">${faces}</span>
+      <span class="star">Star: ${star.n}${nationTag(star, { code: false })}</span></button>`;
   }).join('');
 }
 
@@ -127,7 +142,7 @@ function weekHTML() {
   const start = Math.max(1, n - ((n - 1) % 7));
   return Array.from({ length: 7 }, (_, i) => {
     const d = start + i;
-    return `<div class="${d < n ? 'got' : d === n ? 'today' : ''}"><b>D${d}</b>+${streakReward(d)}</div>`;
+    return `<div class="${d < n ? 'got' : d === n ? 'today' : ''}"><small>Day ${d}</small><b>${streakReward(d)}</b></div>`;
   }).join('');
 }
 
@@ -161,30 +176,32 @@ export function racketBars(k) {
     .join('')}</span>`;
 }
 
+let shopTab = 'racket';
+
 function shopRender() {
   $('sCoins').textContent = S.coins;
-  const sec = [
-    ['shirt', 'Kits'],
-    ['racket', 'Rackets'],
-  ];
+  $('shop')
+    .querySelectorAll('[data-tab]')
+    .forEach((b) => b.classList.toggle('on', b.dataset.tab === shopTab));
   const card = (i) => {
-    const k = i.kind;
-    const rk = k === 'racket';
     const own = S.owned.includes(i.id);
-    const eq = S.eq[k] === i.id;
-    const can = S.coins >= i.cost;
-    const note = eq ? 'Equipped' : own ? (!rk && i.d) || 'Tap to equip' : '<span class="coin"></span>' + i.cost;
-    const sub = rk ? `<small class="rty">${i.d}</small>` : '';
-    return `<button class="item ${rk ? 'rk' : ''} ${eq ? 'eq' : ''} ${!own && !can ? 'locked' : ''}" data-id="${i.id}"><span class="sw" style="background:${hex(i.c)}"></span><span class="nm">${i.name}${sub}<small>${note}</small></span>${rk ? racketBars(i) : ''}</button>`;
+    const eq = S.eq[i.kind] === i.id;
+    const tag = eq
+      ? `<span class="tag eq">${icon('check')}In use</span>`
+      : own
+        ? '<span class="tag use">Use</span>'
+        : `<span class="tag ${S.coins >= i.cost ? 'buy' : 'poor'}"><span class="coin"></span>${i.cost}</span>`;
+    const pic = `<span class="pic" style='background-image:${itemUrl(i.kind, hex(i.c))}'></span>`;
+    const type = i.kind === 'racket' ? `<small>${i.d}</small>` : '';
+    return `<button class="item ${i.kind} ${eq ? 'eq' : ''}" data-id="${i.id}">${pic}<span class="nm">${i.name}${type}</span>${i.kind === 'racket' ? racketBars(i) : ''}${tag}</button>`;
   };
-  const grid = (list) => `<div class="items">${list.map(card).join('')}</div>`;
-  const of = (k) => SHOP.filter((i) => i.kind === k);
+  const grid = (list) => `<div class="items ${shopTab}">${list.map(card).join('')}</div>`;
+  const list = SHOP.filter((i) => i.kind === shopTab);
   // rackets are grouped by era, oldest first
-  const body = (k) =>
-    k === 'racket'
-      ? ERAS.map((e, n) => `<h4 class="era">${e}</h4>` + grid(of(k).filter((i) => i.era === n))).join('')
-      : grid(of(k));
-  $('shopList').innerHTML = sec.map(([k, t]) => `<div class="shopsec"><h3>${t}</h3>${body(k)}</div>`).join('');
+  $('shopList').innerHTML =
+    shopTab === 'racket'
+      ? ERAS.map((e, n) => `<h3>${e}</h3>` + grid(list.filter((i) => i.era === n))).join('')
+      : grid(list);
 }
 
 /** Apply the equipped kit and racket, and the next tournament's surface, to the scene and physics. */
@@ -193,6 +210,7 @@ export function applyLook() {
   setMe();
   const nm = nextMatch();
   const c = nm.court;
+  setAccent(hex(nm.ev.look.in));
   applyCourtLook(c);
   ballM.material.color.setHex(nm.era.ball);
   CB.rest = c.rest;
@@ -210,21 +228,26 @@ export function showResult(won, lines, unlocked, out) {
   const c = CHALLENGES[S.ch.i];
   const tm = G.tm;
   const over = out.title || out.out;
-  const row = (k, v) => `<div class="row stat"><span>${k}</span><b>${v}</b></div>`;
+  const row = (k, v) => `<div class="row"><span>${k}</span><b>${v}</b></div>`;
   $('rTitle').textContent = out.title ? 'Champion!' : won ? 'Victory!' : 'Knocked out';
   $('result').classList.toggle('champ', out.title);
   $('rEvent').innerHTML = surfTag(tm.ev) + evName(tm.ev) + tierTag(tm.ev);
-  $('rSub').innerHTML =
-    tm.rname.name + ': ' + (won ? 'beat ' : 'lost to ') + G.opp.full + nationTag(G.opp) + ' · ' + G.pg + '–' + G.og;
+  const mine = charOf(S.char);
+  $('rVersus').innerHTML =
+    portrait(mine) +
+    `<div class="vname"><b>${mine.n}</b><small>You</small></div>` +
+    `<div class="vround"><b class="final">${G.pg}–${G.og}</b><span>${tm.rname.name}</span></div>` +
+    `<div class="vname opp"><b>${G.opp.full}</b><small>${nationTag(G.opp)}</small></div>` +
+    portrait(G.opp);
   $('rLines').innerHTML =
     row('<span class="coin"></span>Coins', '+' + total) +
     (over
       ? row('Ranking points', '+' + out.pts) + row('World ranking', '#' + myRank())
       : row('Next', nextMatch().rname.name + ' · ' + nextMatch().opp.n + nationTag(nextMatch().opp))) +
     row('Longest rally', G.m.best) +
-    row('Daily challenge', S.ch.done ? '✓' : S.ch.prog + '/' + c.goal) +
-    (unlocked ? `<div class="row stat unlock"><span>New player unlocked</span><b>${unlocked}</b></div>` : '') +
-    (out.newEra ? `<div class="row stat unlock"><span>Era complete! Unlocked</span><b>${out.newEra.n}</b></div>` : '');
+    row('Daily challenge', S.ch.done ? 'Done' : S.ch.prog + '/' + c.goal) +
+    (unlocked ? `<div class="row unlock"><span>New player unlocked</span><b>${unlocked}</b></div>` : '') +
+    (out.newEra ? `<div class="row unlock"><span>Era complete! Unlocked</span><b>${out.newEra.n}</b></div>` : '');
   $('rNext').textContent = over ? 'NEXT EVENT' : 'PLAY ' + out.nextRound.name.toUpperCase();
   ['hud', 'pad', 'coach', 'focus'].forEach(hide);
   show('result');
@@ -232,16 +255,23 @@ export function showResult(won, lines, unlocked, out) {
 
 /* ---------- pause ---------- */
 
-const onOff = (v) => (v ? 'on' : 'off');
-const moveLbl = () => 'Move: ' + (S.auto ? 'auto' : 'stick');
-const voiceLbl = () => 'Umpire voice: ' + onOff(S.voice);
-const soundLbl = () => 'Sound: ' + onOff(S.sound);
+/** Show a setting's value on its row; on = highlighted switch. */
+function setting(id, txt, on) {
+  const b = $(id).querySelector('b');
+  b.textContent = txt;
+  b.classList.toggle('on', on);
+}
+
+function renderPause() {
+  setting('soundBtn', S.sound ? 'On' : 'Off', S.sound);
+  setting('voiceBtn', S.voice ? 'On' : 'Off', S.voice);
+  setting('moveBtn', S.auto ? 'Auto' : 'Stick', true);
+  $('moveTxt').textContent = S.auto ? 'Your player runs, the stick aims' : 'You run with the stick, like a pro';
+}
 
 function openPause() {
   G.paused = true;
-  $('soundBtn').textContent = soundLbl();
-  $('moveBtn').textContent = moveLbl();
-  $('voiceBtn').textContent = voiceLbl();
+  renderPause();
   show('pause');
 }
 
@@ -255,6 +285,9 @@ const openShop = () => {
 
 /** Attach all screen button handlers. Call once at boot. */
 export function initScreens() {
+  $('eraBtn').insertAdjacentHTML('beforeend', icon('next'));
+  document.querySelectorAll('.back').forEach((b) => (b.innerHTML = icon('back')));
+  document.querySelectorAll('[data-ico]').forEach((b) => b.insertAdjacentHTML('afterbegin', icon(b.dataset.ico)));
   $('logo').style.backgroundImage = `url(${logoUrl})`;
   $('shopList').addEventListener('click', (e) => {
     const b = e.target.closest('[data-id]');
@@ -275,15 +308,18 @@ export function initScreens() {
     shopRender();
   });
 
-  $('prevChar').onclick = () => {
-    const n = pickable().length;
-    pickI = (pickI + n - 1) % n;
+  $('shop').addEventListener('click', (e) => {
+    const t = e.target.closest('[data-tab]');
+    if (!t) return;
+    shopTab = t.dataset.tab;
+    shopRender();
+  });
+  $('faces').addEventListener('click', (e) => {
+    const b = e.target.closest('[data-pick]');
+    if (!b) return;
+    pickId = b.dataset.pick;
     renderPick();
-  };
-  $('nextChar').onclick = () => {
-    pickI = (pickI + 1) % pickable().length;
-    renderPick();
-  };
+  });
   $('eraBtn').onclick = () => {
     snd(660, 0.08);
     openEras();
@@ -373,17 +409,17 @@ export function initScreens() {
   $('voiceBtn').onclick = () => {
     S.voice = !S.voice;
     save();
-    $('voiceBtn').textContent = voiceLbl();
+    renderPause();
   };
   $('soundBtn').onclick = () => {
     S.sound = !S.sound;
     save();
-    $('soundBtn').textContent = soundLbl();
+    renderPause();
   };
   $('moveBtn').onclick = () => {
     S.auto = !S.auto;
     save();
-    $('moveBtn').textContent = moveLbl();
+    renderPause();
   };
   $('quitBtn').onclick = () => {
     hide('pause');

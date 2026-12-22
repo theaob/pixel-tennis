@@ -14,19 +14,18 @@
 
     <div id="hud" hidden>
       <div class="hudtop">
-        <div class="sc me">
-          <span id="pName">PIP</span><span class="gm" id="pG"><i></i><i></i></span><b id="pP">0</b>
+        <div class="board">
+          <div class="sc me" id="pRow">
+            <span class="who" id="pName">PIP</span><span class="gm" id="pG">0</span><b id="pP">0</b>
+            <div class="eb" id="pEb"><i id="pE"></i></div>
+          </div>
+          <div class="sc" id="oRow">
+            <span class="who" id="oName">RAE</span><span class="gm" id="oG">0</span><b id="oP">0</b>
+            <div class="eb op" id="oEb"><i id="oE"></i></div>
+          </div>
         </div>
-        <div class="spacer"></div>
-        <div class="sc">
-          <span id="oName">RAE</span><span class="gm" id="oG"><i></i><i></i></span><b id="oP">0</b>
-        </div>
-        <button id="pauseBtn" aria-label="Pause"><i></i></button>
-      </div>
-      <div class="nrg">
-        <div class="eb" id="pEb"><i id="pE"></i></div>
         <span id="rally"></span>
-        <div class="eb op" id="oEb"><i id="oE"></i></div>
+        <button id="pauseBtn" class="alt" aria-label="Pause"><i></i></button>
       </div>
       <div id="tut" hidden>
         <div class="tuthead"><span id="tutStep">1/8</span><b id="tutTitle"></b><button id="tutSkip">Skip</button></div>
@@ -63,47 +62,50 @@
       <div class="coins"><span class="coin"></span><b id="mCoins">0</b></div>
       <div class="foot" id="menuFoot">
         <div class="next">
-          <button class="erachip" id="eraBtn"><b id="mEra">Now</b><span id="mEraYr">2027</span></button>
-          <div class="evt" id="mEvent">Harbour Open</div>
-          <span id="mRound">Semifinal</span> · vs <b id="mOpp">Rae</b>
-          <div class="dots" id="dots"></div>
+          <div class="nexthead">
+            <div class="evt" id="mEvent">Harbour Open</div>
+            <button class="erachip" id="eraBtn"><b id="mEra">Now</b><span id="mEraYr">2027</span></button>
+          </div>
+          <div class="versus">
+            <span id="mMeFace"></span>
+            <div class="vname"><b id="mMe">Pip</b><small>You</small></div>
+            <div class="vround"><span id="mRound">Semifinal</span><span class="dots" id="dots"></span></div>
+            <div class="vname opp"><b id="mOpp">Rae</b><small id="mOppNat"></small></div>
+            <span id="mOppFace"></span>
+          </div>
         </div>
         <button class="big" id="playBtn">PLAY</button>
-        <div class="btns four">
-          <button id="playerBtn" class="alt">Player</button>
-          <button id="tourBtn" class="alt">Tour</button>
-          <button id="shopBtn" class="alt">Shop</button>
-          <button id="helpBtn" class="alt">Help</button>
-        </div>
-        <div class="chal" id="chal"><span id="chName"></span> <b id="chTxt"></b></div>
+        <nav class="tabs">
+          <button id="playerBtn" class="alt" data-ico="player">Player</button>
+          <button id="tourBtn" class="alt" data-ico="tour">Tour</button>
+          <button id="shopBtn" class="alt" data-ico="shop">Shop</button>
+          <button id="helpBtn" class="alt" data-ico="help">Help</button>
+        </nav>
+        <div class="chal" id="chal"><span id="chName"></span><b id="chTxt"></b><i id="chBar"></i></div>
       </div>
     </section>
 
-    <section id="players" class="ov dim" hidden>
-      <div class="card">
-        <h2>Player</h2>
-        <div class="box">
-          <div class="pick">
-            <button id="prevChar" aria-label="Previous player">&lt;</button>
-            <div>
-              <div class="who">
-                <span class="ava" id="ava"></span>
-                <div>
-                  <div class="nm" id="cName">Pip</div>
-                  <div class="ty" id="cType">All-round</div>
-                </div>
-              </div>
-              <div class="bars" id="cBars"></div>
-              <div class="lock" id="cLock" hidden></div>
-            </div>
-            <button id="nextChar" aria-label="Next player">&gt;</button>
+    <section id="players" class="ov sheet" hidden>
+      <header class="bar">
+        <button class="back" id="playersOk" aria-label="Back"></button>
+        <h2>Players</h2>
+      </header>
+      <div class="body">
+        <div class="tile hero">
+          <span id="ava"></span>
+          <div class="heroinfo">
+            <div class="nm" id="cName">Pip</div>
+            <div class="ty" id="cType">All-round</div>
+            <div class="lock" id="cLock"></div>
           </div>
+          <div class="bars" id="cBars"></div>
         </div>
-        <div class="row small">
-          <span>Best rally <b id="mBest">0</b></span
-          ><span id="streakTxt">Day 1 streak</span>
+        <div class="faces" id="faces"></div>
+        <div class="figs">
+          <div><b id="mBest">0</b>Best rally</div>
+          <div><b id="mWins">0</b>Wins</div>
+          <div><b id="mStreak">1</b>Day streak</div>
         </div>
-        <button class="big" id="playersOk" style="margin-top: 12px">DONE</button>
       </div>
     </section>
 
@@ -113,11 +115,11 @@
         <ul class="recap">
           <li>A match is first to <b>2 games</b>. At deuce, the next point wins.</li>
           <li>Win your way through the tour's slams, 1000s and 500s. Beat a player to unlock them.</li>
-          <li>Want to run around yourself? Set <b>Move: stick</b> in the pause menu.</li>
+          <li>Want to run around yourself? Set <b>Movement</b> to stick in the pause menu.</li>
         </ul>
         <button class="big" id="tutGo">PLAY MATCH</button>
         <div class="btns two">
-          <button id="tutAgain">Again</button>
+          <button id="tutAgain" class="alt">Again</button>
           <button id="tutMenu" class="alt">Menu</button>
         </div>
       </div>
@@ -126,36 +128,39 @@
     <section id="daily" class="ov dim" hidden>
       <div class="card">
         <h2>Daily bonus</h2>
-        <div id="dailyMsg" class="stat"></div>
+        <div id="dailyMsg"></div>
         <div class="week" id="week"></div>
         <div class="big-num"><span class="coin"></span><span id="dailyAmt">+20</span></div>
         <div class="small" id="dailyNext"></div>
-        <button class="big" id="dailyOk" style="margin-top: 12px">COLLECT</button>
+        <button class="big" id="dailyOk">COLLECT</button>
       </div>
     </section>
 
     <section id="result" class="ov dim" hidden>
       <div class="card">
         <h2 id="rTitle">Victory!</h2>
-        <div class="stat evt" id="rEvent"></div>
-        <div class="stat" id="rSub"></div>
-        <div class="box" id="rLines"></div>
+        <div class="evt" id="rEvent"></div>
+        <div class="versus" id="rVersus"></div>
+        <div class="lines" id="rLines"></div>
         <button class="big" id="rNext">NEXT MATCH</button>
         <div class="btns two">
-          <button id="rCal">Calendar</button>
+          <button id="rCal" class="alt">Calendar</button>
           <button id="rMenu" class="alt">Menu</button>
         </div>
       </div>
     </section>
 
-    <section id="cal" class="ov dim" hidden>
-      <div class="card">
-        <div class="row">
-          <h2 style="margin: 0">Season <span id="calSeason">1</span> <small id="calYear">2027</small></h2>
-          <div class="stat">Rank <b id="calRank">#200</b></div>
-        </div>
-        <div class="row small">
-          <span><b id="calPts">0</b> ranking points</span><span>Titles <b id="calTitles">0</b></span>
+    <section id="cal" class="ov sheet" hidden>
+      <header class="bar">
+        <button class="back" id="calClose" aria-label="Back"></button>
+        <h2>Season <span id="calSeason">1</span></h2>
+        <span class="barnote" id="calYear">2027</span>
+      </header>
+      <div class="body">
+        <div class="figs">
+          <div><b id="calRank">#200</b>World rank</div>
+          <div><b id="calPts">0</b>Points</div>
+          <div><b id="calTitles">0</b>Titles</div>
         </div>
         <div class="seg three">
           <button id="calGridBtn" class="on">Calendar</button><button id="calListBtn">List</button
@@ -163,37 +168,38 @@
         </div>
         <div id="calYearView">
           <div class="months" id="calMonths"></div>
-          <div class="box calinfo" id="calInfo"></div>
+          <div class="tile calinfo" id="calInfo"></div>
         </div>
         <ol class="cal" id="calList" hidden></ol>
         <div id="calRankView" hidden>
           <div class="assoc" id="calAssoc"></div>
           <ol class="rank" id="calRanking"></ol>
         </div>
-        <button class="big" id="calClose">DONE</button>
       </div>
     </section>
 
-    <section id="eras" class="ov dim" hidden>
-      <div class="card">
-        <h2>Choose an era</h2>
-        <p class="small eranote">
-          Each era has its own tour, stars and ranking, and keeps your progress. Play a full season of an era to unlock
-          the next.
-        </p>
+    <section id="eras" class="ov sheet" hidden>
+      <header class="bar">
+        <button class="back" id="erasClose" aria-label="Back"></button>
+        <h2>Eras</h2>
+      </header>
+      <div class="body">
+        <p class="lead">Each era has its own tour, stars and ranking. Play a full season to unlock the next one.</p>
         <div class="eralist" id="eraList"></div>
-        <button class="big" id="erasClose">DONE</button>
       </div>
     </section>
 
-    <section id="shop" class="ov dim" hidden>
-      <div class="card">
-        <div class="row">
-          <h2 style="margin: 0">Pro shop</h2>
-          <div class="stat"><span class="coin"></span><b id="sCoins">0</b></div>
+    <section id="shop" class="ov sheet" hidden>
+      <header class="bar">
+        <button class="back" id="shopClose" aria-label="Back"></button>
+        <h2>Pro shop</h2>
+        <span class="barnote"><span class="coin"></span><b id="sCoins">0</b></span>
+      </header>
+      <div class="body">
+        <div class="seg">
+          <button data-tab="racket" class="on">Rackets</button><button data-tab="shirt">Kits</button>
         </div>
         <div id="shopList"></div>
-        <button class="big" id="shopClose" style="margin-top: 14px">DONE</button>
       </div>
     </section>
 
@@ -201,15 +207,14 @@
       <div class="card">
         <h2>Paused</h2>
         <button class="big" id="resumeBtn">RESUME</button>
-        <div class="btns two">
-          <button id="moveBtn">Move: auto</button>
-          <button id="soundBtn">Sound: on</button>
-          <button id="voiceBtn">Umpire voice: on</button>
-          <button id="quitBtn" class="alt">Quit match</button>
+        <div class="sets">
+          <button id="moveBtn">
+            <span>Movement<small id="moveTxt"></small></span><b></b>
+          </button>
+          <button id="soundBtn"><span>Sound</span><b></b></button>
+          <button id="voiceBtn"><span>Umpire voice</span><b></b></button>
         </div>
-        <p class="small" style="margin: 10px 0 0">
-          Auto: your player runs to the ball and the stick only aims. Stick: you move yourself, like a pro.
-        </p>
+        <button id="quitBtn" class="alt wide">Quit match</button>
       </div>
     </section>
 
