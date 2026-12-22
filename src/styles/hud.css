@@ -105,13 +105,16 @@
   animation: blink 0.35s steps(2) infinite;
 }
 #rally {
-  flex: 1;
-  padding-top: 10px;
-  text-align: center;
-  font-size: 24px;
+  margin: 8px auto 0;
+  padding: 2px 8px 4px;
+  font-size: 22px;
+  line-height: 1;
+  background: var(--ink);
   white-space: nowrap;
   color: #fff;
-  text-shadow: 2px 2px 0 var(--ink);
+}
+#rally:empty {
+  visibility: hidden;
 }
 @keyframes blink {
   50% {
@@ -289,9 +292,16 @@
     48px/1 'Jersey 10',
     sans-serif;
   color: var(--ball);
+  /* a full outline, so the word reads over the net and the lines */
   text-shadow:
+    3px 0 0 var(--ink),
+    -3px 0 0 var(--ink),
+    0 3px 0 var(--ink),
+    0 -3px 0 var(--ink),
     3px 3px 0 var(--ink),
-    -2px -2px 0 var(--ink);
+    -3px -3px 0 var(--ink),
+    3px -3px 0 var(--ink),
+    -3px 3px 0 var(--ink);
   opacity: 0;
   pointer-events: none;
   padding: 0 12px;

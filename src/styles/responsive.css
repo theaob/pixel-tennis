@@ -9,6 +9,7 @@
     grid-template-columns: minmax(0, 1fr) 22px 34px;
   }
   #rally {
+    padding: 1px 3px 3px;
     font-size: 17px;
   }
   #shots,

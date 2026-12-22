@@ -240,7 +240,7 @@ h3 {
 }
 .versus {
   display: grid;
-  grid-template-columns: auto minmax(0, 1fr) auto minmax(0, 1fr) auto;
+  grid-template-columns: auto minmax(min-content, 1fr) auto minmax(min-content, 1fr) auto;
   align-items: center;
   gap: 8px;
   padding: 8px;
@@ -359,6 +359,21 @@ h3 {
   .start .coins {
     right: auto;
     left: var(--pl);
+  }
+}
+@media (max-width: 480px) {
+  .versus {
+    gap: 6px;
+  }
+  .versus .face {
+    width: 46px;
+    height: 46px;
+  }
+  .vname b {
+    font-size: 21px;
+  }
+  .vround {
+    font-size: 17px;
   }
 }
 @media (max-width: 360px) {

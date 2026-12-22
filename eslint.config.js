@@ -8,5 +8,5 @@ export default [
     languageOptions: { ecmaVersion: 2022, sourceType: 'module', globals: { ...globals.browser } },
     rules: { 'no-unused-vars': ['error', { argsIgnorePattern: '^_' }] },
   },
-  { files: ['*.config.js', 'test/**'], languageOptions: { globals: { ...globals.node } } },
+  { files: ['*.config.js', 'test/**', 'scripts/**'], languageOptions: { globals: { ...globals.node } } },
 ];
