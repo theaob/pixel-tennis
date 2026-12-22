@@ -16,6 +16,7 @@ src/
     tour.js           tour calendar: tiers, rounds, surfaces, dates, each event's court look and host country
     eras.js           eras (70s to today): each era's stars, AI play styles, ball, court grade; the association
     tutorial.js       tutorial lessons: text, what counts as a good rep, hints
+    sounds.js         every sound effect as a recipe of layers (tone or noise, pitch slide, length, loudness)
   core/
     util.js           $, clamp, lerp, rnd, hex, ease, show/hide
     save.js           S (saved profile), load/save, daily streak, roster lookups
@@ -43,6 +44,8 @@ src/
     effects.js        ball, trail, decals, puffs, flash, charge glow
     camera.js         resize, fitted camera for matches and the start screen demo
     frame.js          per-frame visuals and camera driven by G
+    flipbook.js       plays the pixel-art animations (hit burst, ground ring, dust); shapes.js says what each texel is
+    bits.js           flying pixels in one draw call: sparks, court dust, confetti
   input/
     controls.js       stick/key state, stickVec()
     input.js          pointer, shot buttons, keyboard; pressShot / pressSuper
@@ -81,3 +84,5 @@ test/                 Vitest unit tests for pure logic
 - A new tutorial lesson: add a step to `config/tutorial.js` (and a feed type in `game/tutorial.js` if it needs one).
   The tutorial is a match with `G.tut` set: nothing is scored, the coach never returns the ball, and
   `tutEvent()` reports serves, shots, knock-downs and misses to the current lesson.
+- A new sound: add a recipe to `config/sounds.js` and call `sfx('<name>')`, or `sfxAt('<name>', position)` for one made
+  on the court. Every shot in `SHOT` needs a sound with its own name (`test/sounds.test.js` checks).

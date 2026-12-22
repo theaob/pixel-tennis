@@ -28,7 +28,18 @@ export const G = {
   opp: null, // opponent roster entry for this match
   gameServer: 'p', // who serves this game
 
-  ball: { p: new V3(0, 1, 10), v: new V3(), g: 1, ax: 0, rest: 0.66, fx: 0.88, fz: 0.88, netHit: false, kind: '' },
+  ball: {
+    p: new V3(0, 1, 10),
+    v: new V3(),
+    g: 1,
+    ax: 0,
+    rest: 0.66,
+    fx: 0.88,
+    fz: 0.88,
+    netHit: false,
+    kind: '',
+    col: 0xffffff,
+  },
 
   // point flow
   phase: 'serveWait',

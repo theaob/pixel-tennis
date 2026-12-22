@@ -107,12 +107,17 @@ export function updateClouds(rdt) {
   });
 }
 
+/** The court being played on, for effects: surface name and the colour of its dust. */
+export const court = { name: 'Hard', dust: 0xffffff };
+
 /** Recolour the court and lighting for a surface from COURTS. */
 export function applyCourtLook(c) {
   matIn.color.setHex(c.in);
   matOut.color.setHex(c.out);
   matGround.color.setHex(c.ground);
   matWall.color.setHex(c.wall);
+  court.name = c.name;
+  court.dust = new THREE.Color(c.in).lerp(new THREE.Color(0xffffff), 0.45).getHex();
   scene.background = new THREE.Color(c.sky);
   scene.fog = new THREE.Fog(c.sky, 45, 110);
   amb.intensity = c.amb;

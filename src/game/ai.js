@@ -2,12 +2,12 @@
 import { SHOT, PAD_SHOTS } from '../config/data.js';
 import { STYLES } from '../config/eras.js';
 import { clamp, rnd } from '../core/util.js';
-import { snd, buzz } from '../core/audio.js';
-import { flash } from '../render/effects.js';
+import { sfxAt, sfx, buzz } from '../core/audio.js';
+import { hitFx } from '../render/effects.js';
 import { judge } from '../ui/feedback.js';
 import { G, ST, isMatch } from './state.js';
 import { me, opp } from './players.js';
-import { launch } from './hitting.js';
+import { launch, hitSound } from './hitting.js';
 
 const styleOf = (st) => (!G.demo && STYLES[st.style]) || null;
 
@@ -64,6 +64,7 @@ export function aiTry() {
   if (b.kind === 'super' && Math.random() > Math.min(0.4, 0.04 * L)) {
     if (isMatch()) judge('UNSTOPPABLE!', '#ff4f8b');
     opp.knock = 0.7;
+    sfxAt('knock', opp.pos);
     return;
   }
 
@@ -134,21 +135,16 @@ export function aiTry() {
   if (b.p.y < 0.35) b.p.y = 0.35;
   launch('o', tx, tz, T, sp, { kind, net, spin: st.spin || 1 });
   opp.anim = type === 'smash' || (type === 'super' && high) ? 'smash' : sd;
-  flash(b.p, sp.col);
+  hitFx(b.p, sp.col, kind === 'super' ? 2 : type === 'smash' ? 1.3 : charge, 1);
   G.aiIntent = null;
   if (kind !== 'super') G.oe = Math.min(1, G.oe + 0.06 + charge * 0.1);
-  snd(
-    kind === 'super' ? 200 : 470,
-    kind === 'super' ? 0.3 : 0.07,
-    kind === 'super' ? 'sawtooth' : 'square',
-    0.06,
-    kind === 'super' ? 900 : 0,
-  );
+  hitSound(type, b.p, charge);
   if (kind === 'super') {
     G.incomingSuper = true;
     G.shake = 0.35;
     if (isMatch()) {
       judge('INCOMING SUPER!', '#ff4f8b');
+      sfx('incoming');
       buzz(40);
     }
   }

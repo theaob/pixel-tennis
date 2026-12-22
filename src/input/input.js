@@ -8,7 +8,7 @@
 import * as THREE from 'three';
 import { SW, HL } from '../config/court.js';
 import { $, clamp } from '../core/util.js';
-import { initAudio, snd, buzz } from '../core/audio.js';
+import { initAudio, sfx, buzz, tapSound } from '../core/audio.js';
 import { camera } from '../render/scene.js';
 import { toast } from '../ui/feedback.js';
 import { G, ballIncoming } from '../game/state.js';
@@ -51,14 +51,13 @@ export function pressShot(type) {
   if (G.phase === 'serveWait' && G.server === 'p') {
     if (!G.toss) {
       G.toss = { t0: G.t };
-      snd(260, 0.05, 'triangle', 0.06);
+      sfx('toss');
     } else serveHit('p', type);
     return;
   }
   if (ballIncoming() && !G.focus) {
     if (!G.armed) {
       G.armed = { type, t0: G.t };
-      snd(300, 0.05, 'triangle', 0.05, 500);
     } else G.armed.type = type; // switch shot without losing charge
   }
 }
@@ -79,12 +78,17 @@ export function pressSuper() {
   G.spot = null;
   G.aim.set(opp.pos.x > 0 ? -2.8 : 2.8, 0, -9.5);
   $('focus').hidden = false;
-  snd(200, 0.4, 'sawtooth', 0.05, 1200);
+  sfx('focus');
   buzz(30);
 }
 
 /** Attach all input listeners. Call once at boot. */
 export function initInput() {
+  // the first touch anywhere turns the sound on, so the menus are heard too
+  addEventListener('pointerdown', initAudio, true);
+  addEventListener('click', (e) => {
+    if (e.target.closest?.('button') && !e.target.closest('#pad')) tapSound();
+  });
   $('stickZone').addEventListener('pointerdown', (e) => {
     initAudio();
     if (G.mode !== 'play' || G.paused) return;

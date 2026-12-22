@@ -6,10 +6,10 @@
 import * as THREE from 'three';
 import { DT } from '../config/court.js';
 import { $, show, hide, lerp } from '../core/util.js';
-import { snd, speak } from '../core/audio.js';
+import { sfx, speak } from '../core/audio.js';
 import { camera } from '../render/scene.js';
 import { FIT } from '../render/camera.js';
-import { ballM, mark, markMat } from '../render/effects.js';
+import { ballM, mark, markMat, trailPos } from '../render/effects.js';
 import { banner } from '../ui/feedback.js';
 import { G } from './state.js';
 import { umpSay, umpRaiseArm } from './umpire.js';
@@ -23,6 +23,7 @@ export let RP = null;
 export function startReplay() {
   const c = G.close;
   G.mode = 'replay';
+  trailPos.length = 0; // the ball jumps back: no streak across the court
   const s = c.p.z >= 0 ? 1 : -1;
   RP = {
     t: 0,
@@ -32,6 +33,7 @@ export function startReplay() {
     shown: false,
     msg: G.pend.msg,
     call: G.pend.call,
+    react: G.pend.react,
     from: camera.position.clone(),
     lookFrom: FIT.look.clone(),
     look: new V3(c.p.x, 0.15, c.p.z),
@@ -41,7 +43,7 @@ export function startReplay() {
   $('eagleD').textContent = '';
   show('eagle');
   mark.visible = false;
-  snd(300, 0.3, 'sine', 0.05, 900);
+  sfx('eagle');
 }
 
 export function cancelReplay() {
@@ -84,7 +86,7 @@ export function replayUpdate(rdt) {
         ? 'Clipped the line'
         : 'In by ' + cm + ' cm'
       : 'Out by ' + cm + ' cm';
-    snd(inn ? 660 : 180, 0.22, 'square', 0.06);
+    sfx(inn ? 'in' : 'out');
     speak(inn ? 'In' : 'Out');
     umpRaiseArm();
   }
@@ -98,6 +100,7 @@ export function replayUpdate(rdt) {
     G.close = null;
     G.nextAt = G.t + 1;
     banner(r.msg);
+    r.react();
     umpSay(r.call);
     RP = null;
   }

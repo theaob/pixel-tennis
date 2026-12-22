@@ -1,7 +1,7 @@
 /** Daily challenge progress. */
 import { CHALLENGES, CHALLENGE_REWARD } from '../config/data.js';
 import { S } from '../core/save.js';
-import { snd } from '../core/audio.js';
+import { sfx } from '../core/audio.js';
 import { toast } from '../ui/feedback.js';
 import { G } from './state.js';
 
@@ -16,7 +16,6 @@ export function addCh(k, v) {
     S.ch.done = true;
     S.coins += CHALLENGE_REWARD;
     toast('Daily challenge done! +' + CHALLENGE_REWARD);
-    snd(660, 0.1);
-    setTimeout(() => snd(990, 0.15), 110);
+    sfx('bonus');
   }
 }

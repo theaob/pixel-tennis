@@ -78,20 +78,22 @@ export const sun = new THREE.DirectionalLight(0xffffff, 0.75);
 sun.position.set(-6, 12, 8);
 scene.add(sun);
 
-/** Soft round texture for additive glow sprites (charge effects, hit flash). Created on first use. */
+/** Pixel glow for charge effects: a solid middle and two see-through steps, no smooth fade. Created on first use. */
 let glowTex = null;
 const makeGlowTex = () => {
   const c = document.createElement('canvas');
-  c.width = c.height = 32;
+  c.width = c.height = 16;
   const x = c.getContext('2d');
-  const g = x.createRadialGradient(16, 16, 0, 16, 16, 16);
-  g.addColorStop(0, 'rgba(255,255,255,1)');
-  g.addColorStop(0.35, 'rgba(255,255,255,.75)');
-  g.addColorStop(1, 'rgba(255,255,255,0)');
-  x.fillStyle = g;
-  x.fillRect(0, 0, 32, 32);
+  for (let j = 0; j < 16; j++)
+    for (let i = 0; i < 16; i++) {
+      const r = Math.hypot(i - 7.5, j - 7.5);
+      const a = r < 3 ? 1 : r < 5.2 ? 0.55 : r < 7.6 ? 0.25 : 0;
+      x.fillStyle = `rgba(255,255,255,${a})`;
+      x.fillRect(i, j, 1, 1);
+    }
   const t = new THREE.CanvasTexture(c);
-  t.magFilter = THREE.NearestFilter;
+  t.magFilter = t.minFilter = THREE.NearestFilter;
+  t.generateMipmaps = false;
   return t;
 };
 export const glowSprite = (c, o) => {
@@ -103,7 +105,6 @@ export const glowSprite = (c, o) => {
       transparent: true,
       opacity: o,
       depthWrite: false,
-      blending: THREE.AdditiveBlending,
     }),
   );
 };
