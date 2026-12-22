@@ -22,6 +22,7 @@ export function serveTick() {
     G.toss = { t0: G.t };
     sv.swingT = -1;
   }
+  sv.serve = G.toss ? 'toss' : 'hold';
   if (G.toss) {
     const t = G.t - G.toss.t0;
     b.p.set(sv.pos.x - dir * 0.4, 1.4 + 5.2 * t - 4.9 * t * t, sv.pos.z - dir * 0.4);

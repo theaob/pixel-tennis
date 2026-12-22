@@ -13,8 +13,9 @@
  * A star is a roster entry (same stats as ROSTER in data.js) plus:
  *   cc = country code (config/nations.js), style = AI play style (game/ai.js STYLES),
  *   look = extra model parts for render/characters.js:
- *     hairdo: 'short' | 'long' | 'pony' | 'curly' | 'mullet' | 'bun' | 'dreads'
- *     stache, cap, capBack, bandana, skirt, band: false = no headband.
+ *     hairdo: 'short' | 'long' | 'pony' | 'curly' | 'mullet' | 'bun' | 'dreads' |
+ *       'twin' | 'afro' | 'spiky'
+ *     stache, beard, sleeveless, kit / trim / shorts (override looks.js), cap, capBack, bandana, skirt, band: false = no headband.
  *   sb = short name for the scoreboard, d = one-line scouting note shown in the era screen and picker.
  */
 import { TOUR } from './data.js';
@@ -119,7 +120,7 @@ const NOUGHTIES = [
   { id: 'cannon', n: 'Compton Cannon', sb: 'CANNON', g: 'f', cc: 'USA', style: 'power', type: 'Power', spd: 1.15, pow: 1.38, ctl: 1.08, rch: 1.1,
     c: 0xff4f8b, skin: 0x5e3a28, hair: 0x1b1530, band: 0xffffff, look: { hairdo: 'bun', skirt: 1 }, d: 'The biggest serve the game has seen' },
   { id: 'matador', n: 'Clay Matador', sb: 'MATADOR', g: 'm', cc: 'ESP', style: 'clay', type: 'Tricky', spd: 1.3, pow: 1.15, ctl: 1.12, rch: 1.15, spin: 1.7,
-    c: 0x3fe0a0, skin: 0xd8a070, hair: 0x2a1a10, band: 0xff6a00, look: { hairdo: 'long', bandana: 1 }, d: 'Lefty, sleeveless, heavy topspin' },
+    c: 0x3fe0a0, skin: 0xd8a070, hair: 0x2a1a10, band: 0xff6a00, look: { hairdo: 'long', bandana: 1, sleeveless: 1 }, d: 'Lefty, sleeveless, heavy topspin' },
   { id: 'maestro', n: 'The Maestro', sb: 'MAESTRO', g: 'm', cc: 'SUI', style: 'touch', type: 'All-round', spd: 1.2, pow: 1.18, ctl: 1.3, rch: 1.15,
     c: 0xffffff, skin: 0xf0c8a0, hair: 0x4a2a1a, band: 0xffffff, look: { bandana: 1 }, d: 'Effortless, every shot in the book' },
 ];

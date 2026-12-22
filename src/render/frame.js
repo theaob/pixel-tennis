@@ -7,7 +7,7 @@ import * as THREE from 'three';
 import { SHOT } from '../config/data.js';
 import { clamp, rnd, ease } from '../core/util.js';
 import { camera } from './scene.js';
-import { animChar } from './characters.js';
+import { animChar } from './pose.js';
 import { updateClouds } from './court.js';
 import { crowdFrame } from './crowd.js';
 import {

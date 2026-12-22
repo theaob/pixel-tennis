@@ -6,19 +6,20 @@
 /**
  * Playable characters. Stats are multipliers around 1:
  * spd = run speed, pow = shot pace, ctl = accuracy, rch = reach, spin = slice curve.
- * Colours: c = shirt, skin, hair, band = headband.
+ * Colours: c = shirt, skin, hair, band = headband. look = model parts (see eras.js);
+ * the body build follows from the stats (looks.js).
  */
 // prettier-ignore
 export const ROSTER = [
-  { id: 'pip', n: 'Pip', type: 'All-round', spd: 1, pow: 1, ctl: 1, rch: 1, c: 0xff5a6e, skin: 0xf2c49b, hair: 0x3a2414, band: 0xe4ff3a },
-  { id: 'rae', n: 'Rae', type: 'Speed', spd: 1.22, pow: 0.86, ctl: 1, rch: 0.95, c: 0xffd23f, skin: 0xc98a5a, hair: 0x5a3a1a, band: 0xff4f8b },
-  { id: 'bo', n: 'Bo', type: 'Power', spd: 0.86, pow: 1.22, ctl: 0.92, rch: 1.05, c: 0x9b6bff, skin: 0x8d5a3b, hair: 0x1b1530, band: 0xffffff },
-  { id: 'lou', n: 'Lou', type: 'Technique', spd: 1, pow: 0.95, ctl: 1.3, rch: 1, c: 0x3fe0a0, skin: 0xf7d7b5, hair: 0xd0843a, band: 0x1b1530 },
-  { id: 'sol', n: 'Sol', type: 'Tricky', spd: 1.05, pow: 0.95, ctl: 1.08, rch: 0.95, spin: 1.7, c: 0xff8a3d, skin: 0xa8714a, hair: 0x1b1530, band: 0x4f8bff },
-  { id: 'ada', n: 'Ada', type: 'Power', spd: 0.92, pow: 1.3, ctl: 0.95, rch: 1, c: 0x6ad1ff, skin: 0xe0a878, hair: 0xffe08a, band: 0xff4f8b },
-  { id: 'vik', n: 'Vik', type: 'Defense', spd: 0.98, pow: 0.92, ctl: 1.05, rch: 1.32, c: 0xffffff, skin: 0xf2c49b, hair: 0x7a2a1a, band: 0x3a6fd6 },
-  { id: 'nia', n: 'Nia', type: 'Speed', spd: 1.32, pow: 0.95, ctl: 1.05, rch: 1, c: 0xff4f8b, skin: 0x6e4430, hair: 0x1b1530, band: 0xe4ff3a },
-  { id: 'cass', n: 'Cass', type: 'All-round', spd: 1.15, pow: 1.15, ctl: 1.15, rch: 1.1, c: 0xffc21a, skin: 0xf0c8a0, hair: 0xeeeeee, band: 0x1b1530 },
+  { id: 'pip', n: 'Pip', type: 'All-round', spd: 1, pow: 1, ctl: 1, rch: 1, c: 0xff5a6e, skin: 0xf2c49b, hair: 0x3a2414, band: 0xe4ff3a, look: { hairdo: 'short' } },
+  { id: 'rae', n: 'Rae', type: 'Speed', spd: 1.22, pow: 0.86, ctl: 1, rch: 0.95, c: 0xffd23f, skin: 0xc98a5a, hair: 0x5a3a1a, band: 0xff4f8b, look: { hairdo: 'pony' } },
+  { id: 'bo', n: 'Bo', type: 'Power', spd: 0.86, pow: 1.22, ctl: 0.92, rch: 1.05, c: 0x9b6bff, skin: 0x8d5a3b, hair: 0x1b1530, band: 0xffffff, look: { hairdo: 'afro' } },
+  { id: 'lou', n: 'Lou', type: 'Technique', spd: 1, pow: 0.95, ctl: 1.3, rch: 1, c: 0x3fe0a0, skin: 0xf7d7b5, hair: 0xd0843a, band: 0x1b1530, look: { hairdo: 'curly' } },
+  { id: 'sol', n: 'Sol', type: 'Tricky', spd: 1.05, pow: 0.95, ctl: 1.08, rch: 0.95, spin: 1.7, c: 0xff8a3d, skin: 0xa8714a, hair: 0x1b1530, band: 0x4f8bff, look: { hairdo: 'dreads' } },
+  { id: 'ada', n: 'Ada', type: 'Power', spd: 0.92, pow: 1.3, ctl: 0.95, rch: 1, c: 0x6ad1ff, skin: 0xe0a878, hair: 0xffe08a, band: 0xff4f8b, look: { hairdo: 'twin' } },
+  { id: 'vik', n: 'Vik', type: 'Defense', spd: 0.98, pow: 0.92, ctl: 1.05, rch: 1.32, c: 0xffffff, skin: 0xf2c49b, hair: 0x7a2a1a, band: 0x3a6fd6, look: { beard: 1 } },
+  { id: 'nia', n: 'Nia', type: 'Speed', spd: 1.32, pow: 0.95, ctl: 1.05, rch: 1, c: 0xff4f8b, skin: 0x6e4430, hair: 0x1b1530, band: 0xe4ff3a, look: { hairdo: 'bun' } },
+  { id: 'cass', n: 'Cass', type: 'All-round', spd: 1.15, pow: 1.15, ctl: 1.15, rch: 1.1, c: 0xffc21a, skin: 0xf0c8a0, hair: 0xeeeeee, band: 0x1b1530, look: { hairdo: 'spiky' } },
 ];
 
 /** Tour opponents, weakest first. Beating one in any tournament unlocks them as a player. */

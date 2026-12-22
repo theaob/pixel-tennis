@@ -64,6 +64,7 @@ function pTarget() {
 export function tick() {
   G.t += DT;
   const b = G.ball;
+  me.serve = opp.serve = '';
   if (G.phase === 'serveWait') serveTick();
   else {
     const ev = stepBall(b);

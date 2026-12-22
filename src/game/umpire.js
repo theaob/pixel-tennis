@@ -5,6 +5,7 @@
 import * as THREE from 'three';
 import { scene, camera, box, cyl } from '../render/scene.js';
 import { makeChar } from '../render/characters.js';
+import { sit } from '../render/pose.js';
 import { $, clamp, lerp } from '../core/util.js';
 import { speak } from '../core/audio.js';
 import { G } from './state.js';
@@ -45,12 +46,14 @@ export const ump = makeChar({
   shorts: 0x1f2d5a,
   band: 0x1f2d5a,
   cap: 0xffffff,
+  trim: 0xffffff,
+  kit: 'polo',
 });
 ump.rk.visible = false;
 ump.shadow.visible = false;
 ump.g.rotation.y = -Math.PI / 2;
 ump.g.position.set(UMP.x + 0.05, 0.92, UMP.z);
-ump.legs.forEach((l) => (l.rotation.x = 1.45));
+sit(ump);
 
 let umpUntil = 0;
 
