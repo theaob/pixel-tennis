@@ -22,8 +22,9 @@ export const C = {
   ballLo: '#b0cc14',
   ballHi: '#f8ffbe',
   court: '#3a6fd6',
-  courtLo: '#2f5cba',
-  courtHi: '#6f98ea',
+  navy: '#3a4480',
+  navyLo: '#262d5c',
+  navyHi: '#5f6bb0',
   board: '#232a52',
   boardHi: '#3b4579',
   boardLo: '#12102a',
@@ -119,33 +120,34 @@ const keyDown = (fill, lo) => ({
 });
 /** Flat plate with a soft bevel. */
 const plate = (fill, hi, lo) => ({ rings: [C.ink, { t: hi, l: hi, b: lo, r: lo }], fill });
+/** Outline-free tile with a dark bottom edge, for content on the dark menu ground. */
+const tile = (fill, lo) => ({ rings: [{ c: fill, b: lo }], fill });
 
 export const FRAMES = {
   btn: key(C.paper, C.white, C.paperLo),
   'btn-down': keyDown(C.paper, C.paperLo),
-  alt: key(C.white, C.white, C.shade),
-  'alt-down': keyDown(C.white, C.shade),
+  // secondary buttons: navy keys, so the one yellow button on a screen stands out
+  alt: key(C.navy, C.navyHi, C.navyLo),
+  'alt-down': keyDown(C.navy, C.navyLo),
   big: key(C.ball, C.ballHi, C.ballLo),
   'big-down': keyDown(C.ball, C.ballLo),
   off: key(C.grey, C.greyHi, C.greyLo),
   mint: key(C.mint, C.mintHi, C.mintLo),
   'mint-down': keyDown(C.mint, C.mintLo),
-  // card: a court in miniature, blue surround with a white line, paper inside
-  card: { rings: [C.ink, C.court, C.white, C.court, C.ink], notch: 2, fill: C.paper },
-  // inset white box
-  box: { rings: [C.ink, { t: C.shade, l: C.shade, c: C.white }], fill: C.white },
+  // pop-up card: paper with one bold outline; its title band takes the court colour
+  card: { rings: [C.ink], notch: 1, fill: C.paper },
+  tile: tile(C.paper, C.paperLo),
+  'tile-on': tile(C.ball, C.ballLo),
+  'tile-off': tile('#c9c6d6', '#a09cb4'),
+  'tile-dark': tile(C.navy, C.navyLo),
   plate: plate(C.paper, C.white, C.paperLo),
   // stadium scoreboard
   board: plate(C.board, C.boardHi, C.boardLo),
-  'board-me': plate(C.court, C.courtHi, C.courtLo),
   pink: plate(C.pink, C.pinkHi, C.pinkLo),
   // coach line: a white court line around a dark plate
   line: { rings: [C.ink, C.white], fill: 'rgba(27,21,48,0.88)' },
   eagle: { rings: [C.ink, C.cyan], fill: C.ink },
-  // cells for the streak week
   cell: plate(C.white, C.white, C.shade),
-  'cell-got': plate(C.mint, C.mintHi, C.mintLo),
-  'cell-today': plate(C.ball, C.ballHi, C.ballLo),
   // outline only, for meters and progress dots whose colour comes from the CSS background
   outline: { rings: [C.ink] },
 };
@@ -253,6 +255,29 @@ export function skinVars() {
   v['--px-ring-try'] = svgUrl(gridSvg(ringGrid(26, C.white, { w: 1, dashed: true })));
   v['--px-stick'] = svgUrl(gridSvg(ringGrid(22, 'rgba(255,255,255,0.85)', { w: 1 })));
   return v;
+}
+
+/** WCAG contrast of white text on a #rrggbb colour. */
+export function whiteContrast(c) {
+  const [r, g, b] = [1, 3, 5].map((i) => {
+    const v = parseInt(c.slice(i, i + 2), 16) / 255;
+    return v <= 0.03928 ? v / 12.92 : ((v + 0.055) / 1.055) ** 2.4;
+  });
+  return 1.05 / (0.2126 * r + 0.7152 * g + 0.0722 * b + 0.05);
+}
+
+/** A court colour made dark enough for white text (4.5:1). */
+export function accentOf(court) {
+  let c = court;
+  for (let t = 0.04; whiteContrast(c) < 4.5 && t < 1; t += 0.04) c = mix(court, C.ink, t);
+  return c;
+}
+
+/** Tint the menus with the next tournament's court: title bars, bars and highlights. */
+export function setAccent(court, root = document.documentElement) {
+  const c = accentOf(court);
+  root.style.setProperty('--court', c);
+  root.style.setProperty('--court-lo', mix(c, C.ink, 0.35));
 }
 
 /** Publish the skin on :root. Call once at boot, before the first screen shows. */

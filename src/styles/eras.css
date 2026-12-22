@@ -1,181 +1,137 @@
-/* Eras: the era chip on the start screen, the era picker and the association ranking. */
-.erachip {
-  --fr: var(--fr-alt);
-  --frd: var(--fr-alt-down);
-  display: inline-flex;
-  align-items: baseline;
-  gap: 8px;
-  margin: 0 auto 6px;
-  padding: 1px 10px;
-  min-height: 0;
-  color: var(--ink);
-  text-shadow: none;
-  font-size: 13px;
-}
-.erachip b {
-  font:
-    11px 'Press Start 2P',
-    monospace;
-}
-.erachip::after {
-  content: '▸';
-  font-size: 12px;
-}
-.eranote {
-  margin: 0 0 8px;
-}
+/* The era picker and the association ranking. */
 .eralist {
   display: grid;
-  gap: 6px;
-  margin-bottom: 12px;
+  gap: 8px;
 }
 .erab {
-  --fr: var(--fr-alt);
-  --frd: var(--fr-alt-down);
+  --fr: var(--fr-tile);
+  --frd: var(--fr-tile);
+  --k: 1;
   display: grid;
-  grid-template-columns: 58px minmax(0, 1fr) auto;
+  grid-template-columns: 66px minmax(0, 1fr) auto;
   align-items: center;
-  gap: 8px;
-  padding: 4px 6px;
+  gap: 8px 12px;
+  padding: 7px;
   text-align: left;
-  font-size: 15px;
-  line-height: 1.15;
+  font-size: 20px;
+  line-height: 1;
 }
 .erab.on {
-  --fr: var(--fr-mint);
-  --frd: var(--fr-mint-down);
+  --fr: var(--fr-tile-on);
+  --frd: var(--fr-tile-on);
+}
+.erab.lock {
+  --fr: var(--fr-tile-dark);
+  --frd: var(--fr-tile-dark);
+  margin: 0;
+  color: #fff;
 }
 .erab .yr {
   display: grid;
   place-items: center;
-  height: 46px;
+  align-self: stretch;
+  min-height: 52px;
+  font-size: 32px;
   color: #fff;
   background: var(--ink);
-  box-shadow: inset 0 calc(-2 * var(--u)) 0 var(--eb);
-  font:
-    13px 'Press Start 2P',
-    monospace;
+}
+.erab .et b {
+  font-size: 27px;
 }
 .erab .et small {
   display: block;
-  font-size: 12px;
-  opacity: 0.75;
-}
-.erab .et small.star {
-  opacity: 1;
-  font-weight: 700;
-}
-.erab .fl {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 2px;
-  margin-top: 2px;
+  margin-top: 4px;
+  font-size: 19px;
 }
 .erab .pg {
-  font-size: 12px;
   text-align: right;
-  max-width: 76px;
 }
 .erab .pg b {
   display: block;
-  color: #0f7a4f;
+  margin-bottom: 4px;
+  font-size: 24px;
 }
-.seg.three {
-  grid-template-columns: repeat(3, minmax(0, 1fr));
+.erab .fl {
+  grid-column: 1 / -1;
+  display: flex;
+  gap: 4px;
+}
+.erab .face {
+  flex: 0 1 44px;
+  height: auto;
+  aspect-ratio: 1;
+}
+.erab .star {
+  grid-column: 1 / -1;
+}
+.erab .ico {
+  width: 24px;
+  height: 24px;
+  margin-right: 6px;
 }
 .assoc {
-  padding: 4px 6px;
-  margin-bottom: 6px;
-  color: #fff;
-  background: var(--ink);
-  font-size: 15px;
+  display: flex;
+  justify-content: space-between;
+  align-items: end;
+  margin-bottom: 10px;
+  font-size: 24px;
+  line-height: 1;
 }
 .assoc b {
-  font:
-    11px 'Press Start 2P',
-    monospace;
   color: var(--ball);
 }
 .assoc small {
   display: block;
-  font-size: 12px;
-  opacity: 0.8;
+  margin-top: 5px;
+  font-size: 19px;
+}
+.assoc .key {
+  flex: none;
 }
 .rank {
   list-style: none;
-  margin: 0 0 12px;
+  margin: 0;
   padding: 0;
   display: grid;
-  gap: 2px;
+  gap: 4px;
 }
 .rank li {
   display: grid;
-  grid-template-columns: 40px minmax(0, 1fr) auto;
+  grid-template-columns: 38px auto minmax(0, 1fr) auto;
   align-items: center;
-  gap: 6px;
-  padding: 3px 6px;
-  font-size: 15px;
-  border-bottom: 2px dotted rgba(27, 21, 48, 0.18);
+  gap: 10px;
+  padding: 4px 10px 4px 4px;
+  font-size: 22px;
+  line-height: 1;
+  background: #2b3060;
 }
-.rank .rk,
-.rank .pt {
-  font:
-    10px 'Press Start 2P',
-    monospace;
+.rank .face {
+  width: 36px;
+  height: 36px;
+}
+.rank .rk {
+  text-align: center;
+  font-size: 26px;
 }
 .rank li.me {
   background: var(--ball);
-  border: 2px solid var(--ink);
-  font-weight: 700;
+  color: var(--ink);
 }
-/* man / woman marker in the mixed ranking: a pixel dot in blue or pink */
+/* man / woman marker in the mixed ranking */
 .gx {
   display: inline-block;
-  width: 8px;
-  height: 8px;
-  margin-right: 5px;
-  border: 2px solid var(--ink);
-  vertical-align: 0;
-  background: var(--slice);
+  width: 9px;
+  height: 9px;
+  margin-right: 6px;
+  vertical-align: 2px;
+  background: #7fb0ff;
 }
 .gx.f {
-  background: var(--pink);
-}
-/* small flags in the era cards and the ranking */
-.erab .nat .flag,
-.rank .nat .flag {
-  width: calc(13 * var(--u) * 2 / 3);
-  height: calc(9 * var(--u) * 2 / 3);
-}
-.erab .fl .nat .flag {
-  width: calc(13 * var(--u) / 2);
-  height: calc(9 * var(--u) / 2);
-}
-.erab .nat,
-.rank .nat {
-  margin-left: 0.35em;
-}
-.erab .fl .nat {
-  margin: 0;
+  background: #ff7fac;
 }
 .rank li.gap {
   display: block;
-  padding: 0 6px;
+  padding: 0;
   text-align: center;
-  border: 0;
-  opacity: 0.5;
-}
-/* an era you haven't reached yet */
-.erab.lock {
-  --fr: var(--fr-alt);
-  background-color: #e8e0c8;
-}
-.erab.lock .yr,
-.erab.lock .et,
-.erab.lock .fl {
-  filter: grayscale(1);
-  opacity: 0.55;
-}
-.erab .pg b.lk {
-  color: var(--pink);
+  background: none;
 }

@@ -51,10 +51,13 @@ src/
     input.js          pointer, shot buttons, keyboard; pressShot / pressSuper
   ui/
     feedback.js       judge, banner, toast, coach
-    hud.js            score, meters, pad highlights, coaching line
+    portrait.js       pixel head-and-shoulders portraits from a roster entry's colours and look
+    icons.js          one-colour menu icons and the shop's shirt and racket pictures
+    hud.js            scoreboard, meters, pad highlights, coaching line
     screens.js        start screen, player picker, tutorial buttons, daily, shop, pause, result
     calendar.js       tour calendar: year planner (month grids, event days in court colours) and list view
-    skin.js           pixel-art UI skin: frames, shot balls, coins as SVG data URLs in CSS vars
+    skin.js           pixel-art UI skin: frames, shot balls, coins as SVG data URLs in CSS vars; setAccent()
+                      tints the menus with the next tournament's court colour (--court)
   styles/             CSS split by area, imported in order by main.css
 test/                 Vitest unit tests for pure logic
 ```
@@ -80,7 +83,8 @@ test/                 Vitest unit tests for pure logic
   and a ball in `BALLS` in `ui/skin.js`.
 - A framed UI element: add its selector to the frame list in `styles/theme.css`, then set `--fr: var(--fr-<name>)`
   (a frame from `FRAMES` in `ui/skin.js`) and, if it is not 2 rings thick, `--k`.
-- A new screen: markup in `index.html`, logic and wiring in `ui/screens.js`.
+- A new screen: a `section.ov.sheet` (title `.bar` with a `.back` button, scrolling `.body`) or a pop-up
+  `section.ov.dim` with a `.card` in `index.html`, logic and wiring in `ui/screens.js`.
 - A new tutorial lesson: add a step to `config/tutorial.js` (and a feed type in `game/tutorial.js` if it needs one).
   The tutorial is a match with `G.tut` set: nothing is scored, the coach never returns the ball, and
   `tutEvent()` reports serves, shots, knock-downs and misses to the current lesson.

@@ -2,9 +2,11 @@
    IDEA a pocket handheld tennis cart: chunky toon players, shot buttons like a pad
    PICTURE the live 3D court itself, full screen, playing a demo rally behind the menu
    COLOUR court blue, lawn green, ink #1b1530, paper #fff6dc, shot colours orange/blue/purple/mint, pink super
-   TYPE Press Start 2P for score and title + Pixelify Sans for text
-   SKIN pixel frames from ui/skin.js: court-line cards, key-style buttons, scoreboard HUD, tennis-ball shot pad
-   LAYOUT full-bleed canvas; score on top; floating stick anywhere, shot pad bottom-right; start screen = logo on top, actions at the bottom, demo in between */
+   TYPE Jersey 10 (jersey lettering, one weight) for the whole UI; Press Start 2P only in the logo
+   SKIN menus are full-screen sheets: a title bar in the next tournament's court colour (--court, set by
+        ui/skin.js setAccent) over a navy ground with paper tiles; one yellow key per screen, the rest navy
+   LAYOUT full-bleed canvas; TV-style scoreboard top left; floating stick anywhere, shot pad bottom-right;
+        start screen = logo on top, match card at the bottom (on the right in landscape) */
 :root {
   --ink: #1b1530;
   --paper: #fff6dc;
@@ -15,7 +17,9 @@
   --lob: #b06bff;
   --drop: #3fe0a0;
   --mint: #3fe0a0;
-  --court: #3a6fd6;
+  --court: #3a6fd6; /* follows the tournament: ui/skin.js setAccent */
+  --court-lo: #2f4f9c;
+  --night: #1d2145;
   /* one UI art pixel, in CSS px; frames and pixel pictures from ui/skin.js scale by it */
   --u: 3px;
   color-scheme: light;
@@ -24,15 +28,10 @@
    and its ring count with --k; the border is k art pixels wide. */
 button,
 .card,
-.box,
+.tile,
 .coins,
-.sc,
-.eb,
-.dots i,
-.bars i,
-.rbars i,
+.next,
 .week div,
-.cal li.now,
 #tut,
 #toast,
 #banner span,
@@ -51,7 +50,6 @@ button,
 }
 /* Small round pixel pictures (balls, coins) drawn by ui/skin.js. */
 .coin,
-.gm i,
 .pips i:not(.chip) {
   display: inline-block;
   width: calc(8 * var(--px, 2px));
@@ -72,12 +70,32 @@ body {
 }
 body {
   font:
-    16px/1.4 'Pixelify Sans',
+    20px/1.15 'Jersey 10',
     system-ui,
     sans-serif;
+  font-synthesis: none; /* one weight: never fake a bold */
   color: var(--ink);
   -webkit-user-select: none;
   user-select: none;
   touch-action: none;
   -webkit-tap-highlight-color: transparent;
+}
+/* one-colour pixel icon (ui/icons.js), takes the text colour */
+.ico {
+  display: inline-block;
+  flex: none;
+  width: 20px;
+  height: 20px;
+  background: currentColor;
+  -webkit-mask: var(--i) center / contain no-repeat;
+  mask: var(--i) center / contain no-repeat;
+}
+/* pixel portrait (ui/portrait.js) on the court colour */
+.face {
+  display: block;
+  flex: none;
+  width: 54px;
+  height: 54px;
+  background: var(--court) center bottom / 100% 100% no-repeat;
+  image-rendering: pixelated;
 }

@@ -8,43 +8,23 @@
 }
 .nat .flag {
   display: inline-block;
-  width: calc(13 * var(--u));
-  height: calc(9 * var(--u));
   background: center / 100% 100% no-repeat;
   image-rendering: pixelated;
   flex: none;
 }
 .nat .cc {
-  font:
-    0.7em 'Press Start 2P',
-    monospace;
-  letter-spacing: 0;
   opacity: 0.85;
 }
-/* scoreboard: two-thirds size so the plate stays compact */
-.sc .nat .flag {
-  width: calc(13 * var(--u) * 2 / 3);
-  height: calc(9 * var(--u) * 2 / 3);
+/* two art-pixel flags beside text everywhere; the country code keeps the text's size */
+.nat .flag {
+  width: calc(13 * var(--fu, 2px));
+  height: calc(9 * var(--fu, 2px));
 }
-.next .nat {
-  margin-left: 0.25em;
-}
-.who .nm .nat {
-  margin-left: 0.4em;
-}
-#oName .nat {
-  margin-right: 0.5em;
-}
-#pName .nat {
-  margin-left: 0.5em;
-}
-/* host country next to a tournament name: two-thirds size */
-.evt .nat .flag,
-.cal .nat .flag {
-  width: calc(13 * var(--u) * 2 / 3);
-  height: calc(9 * var(--u) * 2 / 3);
-}
-.cal .nat {
-  margin-left: 0.4em;
-  vertical-align: 0;
+.evt .nat,
+.nm .nat,
+.en .nat,
+.ttl .nat,
+.stl .nat,
+.star .nat {
+  margin-left: 0.35em;
 }

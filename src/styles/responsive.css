@@ -2,11 +2,14 @@
    No prefers-reduced-motion block on purpose: the game's own animations always play,
    whatever the phone's "remove animations" setting says. */
 @media (max-width: 360px) {
-  .sc {
-    column-gap: 6px;
+  .board {
+    flex-basis: 166px;
   }
-  .sc b {
-    font-size: 14px;
+  .sc {
+    grid-template-columns: minmax(0, 1fr) 22px 34px;
+  }
+  #rally {
+    font-size: 17px;
   }
   #shots,
   .sb.super {
