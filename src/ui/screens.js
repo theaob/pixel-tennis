@@ -6,7 +6,7 @@ import { nextMatch, myRank, era, ranking } from '../core/tour.js';
 import { TIMES, STYLE_NAMES, eraOf } from '../config/eras.js';
 import { seasonYear } from '../config/tour.js';
 import { ballM } from '../render/effects.js';
-import { snd } from '../core/audio.js';
+import { sfx } from '../core/audio.js';
 import { applyCourtLook } from '../render/court.js';
 import { G, ST, isMatch } from '../game/state.js';
 import { CB } from '../game/physics.js';
@@ -300,7 +300,7 @@ export function initScreens() {
       }
       S.coins -= it.cost;
       S.owned.push(it.id);
-      snd(880, 0.12);
+      sfx('coin');
     }
     S.eq[it.kind] = it.id;
     save();
@@ -321,7 +321,7 @@ export function initScreens() {
     renderPick();
   });
   $('eraBtn').onclick = () => {
-    snd(660, 0.08);
+    sfx('ok');
     openEras();
   };
   $('eraList').addEventListener('click', (e) => {
@@ -333,7 +333,7 @@ export function initScreens() {
       return;
     }
     setEra(to.id);
-    snd(880, 0.1);
+    sfx('ok');
     startDemo(); // the new era's look and a player from its tour behind the menu
     erasRender();
   });
@@ -347,13 +347,13 @@ export function initScreens() {
     menu();
   };
   $('playBtn').onclick = () => {
-    snd(660, 0.08);
+    sfx('ok');
     // first match: play the tutorial first (it has a skip button)
     if (!S.seenTut) startTutorial('play');
     else startMatch();
   };
   $('helpBtn').onclick = () => {
-    snd(660, 0.08);
+    sfx('ok');
     startTutorial('menu');
   };
   $('tutSkip').onclick = skipTutorial;

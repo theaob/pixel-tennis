@@ -1,11 +1,13 @@
 /** Match flow: starting matches and points, line calls, scoring and the end of a match. */
-import { PTS, GAMES_TO_WIN } from '../config/data.js';
-import { $, show, hide } from '../core/util.js';
+import { PTS, GAMES_TO_WIN, SHOT } from '../config/data.js';
+import { $, clamp, show, hide } from '../core/util.js';
 import { S, save } from '../core/save.js';
 import { nextMatch, recordMatch } from '../core/tour.js';
 import { nationTag } from '../ui/flags.js';
-import { snd, buzz } from '../core/audio.js';
-import { ballM, mark, puff, trailPos } from '../render/effects.js';
+import { sfx, sfxAt, applause, setCourtVol, buzz } from '../core/audio.js';
+import { ballM, mark, bounceFx, trailPos } from '../render/effects.js';
+import { confetti } from '../render/bits.js';
+import { court } from '../render/court.js';
 import { banner, toast, coach } from '../ui/feedback.js';
 import { hud, scoreNames } from '../ui/hud.js';
 import { showResult, applyLook } from '../ui/screens.js';
@@ -53,6 +55,7 @@ export function setupPoint() {
   });
   G.ball.v.set(0, 0, 0);
   G.ball.kind = '';
+  G.ball.col = 0xffffff;
   G.close = null;
   G.replayAt = 0;
   G.path = [];
@@ -65,6 +68,7 @@ export function setupPoint() {
 export function startMatch() {
   clearTutorial();
   G.demo = false;
+  setCourtVol(1);
   G.mode = 'play';
   G.pp = G.op = G.pg = G.og = 0;
   G.tm = nextMatch();
@@ -97,6 +101,7 @@ export function startDemo() {
   mark.visible = false;
   if (G.mode === 'replay') cancelReplay();
   G.demo = true;
+  setCourtVol(0.3);
   G.mode = 'demo';
   G.pp = G.op = 0;
   G.lv = 4;
@@ -117,8 +122,11 @@ const onLine = (p) => Math.min(Math.abs(Math.abs(p.x) - SW), Math.abs(Math.abs(p
 export function onBounce() {
   const b = G.ball;
   G.bounces++;
-  puff(b.p.x, b.p.z, G.bounces === 1 && !inBounds(b.p) ? 0xff4f8b : onLine(b.p) ? 0xe4ff3a : 0xffffff);
-  snd(150, 0.05, 'triangle', 0.08);
+  const line = onLine(b.p);
+  const hard = G.bounces === 1 && (b.kind === 'super' || b.col === SHOT.smash.col);
+  bounceFx(b.p.x, b.p.z, G.bounces === 1 && !inBounds(b.p) ? 'out' : line ? 'line' : 'in', hard);
+  sfxAt(court.name.toLowerCase(), b.p, { vol: clamp(0.4 + Math.abs(b.v.y) * 0.1, 0.4, 1.1) });
+  if (line) sfxAt('line', b.p);
   if (G.bounces === 1) {
     const side = b.p.z > 0 ? 'p' : 'o';
     if (side === G.lastHitter) return endPoint(other(G.lastHitter), 'NET');
@@ -167,22 +175,24 @@ export function endPoint(w, txt) {
     G.m.coins += 3;
     G.pe = Math.min(1, G.pe + 0.1);
     if (G.lastPType === 'smash' && G.lastHitter === 'p') addCh('smash', 1);
-    snd(523, 0.09);
-    setTimeout(() => snd(784, 0.14), 90);
     buzz(25);
   } else {
     G.op++;
     G.oe = Math.min(1, G.oe + 0.1);
-    snd(220, 0.18, 'square', 0.05, 110);
     if (txt === 'MISSED' && S.hits < 40) coach('Fast ball! Tap a shot button early to swing');
   }
 
+  const great = w === 'p' && (G.rally >= 8 || (G.lastHitter === 'p' && ['smash', 'super'].includes(G.lastPType)));
+  let sound = w === 'p' ? 'point' : 'pointLost';
+  let claps = great ? 0.8 : w === 'p' ? 0.45 : 0.25;
   let msg = txt === 'WINNER' ? 'WINNER!' : txt === 'MISSED' ? 'MISSED' : txt;
   let call;
   if (G.pp >= 4 || G.op >= 4) {
     const gw = G.pp >= 4 ? 'p' : 'o';
     if (gw === 'p') G.pg++;
     else G.og++;
+    sound = gw === 'p' ? 'game' : 'gameLost';
+    claps = gw === 'p' ? 1 : 0.5;
     call = scoreCall(gw, G.pg >= GAMES_TO_WIN || G.og >= GAMES_TO_WIN);
     G.pp = G.op = 0;
     G.gameServer = other(G.gameServer);
@@ -196,12 +206,19 @@ export function endPoint(w, txt) {
   }
   hud();
   save();
+  // sounds and celebration; after a close call they wait for the replay's verdict
+  const react = () => {
+    sfx(sound);
+    applause(claps);
+    if (sound === 'game') confetti(70);
+  };
   if (G.close) {
     G.replayAt = G.t + 0.5;
     G.nextAt = 1e9; // replay.js sets the real time once it finishes
-    G.pend = { msg, call };
+    G.pend = { msg, call, react };
     umpSay("Let's check!", 1300, false);
   } else {
+    react();
     banner(msg);
     setTimeout(
       () => {
@@ -235,6 +252,7 @@ export function finishMatch() {
   S.coins += total;
   save();
   showResult(won, lines, unlocked, out);
-  snd(won ? 660 : 200, 0.25, 'square', 0.05, won ? 990 : 120);
-  if (out.title) setTimeout(() => snd(1320, 0.3, 'square', 0.05, 1760), 260);
+  sfx(out.title ? 'title' : won ? 'win' : 'lose');
+  applause(won ? 1 : 0.4);
+  if (won) confetti(out.title ? 300 : 160);
 }

@@ -3,7 +3,8 @@ import { DT } from '../config/court.js';
 import { GAMES_TO_WIN } from '../config/data.js';
 import { clamp, lerp } from '../core/util.js';
 import { S } from '../core/save.js';
-import { snd } from '../core/audio.js';
+import { sfxAt } from '../core/audio.js';
+import { netFx } from '../render/effects.js';
 import { stickVec } from '../input/controls.js';
 import { G, ST, other, isMatch } from './state.js';
 import { stepBall } from './physics.js';
@@ -71,7 +72,8 @@ export function tick() {
     if (G.path.length < 900) G.path.push([b.p.x, b.p.y, b.p.z]);
     if (G.phase === 'flight') {
       if (ev === 'net') {
-        snd(110, 0.12, 'triangle', 0.08);
+        sfxAt('net', b.p);
+        netFx(b.p);
         if (isMatch()) umpCall('NET!');
         endPoint(other(G.lastHitter), 'NET');
       } else if (ev === 'bounce') onBounce();

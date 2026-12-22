@@ -9,12 +9,13 @@ import { SHOT, PAD_SHOTS } from '../config/data.js';
 import { TUT_STEPS, TUT_SHOTS, TUT_EACH, tutProgress, tutApply } from '../config/tutorial.js';
 import { $, rnd, hex, show, hide } from '../core/util.js';
 import { S, save, charOf, myStats } from '../core/save.js';
-import { snd, buzz } from '../core/audio.js';
+import { sfx, buzz, setCourtVol } from '../core/audio.js';
 import { FIT } from '../render/camera.js';
 import { judge } from '../ui/feedback.js';
 import { G, ST } from './state.js';
 import { me, opp, setMe, setOpp } from './players.js';
-import { launch } from './hitting.js';
+import { launch, hitSound } from './hitting.js';
+import { hitFx } from '../render/effects.js';
 import { setupPoint, startMatch, startDemo } from './match.js';
 import { menu } from '../ui/screens.js';
 
@@ -101,6 +102,7 @@ export function startTutorial(from = 'menu') {
   S.seenTut = true;
   save();
   G.demo = false;
+  setCourtVol(1);
   G.tut = true;
   G.mode = 'play';
   G.paused = false;
@@ -137,8 +139,7 @@ function finish() {
   ['hud', 'pad', 'coach', 'focus'].forEach(hide);
   $('tutGo').textContent = T.from === 'play' ? 'PLAY MATCH' : 'PLAY A MATCH';
   show('tutDone');
-  snd(660, 0.12);
-  setTimeout(() => snd(990, 0.2), 120);
+  sfx('win');
 }
 
 /** Called by tick() when a rep's ball is dead: move on to the next rep or step. */
@@ -166,7 +167,7 @@ export function tutEvent(e) {
     const msg =
       step().id === 'shots' ? e.type.toUpperCase() + ' ' + hits(e.type) + '/' + TUT_EACH : T.prog.n + '/' + step().need;
     say(r === 'done' ? 'Great! ✓' : 'Nice! ' + msg, true);
-    snd(r === 'done' ? 880 : 740, 0.1);
+    sfx(r === 'done' ? 'bonus' : 'good');
     if (r === 'done') {
       judge('LESSON DONE!', '#3fe0a0');
       buzz(25);
@@ -189,6 +190,12 @@ function feedNormal() {
   launch('o', tx, rnd(9, 10.6), 1.45, SHOT.top);
 }
 
+/** Hit effect and sound for a coach's ball. */
+function coachHit(type) {
+  hitFx(G.ball.p, SHOT[type].col, type === 'super' ? 2 : 0.3, 1);
+  hitSound(type, G.ball.p, 0.3);
+}
+
 /** Rally drill: the coach reaches the player's ball and sends back an easy one. */
 export function tutReturn() {
   const pl = G.oppPlan; // consumed
@@ -197,6 +204,7 @@ export function tutReturn() {
   opp.swingT = 0;
   opp.anim = pl.side || 'fh';
   feedNormal();
+  coachHit('top');
 }
 
 /** The coach hits the tutorial ball for this step (instead of a serve). */
@@ -214,6 +222,7 @@ export function tutFeed() {
     const t = Math.random() < 0.5 ? 'top' : 'slice';
     launch('o', rnd(-1.5, 1.5), rnd(7.5, 9), SHOT[t].T * 1.3, SHOT[t]);
   } else feedNormal();
+  coachHit(kind === 'super' ? 'super' : kind === 'high' ? 'lob' : 'top');
 
   const pl = G.plan;
   if (pl && !pl.out) {

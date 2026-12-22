@@ -2,8 +2,8 @@
 import { SHOT } from '../config/data.js';
 import { $, clamp, lerp, rnd, hex } from '../core/util.js';
 import { S } from '../core/save.js';
-import { snd, buzz } from '../core/audio.js';
-import { flash } from '../render/effects.js';
+import { sfxAt, buzz } from '../core/audio.js';
+import { hitFx } from '../render/effects.js';
 import { judge, coach } from '../ui/feedback.js';
 import { hud } from '../ui/hud.js';
 import { stickVec } from '../input/controls.js';
@@ -39,6 +39,7 @@ export function launch(who, tx, tz, T, sp, o = {}) {
     fz: spinScaled(sp.fz, k),
     netHit: false,
     kind: o.kind || '',
+    col: sp.col,
   });
   G.lastHitter = who;
   G.bounces = 0;
@@ -80,6 +81,11 @@ export function launch(who, tx, tz, T, sp, o = {}) {
   hud();
 }
 
+/** Racket sound: a charged shot is louder, and the pitch climbs a little as a rally builds. */
+export function hitSound(type, p, charge) {
+  sfxAt(type, p, { vol: 0.75 + charge * 0.35, pitch: 1 + Math.min(G.rally, 12) * 0.012 });
+}
+
 /**
  * Called every tick while the ball is live: hits the ball if it is within the
  * player's reach and a shot is armed (or auto-assist / focus applies).
@@ -108,7 +114,7 @@ export function playerContact() {
     judge('OVERPOWERED!', '#ff4f8b');
     me.knock = 0.7;
     G.shake = 0.3;
-    snd(90, 0.25, 'sawtooth', 0.07);
+    sfxAt('knock', me.pos);
     buzz(60);
     G.armed = null;
     if (isMatch() && !G.tut && S.hits < 40) coach('Charge early to block a super');
@@ -160,7 +166,7 @@ export function playerContact() {
   me.swingT = 0;
   me.anim = type === 'smash' || (type === 'super' && y > 2) ? 'smash' : dxs >= 0 ? 'fh' : 'bh';
   me.side = me.anim === 'bh' ? 'bh' : 'fh';
-  flash(b.p, sp.col);
+  hitFx(b.p, sp.col, type === 'super' ? 2 : hot || type === 'smash' ? 1.3 : charge, -1);
   G.armed = null;
   G.spot = null;
   G.lastPType = type;
@@ -172,13 +178,8 @@ export function playerContact() {
   } else G.pe = Math.min(1, G.pe + 0.07 + charge * 0.13 + (hot ? 0.3 : 0) + (type === 'smash' ? 0.1 : 0));
 
   // feedback
-  snd(
-    { top: 620, slice: 440, lob: 520, drop: 380, smash: 760, super: 880, bunt: 300 }[type],
-    type === 'super' ? 0.25 : 0.08,
-    type === 'super' ? 'sawtooth' : 'square',
-    0.07,
-    type === 'super' ? 220 : 0,
-  );
+  hitSound(type, b.p, charge);
+  if (hot) sfxAt('hot', b.p);
   if (!isMatch()) return;
   S.hits++;
   let c = 1;

@@ -4,7 +4,8 @@
  */
 import { SHOT } from '../config/data.js';
 import { clamp, rnd } from '../core/util.js';
-import { snd } from '../core/audio.js';
+import { sfxAt } from '../core/audio.js';
+import { hitFx } from '../render/effects.js';
 import { judge } from '../ui/feedback.js';
 import { stickVec } from '../input/controls.js';
 import { G, ST } from './state.js';
@@ -80,7 +81,9 @@ export function serveHit(who, type, ai) {
   const sv = who === 'p' ? me : opp;
   sv.swingT = 0;
   sv.anim = 'serve';
-  snd(q === 'perfect' ? 560 : 340, 0.09, 'square', 0.06, 160);
+  hitFx(b.p, 0xffffff, { perfect: 1, good: 0.5, ok: 0.3, weak: 0 }[q], who === 'p' ? -1 : 1);
+  sfxAt('serve', b.p, { vol: { perfect: 1.1, good: 0.9, ok: 0.75, weak: 0.6 }[q] });
+  if (q === 'perfect') sfxAt('ace', b.p);
   if (who === 'p' && !G.demo)
     judge(
       q === 'perfect' ? 'ACE SPEED!' : q === 'good' ? 'GOOD SERVE' : q === 'weak' ? 'TOO SLOW' : 'SERVE',

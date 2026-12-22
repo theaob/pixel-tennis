@@ -13,10 +13,9 @@ import { crowdFrame } from './crowd.js';
 import {
   ballM,
   bShadow,
-  trail,
-  trailMat,
-  trailPos,
+  trailFx,
   landMark,
+  landRing,
   landMat,
   spotDisc,
   spotRim,
@@ -25,10 +24,12 @@ import {
   starSpot,
   chargeRing,
   chargeMat,
+  fillGauge,
   reticle,
   chargeFx,
-  updateFlash,
-  updatePuffs,
+  stepDust,
+  dizzyFx,
+  updateFx,
 } from './effects.js';
 import { FIT, fitCamera, unfit } from './camera.js';
 import { G, ballIncoming } from '../game/state.js';
@@ -54,30 +55,19 @@ export function animate(rdt) {
   ballM.position.copy(b);
   bShadow.position.set(b.x, 0.012, b.z);
   bShadow.scale.setScalar(clamp(1 - b.y * 0.12, 0.45, 1));
-  if (G.phase === 'flight' || G.mode === 'replay') {
-    trailPos.unshift(b.clone());
-    if (trailPos.length > 9) trailPos.length = 9;
-  } else if (trailPos.length) trailPos.pop();
-  const k = G.ball.kind;
-  const tc = k === 'super' ? 0xff4f8b : k === 'hot' ? 0xffd23f : 0xffffff;
-  const to = k ? 0.8 : 0.3;
-  trail.forEach((t, i) => {
-    const p = trailPos[i + 1];
-    if (p) {
-      t.position.copy(p);
-      trailMat[i].opacity = to * (1 - i / 8);
-      trailMat[i].color.setHex(tc);
-    } else trailMat[i].opacity = 0;
-  });
+  trailFx(G.ball, G.phase === 'flight' || G.mode === 'replay', dt, camera.position);
 
   const live = G.mode === 'play' && ballIncoming();
 
-  // landing marker
-  if (live && G.plan && G.plan.land) {
-    landMark.visible = true;
-    landMark.position.set(G.plan.land.x, 0.028, G.plan.land.z);
+  // landing marker, until the ball gets there
+  landMark.visible = landRing.visible = !!(live && !G.bounces && G.plan && G.plan.land);
+  if (landMark.visible) {
+    const l = G.plan.land;
+    landMark.position.set(l.x, 0.028, l.z);
+    landRing.position.copy(landMark.position);
+    landRing.scale.setScalar(1 + clamp((l.z - b.z) / 20, 0, 1) * 3);
     landMat.color.setHex(G.plan.out ? 0xff4f8b : 0xffffff);
-  } else landMark.visible = false;
+  }
 
   // hot spot / star spot
   const sp = live && G.spot;
@@ -96,15 +86,16 @@ export function animate(rdt) {
       spotDisc.position.set(sp.x, 0.02, sp.z);
       spotRim.position.set(sp.x, 0.022, sp.z);
       spotRim.scale.setScalar(pulse);
+      spotRim.rotation.z = blink * 1.5;
     }
   }
 
-  // charge ring under the player
+  // charge gauge under the player
   if (G.armed && live) {
     const ch = chargeOf(G.armed);
     chargeRing.visible = true;
     chargeRing.position.set(me.pos.x, 0.03, me.pos.z);
-    chargeRing.scale.setScalar(0.8 + ch * 0.9);
+    fillGauge(ch);
     chargeMat.color.setHex(ch >= 1 && Math.floor(blink * 12) % 2 ? 0xffffff : SHOT[G.armed.type].col);
   } else chargeRing.visible = false;
 
@@ -115,7 +106,8 @@ export function animate(rdt) {
     G.focus ? 'super' : G.armed && pLive ? G.armed.type : null,
     G.focus ? 1 : G.armed ? chargeOf(G.armed) : 0,
     blink,
-    true,
+    dt,
+    !G.demo,
   );
   {
     // the AI visibly winds up before its planned contact
@@ -131,9 +123,12 @@ export function animate(rdt) {
         ach = clamp((G.t - st) / 0.8, 0, it.charge);
       }
     }
-    chargeFx(opp, at, ach, blink, false);
+    chargeFx(opp, at, ach, blink, dt, false);
   }
-  updateFlash(rdt);
+  stepDust(me, dt);
+  stepDust(opp, dt);
+  dizzyFx([me, opp], blink);
+  updateFx(dt);
   umpFrame(rdt);
 
   // super aim reticle
@@ -141,8 +136,8 @@ export function animate(rdt) {
   if (G.focus) {
     reticle.position.set(G.aim.x, 0.035, G.aim.z);
     reticle.scale.setScalar(1 + Math.sin(blink * 12) * 0.1);
+    reticle.rotation.z = -blink * 2;
   }
-  updatePuffs(rdt);
   updateClouds(rdt);
   crowdFrame(rdt);
 
