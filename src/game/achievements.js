@@ -23,9 +23,12 @@ export function checkAchievements({ quiet = false } = {}) {
   return fresh;
 }
 
-/** At boot: credit what older saves already did, without a pile of notes, then find Google Play. */
+/** At boot: the daily streak can earn one here. Then find Google Play. */
 export function initAchievements() {
-  if (collect().length) save();
+  // the first time, credit what an older save already did without a pile of notes
+  checkAchievements({ quiet: !S.st.seen });
+  S.st.seen = true;
+  save();
   return initPlay();
 }
 
