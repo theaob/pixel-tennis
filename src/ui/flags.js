@@ -17,6 +17,8 @@ const GOLD = '#ffc21a';
 const BLACK = '#141018';
 const NAVY = '#1f2f8a';
 const SKY = '#75aadb';
+const ORANGE = '#ff8a2a';
+const BROWN = '#8a5a2a';
 
 const horiz = (a, b, c) => (x, y) => (y < 2 ? a : y < 5 ? b : c);
 /** Union flag in the top-left 5x3 pixels (for AUS, NZL), field colour elsewhere. */
@@ -100,6 +102,45 @@ const PATTERNS = {
     if (Math.abs(dx - dy) < 0.22) return GOLD;
     return dy > dx ? GREEN : BLACK;
   },
+  // crescent open to the fly, with the star next to it
+  TUR: (x, y) => (['.##..', '#....', '#..#.', '#....', '.##..'][y - 1]?.[x - 2] === '#' ? WHITE : RED),
+  BRA: (x, y) => {
+    if (Math.hypot(x - 5, y - 3) < 1.5) return BLUE;
+    return Math.abs(x - 5) / 5 + Math.abs(y - 3) / 3 < 1 ? GOLD : GREEN;
+  },
+  POR: (x, y) => (Math.abs(x - 4) + Math.abs(y - 3) <= 1 ? GOLD : x < 4 ? GREEN : RED),
+  IND: (x, y) => (x === 5 && y === 3 ? BLUE : horiz(ORANGE, WHITE, GREEN)(x, y)),
+  // red over blue disc, bars in the corners
+  KOR: (x, y) => {
+    if (Math.hypot(x - 5, y - 3) < 1.9) return y < 3 || (y === 3 && x < 5) ? RED : BLUE;
+    return (x === 1 || x === 9) && (y === 1 || y === 5) ? BLACK : WHITE;
+  },
+  MEX: (x, y) => (x === 5 && (y === 3 || y === 2) ? BROWN : vert(GREEN, WHITE, RED)(x)),
+  // green Y with a gold and black wedge at the hoist
+  RSA: (x, y) => {
+    const d = Math.abs(y - 3);
+    if (x < 3 - d) return x < 2 - d ? BLACK : GOLD;
+    if (d === 0 || x < 5 - d) return GREEN;
+    return d === 1 ? WHITE : y < 3 ? RED : BLUE;
+  },
+  EGY: (x, y) => (x === 5 && y === 3 ? GOLD : horiz(RED, WHITE, BLACK)(x, y)),
+  POL: (x, y) => (y < 4 ? WHITE : RED),
+  UKR: (x, y) => (y < 4 ? BLUE : GOLD),
+  GRE: (x, y) => (x < 5 && y < 5 ? (x === 2 || y === 2 ? WHITE : BLUE) : y % 2 ? WHITE : BLUE),
+  COL: (x, y) => (y < 3 ? GOLD : y < 5 ? BLUE : RED),
+  DEN: (x, y) => (x === 3 || y === 3 ? WHITE : RED),
+  FIN: (x, y) => (x === 3 || y === 3 ? BLUE : WHITE),
+  IRL: vert(GREEN, WHITE, ORANGE),
+  HUN: horiz(RED, WHITE, GREEN),
+  BUL: horiz(WHITE, GREEN, RED),
+  MAR: (x, y) => (['..#..', '#####', '.###.', '.#.#.'][y - 1]?.[x - 3] === '#' ? GREEN : RED),
+  // white disc with a red crescent
+  TUN: (x, y) => {
+    if (Math.hypot(x - 5, y - 3) > 2.4) return RED;
+    return ['.##', '#..', '.##'][y - 2]?.[x - 4] === '#' ? RED : WHITE;
+  },
+  INA: (x, y) => (y < 3 ? RED : WHITE),
+  THA: (x, y) => [RED, WHITE, NAVY, NAVY, NAVY, WHITE, RED][y],
 };
 
 /** Flag pixel grid with its outline, (FLAG_W + 2) x (FLAG_H + 2). */

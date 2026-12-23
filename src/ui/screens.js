@@ -1,5 +1,5 @@
 /** Start screen, player picker, tour calendar, tutorial buttons, daily bonus, pro shop, pause and result screens. */
-import { ROSTER, SHOP, CHALLENGES, ERAS } from '../config/data.js';
+import { SHOP, CHALLENGES, ERAS } from '../config/data.js';
 import { $, clamp, hex, show, hide } from '../core/util.js';
 import { S, save, charOf, streakReward, myStats, setEra, tourOf, eraOpen } from '../core/save.js';
 import { nextMatch, myRank, era, ranking } from '../core/tour.js';
@@ -14,6 +14,7 @@ import { setMe } from '../game/players.js';
 import { startMatch, startDemo } from '../game/match.js';
 import { startTutorial, skipTutorial, initTutorialInput } from '../game/tutorial.js';
 import { toast } from './feedback.js';
+import { initCustom, openCustom } from './custom.js';
 import { nationTag } from './flags.js';
 import { setAccent } from './skin.js';
 import { icon, itemUrl } from './icons.js';
@@ -36,8 +37,8 @@ function statBars(r) {
     .join('');
 }
 
-/** Who you can pick: yourself (Pip), then the era's players, unlocked by beating them. */
-const pickable = () => [ROSTER[0], ...era().players];
+/** Who you can pick: your own player (Pip until you change them), then the era's players, unlocked by beating them. */
+const pickable = () => [charOf('pip'), ...era().players];
 
 let pickId = 'pip';
 function renderPick() {
@@ -57,6 +58,7 @@ function renderPick() {
   $('cBars').innerHTML = statBars(r);
   $('cLock').classList.toggle('own', own);
   $('cLock').innerHTML = own ? icon('check') + 'Playing as ' + r.n : icon('lock') + 'Beat them on tour to unlock';
+  $('customBtn').hidden = r.id !== 'pip';
   $('faces').innerHTML = list
     .map((p) => {
       const has = S.unlocked.includes(p.id);
@@ -342,6 +344,12 @@ export function initScreens() {
     menu();
   };
   $('playerBtn').onclick = openPlayers;
+  initCustom();
+  $('customBtn').onclick = () => {
+    sfx('ok');
+    hide('players');
+    openCustom(openPlayers);
+  };
   $('playersOk').onclick = () => {
     hide('players');
     menu();

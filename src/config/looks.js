@@ -13,6 +13,8 @@ export const luma = (c) => (((c >> 16) & 255) * 0.3 + ((c >> 8) & 255) * 0.59 + 
 
 /** Body build from the stats: reach makes a player tall, power broad, speed lean. 1 = average. */
 export function buildOf(r) {
+  const { tall, wide } = r.look || {};
+  if (tall && wide) return { tall, wide }; // your own player picks a build
   return {
     tall: 1 + ((r.rch || 1) - 1) * 0.35,
     wide: 1 + ((r.pow || 1) - 1) * 0.6 - ((r.spd || 1) - 1) * 0.25,
@@ -28,6 +30,7 @@ const KITS = { '70s': 'polo', '80s': 'chest', '90s': 'block', '00s': 'sides', '1
  */
 export function kitOf(r, shirt = r.c) {
   const look = r.look || {};
+  if (look.own) return { kit: look.kit, trim: look.trim, shorts: look.shorts };
   const light = luma(shirt) > 0.8;
   const era = r.era || 'now';
   let trim = look.trim ?? (r.band || r.cap || 0);

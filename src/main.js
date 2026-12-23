@@ -18,6 +18,7 @@ import { hide } from './core/util.js';
 import { S, load, dailyCheck, charOf } from './core/save.js';
 import { CAM, FIT, resize } from './render/camera.js';
 import { animate } from './render/frame.js';
+import { STUDIO, studioFrame } from './render/studio.js';
 import { G, ST } from './game/state.js';
 import { tick } from './game/tick.js';
 import { startDemo } from './game/match.js';
@@ -41,6 +42,11 @@ function frame(now) {
   requestAnimationFrame(frame);
   const rdt = Math.min(0.05, (now - last) / 1000);
   last = now;
+  if (STUDIO.on) {
+    studioFrame(rdt);
+    renderer.render(scene, camera);
+    return;
+  }
   if (G.focus) {
     G.focusReal += rdt;
     if (G.focusReal > FOCUS_MAX) G.ts = 1;

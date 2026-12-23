@@ -65,7 +65,9 @@ const group = (parent, x = 0, y = 0, z = 0) => put(parent, new THREE.Group(), x,
  * Build a character and add it to the scene.
  * @param o colours: skin, hair, shirt, racket, band (false = none), shorts, trim and optional cap;
  *   kit (shirt pattern), tall / wide (build, 1 = average), head (racket head radius);
- *   looks (config/eras.js): hairdo, stache, beard, capBack, bandana, skirt, sleeveless
+ *   looks (config/eras.js): hairdo, stache, beard, capBack, bandana, skirt, sleeveless;
+ *   your own player (config/myplayer.js) also: goatee, visor, glasses, lens, longSleeves,
+ *   shoes, soles, socks, socksC, wrist, wristC, grip
  * @returns the rig plus animation state (pos, spd, swingT, anim, prep, side, knock, ...)
  */
 export function makeChar(o) {
@@ -75,6 +77,7 @@ export function makeChar(o) {
   skin.color.multiplyScalar(0.84);
   const trim = o.trim ?? WHITE;
   const shorts = o.shorts ?? 0x2a2a48;
+  const sockTop = { ankle: -SHIN + 0.05, knee: -0.05 }[o.socks] ?? -0.2;
   const g = new THREE.Group();
   const body = group(g);
   const hips = group(body);
@@ -103,9 +106,10 @@ export function makeChar(o) {
       solid(
         loft([
           [-SHIN, 0.075 * w, 0.075 * w],
-          [-0.2, 0.085 * w, 0.085 * w],
+          ...(o.socks === 'knee' ? [[-0.2, 0.087 * w, 0.087 * w]] : []),
+          [sockTop, 0.085 * w, 0.085 * w],
         ]),
-        WHITE,
+        o.socksC ?? WHITE,
       ),
     );
     // shoe: white upper on a coloured sole, toe towards -z
@@ -118,7 +122,7 @@ export function makeChar(o) {
           [0.08, 0.095, 0.165, 0, -0.055],
           [0.14, 0.075, 0.09, 0, 0],
         ]),
-        WHITE,
+        o.shoes ?? WHITE,
       ),
     );
     put(
@@ -128,7 +132,7 @@ export function makeChar(o) {
           [0, 0.1, 0.185, 0, -0.06],
           [0.04, 0.102, 0.187, 0, -0.06],
         ]),
-        trim,
+        o.soles ?? trim,
       ),
     );
     legs.push(hip);
@@ -163,7 +167,8 @@ export function makeChar(o) {
   const headG = group(torso, 0, 0.98, 0);
   const tail = buildHead(headG, o, skin);
 
-  // arms: short sleeve, bare forearm, wristband on the racket hand
+  // arms: short sleeve, bare forearm, wristband on the racket hand (or as picked)
+  const sleeveMat = o.kit === 'raglan' ? toon(trim) : shirtMat;
   const arm = (parent) => {
     put(parent, solid(loft(limb(UPPER, 0.078 * w, 0.062 * w)), skin));
     if (!o.sleeveless)
@@ -176,11 +181,15 @@ export function makeChar(o) {
             [0.05, 0.075 * w, 0.085 * w],
             [0.08, 0.03, 0.04],
           ]),
-          shirtMat,
+          sleeveMat,
         ),
       );
+    if (o.longSleeves)
+      put(parent, solid(loft([[-UPPER - 0.04, 0.074 * w, 0.074 * w], [-0.12, 0.098 * w, 0.098 * w]]), sleeveMat)); // prettier-ignore
     const el = group(parent, 0, -UPPER, 0);
     put(el, solid(loft(limb(FORE - 0.03, 0.064 * w, 0.052 * w)), skin));
+    if (o.longSleeves)
+      put(el, solid(loft([[-0.19, 0.066 * w, 0.066 * w], [0, 0.076 * w, 0.076 * w], [0.04, 0.05 * w, 0.05 * w]]), sleeveMat)); // prettier-ignore
     put(el, solid(loft(oval(0.07, 0.075, 0.07), 8), skin), 0, -FORE, 0);
     return el;
   };
@@ -191,20 +200,22 @@ export function makeChar(o) {
   const sweep = group(shR);
   const raise = group(sweep);
   const elR = arm(raise);
-  put(
-    elR,
-    solid(
-      loft([
-        [-0.2, 0.07 * w, 0.07 * w],
-        [-0.13, 0.073 * w, 0.073 * w],
-      ]),
-      trim,
-    ),
-  );
+  const wrist = o.wrist || 'right';
+  for (const el of wrist === 'both' ? [elL, elR] : wrist === 'right' ? [elR] : [])
+    put(
+      el,
+      solid(
+        loft([
+          [-0.2, 0.07 * w, 0.07 * w],
+          [-0.13, 0.073 * w, 0.073 * w],
+        ]),
+        o.wristC ?? trim,
+      ),
+    );
 
   const rk = group(elR, 0, -FORE, 0);
   const rMat = toon(o.racket);
-  buildRacket(rk, rMat, o.head || 0.2, trim);
+  buildRacket(rk, rMat, o.head || 0.2, o.grip ?? trim);
 
   const tip = group(rk, 0, -0.48, 0);
   const glow = glowSprite(WHITE, 0);
@@ -320,6 +331,14 @@ function buildShirt(torso, mat, trim, w, o) {
     case 'hoop': // one broad stripe
       paint(band(0.2, 0.34, w));
       break;
+    case 'stripes': // thin upright stripes, front and back
+      for (const x of [-0.13, -0.045, 0.045, 0.13])
+        paint(
+          [[-0.06, 0.238, 0.178], [0.14, 0.207, 0.152], [0.4, 0.265, 0.175], [0.55, 0.275, 0.17]].map(
+            ([y, a, b]) => [y, 0.02, b * w * Math.sqrt(1 - (x / a) ** 2) + 0.018, x * w],
+          ),
+        ); // prettier-ignore
+      break;
   }
   // collar
   paint([
@@ -378,6 +397,9 @@ function buildHead(headG, o, skin) {
       ),
     );
 
+  if (o.goatee) put(headG, solid(loft(oval(0.075, 0.07, 0.06), 8), hair, false), 0, -0.215, -0.17);
+  if (o.glasses) buildGlasses(headG, o.glasses, o.lens ?? INK);
+
   if (o.band !== false && !o.cap) {
     const c = o.band || WHITE;
     const h = o.bandana ? 0.055 : 0.035;
@@ -404,32 +426,55 @@ function buildHead(headG, o, skin) {
   if (o.cap) {
     const cap = group(headG, 0, 0.07, 0);
     cap.rotation.y = o.capBack ? Math.PI : 0;
-    put(cap, solid(loft(oval(0.285, 0.235, 0.29, 0, 1), 14), o.cap));
+    if (o.visor)
+      put(cap, solid(loft([[-0.02, 0.288, 0.3], [0.07, 0.284, 0.296]], 14), o.cap)); // prettier-ignore
+    else put(cap, solid(loft(oval(0.285, 0.235, 0.29, 0, 1), 14), o.cap));
+    const brimMat = toon(o.cap); // a shade darker, so it reads from the front
+    brimMat.color.multiplyScalar(0.65);
     const brim = put(
       cap,
       solid(
         loft([
-          [-0.015, 0.2, 0.17],
-          [0.02, 0.19, 0.16],
+          [-0.015, 0.21, 0.2],
+          [0.02, 0.2, 0.19],
         ], 12), // prettier-ignore
-        o.cap,
+        brimMat,
       ),
       0,
-      0.02,
-      -0.29,
+      0,
+      -0.31,
     );
-    brim.rotation.x = 0.12;
+    brim.rotation.x = -0.22;
   }
   return tail;
+}
+
+/** Clear frames, sunglasses or a one-piece sports lens, with arms back to the ears. */
+function buildGlasses(headG, kind, lens) {
+  const y = -0.03;
+  if (kind === 'sport') put(headG, solid(loft(oval(0.215, 0.062, 0.075), 12), lens), 0, y, -0.2);
+  else
+    for (const s of [-1, 1]) {
+      if (kind === 'clear')
+        put(headG, solid(new THREE.TorusGeometry(0.075, 0.016, 5, 10), INK, false), s * 0.1, y, -0.262);
+      else put(headG, solid(loft(oval(0.085, 0.07, 0.03), 8), lens), s * 0.1, y - 0.005, -0.245);
+    }
+  if (kind === 'clear') put(headG, solid(loft(oval(0.03, 0.014, 0.014), 6), INK, false), 0, y + 0.01, -0.268);
+  for (const s of [-1, 1]) {
+    const arm = put(headG, solid(loft(limb(0.2, 0.016, 0.016), 6), INK, false), s * 0.235, y + 0.02, -0.2);
+    arm.rotation.x = -Math.PI / 2;
+  }
 }
 
 /** Hairstyles. The scalp covers the top and back of the head; each style adds to it. */
 function hairdo(headG, mat, o) {
   const add = (parent, rings, x, y, z, n = 8) => put(parent, solid(loft(rings, n), mat), x, y, z);
   const ball = (r, x, y, z) => add(headG, oval(r, r, r, -1, 1, 4), x, y, z, 7);
+  if (o.hairdo === 'bald') return null;
+  const cap = o.cap && !o.visor; // hair has to fit under it
   const scalp = add(
     headG,
-    o.cap ? oval(0.262, 0.2, 0.262, -0.1, 1) : oval(0.275, 0.255, 0.28, -0.1, 1),
+    cap ? oval(0.262, 0.2, 0.262, -0.1, 1) : oval(0.278, 0.262, 0.29, -0.1, 1),
     0,
     0.02,
     0.025,
@@ -481,15 +526,30 @@ function hairdo(headG, mat, o) {
         b.rotation.z = s * 0.45;
       }
       break;
+    case 'braid': // one long braid
+      t = tail();
+      [0.075, 0.08, 0.075, 0.065, 0.05].forEach((r, i) => add(t, oval(r, r * 0.95, r), 0, -0.02 - i * 0.105, 0.05));
+      break;
+    case 'bob': // chin length, cut straight
+      add(headG, [[-0.2, 0.27, 0.15], [-0.08, 0.292, 0.18], [0.08, 0.27, 0.18]], 0, 0, 0.1, 12); // prettier-ignore
+      break;
+    case 'buzz': // just the scalp
+      break;
+    case 'mohawk':
+      if (cap) break;
+      for (const [y, z, a] of [[0.23, -0.14, 0.5], [0.27, -0.02, 0.1], [0.25, 0.11, -0.4], [0.15, 0.22, -0.9]]) // prettier-ignore
+        add(headG, [[-0.08, 0.05, 0.09], [0.06, 0.045, 0.08], [0.17, 0.02, 0.035]], 0, y, z, 6).rotation.x = -a; // prettier-ignore
+      break;
     case 'bun':
       ball(0.13, 0, 0.27, 0.12);
       break;
     case 'spiky':
+      if (cap) break;
       for (const [x, z, a] of [[0, -0.12, 0], [-0.13, -0.04, 0.4], [0.13, -0.04, -0.4], [0, 0.06, 0]]) // prettier-ignore
         add(headG, [[-0.08, 0.1, 0.1], [0.04, 0.07, 0.07], [0.16, 0.012, 0.012, 0, -0.03]], x, 0.23, z, 6).rotation.z = a; // prettier-ignore
       break;
     default: // short, with a quiff
-      if (o.cap) break;
+      if (cap) break;
       add(headG, oval(0.19, 0.09, 0.11), 0.03, 0.205, -0.13, 10);
   }
   return t;
