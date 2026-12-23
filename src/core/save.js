@@ -7,6 +7,7 @@
  */
 import { ROSTER, CHALLENGES, SHOP } from '../config/data.js';
 import { LEGENDS, TIMES, eraOf } from '../config/eras.js';
+import { PIP, cleanLook, lookToPlayer } from '../config/myplayer.js';
 
 const STORAGE_KEY = 'pixelRally.v2';
 
@@ -25,6 +26,7 @@ const DEFAULTS = {
   seenTut: false, // finished or skipped the tutorial (offered before the first match)
   auto: true, // auto-move: the stick only aims
   char: 'pip',
+  me: PIP, // how your own player looks (config/myplayer.js)
   unlocked: ['pip'],
   owned: ['shirt0', 'racket0'],
   eq: { shirt: 'shirt0', racket: 'racket0' },
@@ -60,6 +62,7 @@ export function load(hot) {
   if (!TIMES.some((e) => e.id === S.era)) S.era = TIMES[0].id;
   migrateCourts();
   if (!CHALLENGES[S.ch.i]) S.ch.i = 0;
+  S.me = cleanLook(S.me);
   if (!charOf(S.char)) S.char = 'pip';
   for (const id of DEFAULTS.owned) if (!S.owned.includes(id)) S.owned.push(id);
   // equipped items must exist and be owned (older saves, removed items)
@@ -127,8 +130,16 @@ export function dailyCheck() {
 
 /* ---------- roster lookups ---------- */
 
-/** A playable character: the roster or an era star (unlocked by beating them). */
-export const charOf = (id) => ROSTER.find((r) => r.id === id) || LEGENDS.find((r) => r.id === id);
+/** Your own player: Pip's stats with your name and look, in the shop kit you wear (if any). */
+function myPlayer() {
+  const p = lookToPlayer(ROSTER[0], S.me || PIP);
+  const kit = S.eq && S.eq.shirt !== 'shirt0' && SHOP.find((i) => i.id === S.eq.shirt);
+  return kit ? { ...p, c: kit.c } : p;
+}
+
+/** A playable character: yours, the roster or an era star (unlocked by beating them). */
+export const charOf = (id) =>
+  id === 'pip' ? myPlayer() : ROSTER.find((r) => r.id === id) || LEGENDS.find((r) => r.id === id);
 
 /**
  * Switch to another era. Each era keeps its own tour (season, results, ranking), so you can

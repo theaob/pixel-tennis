@@ -49,14 +49,18 @@
   overflow: hidden;
   flex: 0 1 auto;
 }
-/* ball beside the server's name */
-.sc.serve .who::after {
+/* ball beside the server's name; its place is always kept, so fitNames() leaves room for it */
+.sc .who::after {
   content: '';
+  visibility: hidden;
   flex: none;
   width: 12px;
   height: 12px;
   margin-left: auto;
   background: var(--px-ball) center / 100% 100% no-repeat;
+}
+.sc.serve .who::after {
+  visibility: visible;
 }
 .sc .nat {
   flex: none;

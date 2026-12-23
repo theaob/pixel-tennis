@@ -1,0 +1,184 @@
+/* Your player: the live court shows through the top (or left) of the sheet, options below. */
+#custom {
+  background: none;
+}
+.preview {
+  position: relative;
+  flex: 0 0 37%;
+  min-height: 170px;
+  touch-action: none;
+  cursor: grab;
+}
+.preview:active {
+  cursor: grabbing;
+}
+.preview button {
+  position: absolute;
+  bottom: 10px;
+}
+#meUndo {
+  left: var(--pl);
+}
+#meRandom {
+  right: var(--pr);
+}
+.preview button:disabled {
+  visibility: hidden;
+}
+.mepanel {
+  flex: 1;
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+  background: var(--night);
+  border-top: 3px solid var(--ink);
+}
+.mepanel .seg {
+  flex: none;
+  grid-template-columns: repeat(5, minmax(0, 1fr));
+  margin: 0;
+}
+.mepanel section {
+  margin-bottom: 18px;
+}
+.mepanel h3 {
+  display: flex;
+  justify-content: space-between;
+  gap: 10px;
+  margin: 0 0 7px;
+  font-size: 24px;
+  line-height: 1;
+}
+.mepanel h3 small {
+  font-size: 20px;
+  color: #c9cdf0;
+}
+.note {
+  margin: 8px 0 0;
+  color: #c9cdf0;
+}
+#meName {
+  width: 100%;
+  min-height: 48px;
+  padding: 0 12px;
+  border: 3px solid var(--ink);
+  border-radius: 0;
+  font:
+    28px/1 'Jersey 10',
+    sans-serif;
+  color: var(--ink);
+  background: var(--paper);
+  -webkit-user-select: text;
+  user-select: text;
+}
+#meName:focus-visible {
+  outline: 3px solid var(--ball);
+}
+/* options: flat keys with an ink edge; the picked one is ball yellow */
+.opt,
+.picb,
+.dye,
+.natb {
+  --fr: none;
+  --frd: none;
+  padding: 0;
+  border: 3px solid var(--ink);
+  border-image: none;
+  background: var(--paper);
+}
+.opt.on,
+.picb.on,
+.natb.on {
+  background: var(--ball);
+}
+.opts {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(70px, 1fr));
+  gap: 6px;
+}
+.opt {
+  min-height: 46px;
+}
+.pics {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(96px, 1fr));
+  gap: 6px;
+}
+.picb {
+  display: grid;
+  justify-items: center;
+  align-content: space-between;
+  gap: 4px;
+  padding: 0 0 6px;
+  font-size: 19px;
+  line-height: 0.9;
+}
+.picb .face {
+  width: 100%;
+  height: 72px;
+  background-size: 72px 72px;
+}
+.kitpic {
+  width: 80px;
+  height: 70px;
+  margin-top: 5px;
+  background: center / 100% 100% no-repeat;
+  image-rendering: pixelated;
+}
+.dyes {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(46px, 1fr));
+  gap: 6px;
+}
+.dye {
+  position: relative;
+  min-height: 46px;
+}
+.dye i:not(.ico) {
+  position: absolute;
+  inset: 0;
+}
+.dye.on {
+  border-color: var(--ball);
+  box-shadow: inset 0 0 0 3px var(--ink);
+}
+.dye.on i:not(.ico) {
+  inset: 3px;
+}
+.dye .ico {
+  position: absolute;
+  right: 0;
+  bottom: 0;
+  width: 22px;
+  height: 22px;
+  color: #fff;
+  background-color: #fff;
+  border: 3px solid transparent;
+  filter: drop-shadow(0 0 0 var(--ink));
+}
+.nats {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(84px, 1fr));
+  gap: 6px;
+}
+.natb {
+  min-height: 46px;
+}
+/* sideways: player on the left, options on the right */
+@media (orientation: landscape) {
+  #custom {
+    display: grid;
+    grid-template: auto minmax(0, 1fr) / minmax(0, 1fr) minmax(0, 1.1fr);
+  }
+  #custom .bar {
+    grid-column: 1 / -1;
+  }
+  .mepanel {
+    border-top: 0;
+    border-left: 3px solid var(--ink);
+  }
+  .mepanel .body {
+    padding-left: 14px;
+    padding-right: var(--pr);
+  }
+}

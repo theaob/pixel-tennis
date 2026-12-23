@@ -595,7 +595,8 @@ button.wide {
 .lock.own {
   color: #0d7048;
 }
-.hero .bars {
+.hero .bars,
+.hero .big {
   grid-column: 1 / -1;
 }
 .bars {

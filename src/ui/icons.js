@@ -116,6 +116,32 @@ export function itemGrid(kind, col) {
   return paint(kind === 'racket' ? RACKET : shirtRows, map);
 }
 
+/** Which shirt pixels take the second colour, per design (config/myplayer.js KIT). x 5-11, y 1-12 is the body. */
+const KIT_PIX = {
+  hoop: (x, y) => y >= 6 && y <= 7,
+  chest: (x, y) => y === 4 || y === 6,
+  stripes: (x, y) => y >= 3 && x % 2 === 0,
+  block: (x, y) => y >= 8,
+  sides: (x) => x === 5 || x === 11,
+  yoke: (x, y) => y <= 3,
+  polo: (x, y) => y === 2 || y === 12,
+};
+
+/** The shop's shirt in your own design. */
+export function kitGrid(kit, shirt, trim) {
+  const g = itemGrid('shirt', shirt);
+  return g.map((row, y) =>
+    row.map((c, x) => {
+      if (!c || c === C.ink) return c;
+      const body = x >= 5 && x <= 11;
+      const on = kit === 'raglan' ? x < 4 || x > 11 : body && KIT_PIX[kit]?.(x, y);
+      // the shop shirt's own pale hoop only belongs to shop kits
+      return on ? trim : y === 8 ? (x === 11 ? mix(shirt, C.ink, 0.3) : shirt) : c;
+    }),
+  );
+}
+export const kitUrl = (...a) => svgUrl(gridSvg(kitGrid(...a)));
+
 export const itemUrl = (kind, col) => svgUrl(gridSvg(itemGrid(kind, col)));
 
 export const iconUrl = (name) => svgUrl(gridSvg(paint(ICONS[name], { '#': '#000' })));

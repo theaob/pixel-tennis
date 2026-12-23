@@ -16,6 +16,7 @@ src/
     tour.js           tour calendar: tiers, rounds, surfaces, dates, each event's court look and host country
     eras.js           eras (70s to today): each era's stars, AI play styles, ball, court grade; the association
     looks.js          body build from the stats, kit pattern and colours by era, racket head sizes
+    myplayer.js       your own player: every look option, defaults, clean-up of saved looks, look -> roster entry
     tutorial.js       tutorial lessons: text, what counts as a good rep, hints
     sounds.js         every sound effect as a recipe of layers (tone or noise, pitch slide, length, loudness)
   core/
@@ -47,6 +48,7 @@ src/
     effects.js        ball, trail, decals, puffs, flash, charge glow
     camera.js         resize, fitted camera for matches and the start screen demo
     frame.js          per-frame visuals and camera driven by G
+    studio.js         live preview behind the "Your player" screen: camera, turning, test swings
     flipbook.js       plays the pixel-art animations (hit burst, ground ring, dust); shapes.js says what each texel is
     bits.js           flying pixels in one draw call: sparks, court dust, confetti
   input/
@@ -58,6 +60,7 @@ src/
     icons.js          one-colour menu icons and the shop's shirt and racket pictures
     hud.js            scoreboard, meters, pad highlights, coaching line
     screens.js        start screen, player picker, tutorial buttons, daily, shop, pause, result
+    custom.js         "Your player" screen: tabs, option controls, undo and random
     calendar.js       tour calendar: year planner (month grids, event days in court colours) and list view
     skin.js           pixel-art UI skin: frames, shot balls, coins as SVG data URLs in CSS vars; setAccent()
                       tints the menus with the next tournament's court colour (--court)
@@ -82,6 +85,8 @@ test/                 Vitest unit tests for pure logic
 
 - A new player or shop item: add a row in `config/data.js`. A new era star: add them to their era in `config/eras.js`
   (the body build and kit come from `config/looks.js`; `look` in the row overrides them; made-up nickname, never a real name; a new country also needs a flag in `ui/flags.js`). A new tournament or court look: add an event to `CALENDAR` in `config/tour.js` (and its host flag in `ui/flags.js`).
+- A new look option for your own player: add a field (or a value) in `config/myplayer.js` with its default in `PIP`,
+  pass it on in `lookToPlayer()`, and draw it in `render/characters.js` and `ui/portrait.js`. Looks never change stats.
 - A new shot: add it to `SHOT`, a button in `index.html` with `data-s="<name>"`, a colour in `styles/theme.css`
   and a ball in `BALLS` in `ui/skin.js`.
 - A framed UI element: add its selector to the frame list in `styles/theme.css`, then set `--fr: var(--fr-<name>)`
