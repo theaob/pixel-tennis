@@ -43,9 +43,10 @@ PRO SHOP AND PLAYERS
 • Kits to dress your player
 • Unlock new players from around the world, each with their own strengths
 • Daily bonus and daily challenges
+• 40 achievements to earn, also on Google Play Games
 
 PLAYS ANYWHERE
-• Fully offline: no account, no ads, no in-app purchases, no data collection
+• Play offline: no account needed, no ads, no in-app purchases
 • Small download, made for portrait play on phones
 
 All players and tournaments are fictional. Names are made-up nicknames and no real player is depicted.
@@ -83,10 +84,16 @@ e.g. `01-rally feature`.
 - **Target audience and content:** choose **13 and over** (13–15, 16–17, 18+). Picking an under-13 group puts the
   app under the Families policy and its extra review; the game is still fine for kids to play.
 - **Data safety:**
-  - Does the app collect or share any of the required user data types? **No.**
-  - So: no data collected, no data shared. (Progress is stored only on the device; no network use. Data processed
-    only on device does not count as collected.)
-  - Encrypted in transit / deletion request questions are skipped when nothing is collected.
+  - Until Google Play Games is switched on ([PLAY_GAMES.md](PLAY_GAMES.md)): nothing is collected or shared.
+    (Progress is stored only on the device. Data processed only on device does not count as collected.)
+  - From the first release with Play Games on, answer **Yes** to collecting data, because Google's SDK does. Google leaves
+    the exact answers to the developer; this is our reading of its
+    [data disclosure page](https://developer.android.com/games/pgs/data-collection):
+    - _Personal info › User IDs_ (the Play Games player): collected, for app functionality.
+    - _App activity › App interactions_ (achievements and their progress): collected, for app functionality.
+    - _App info and performance › Diagnostics_, and the SDK's own analytics: collected, for analytics.
+    - Nothing is shared with other companies. Encrypted in transit: **Yes**. Players can ask for deletion: **Yes**, in
+      their Play Games profile or Google account.
 - **Government apps / financial features / health / news:** No.
 - **Advertising ID:** the app does not use it (no ads or analytics SDKs).
 

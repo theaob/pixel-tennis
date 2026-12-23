@@ -77,6 +77,11 @@ Nothing secret is stored in the repo.
 be uploaded to Play without a manual bump. Local builds use 1. Bump `versionName` with
 `package.json`.
 
+## Google Play Games
+
+Achievements go to Google Play Games through `PlayGamesPlugin.java`. It is off until the Play Console ids are in
+`android/app/src/main/res/values/games-ids.xml`: see [PLAY_GAMES.md](PLAY_GAMES.md).
+
 ## App icon and splash
 
 The icon (a tennis ball hitting a white court line, "eagle eye" style) is pixel art drawn by

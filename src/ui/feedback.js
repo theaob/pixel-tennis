@@ -22,10 +22,30 @@ export function banner(t) {
   replayAnim($('banner'));
 }
 
+let toastEnd = 0;
 export function toast(t) {
   const b = $('toast');
   b.textContent = t;
   replayAnim(b);
+  toastEnd = performance.now() + TOAST_MS;
+}
+/** How long a toast is on screen: the blip animation in styles/hud.css. */
+const TOAST_MS = 2200;
+
+/** A toast that waits its turn, so none is lost when several come at once. */
+const awards = [];
+export function award(t) {
+  awards.push(t);
+  if (awards.length === 1) nextAward();
+}
+function nextAward() {
+  const wait = toastEnd - performance.now();
+  if (wait > 0) return setTimeout(nextAward, wait);
+  toast(awards[0]);
+  setTimeout(() => {
+    awards.shift();
+    if (awards.length) nextAward();
+  }, TOAST_MS);
 }
 
 /** Timed coaching tip; shown by ui/hud.js uiFrame(). */

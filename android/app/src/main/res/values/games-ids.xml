@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+  Google Play Games ids. Replace this whole file with the one Play Console gives under
+  Play Games Services > Achievements > Get resources (Android XML). See docs/PLAY_GAMES.md.
+  While app_id is 0, Play Games is off and the game only keeps its own achievements.
+-->
+<resources>
+    <string name="app_id" translatable="false">0</string>
+    <string name="package_name" translatable="false">com.onurbaykal.tennis</string>
+</resources>

@@ -1,0 +1,85 @@
+/* Achievements: the counter on the start screen and the list with its medals. */
+.awardchip {
+  position: absolute;
+  top: var(--pt);
+  left: var(--pl);
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  padding: 0 4px;
+  font-size: 24px;
+}
+@media (orientation: landscape) {
+  /* the coins take the left corner here */
+  .awardchip {
+    top: calc(var(--pt) + 44px);
+  }
+}
+.playgames {
+  margin-bottom: 12px;
+}
+.achs {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  gap: 4px;
+}
+.achs li {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr) auto;
+  align-items: center;
+  gap: 10px;
+  padding: 7px 10px 7px 7px;
+  line-height: 1;
+  background: #2b3060;
+}
+.achs li.done {
+  color: var(--ink);
+  background: var(--paper);
+}
+.achs b {
+  font-size: 24px;
+}
+.achs small {
+  display: block;
+  margin-top: 3px;
+  font-size: 19px;
+  color: #c9cdf0;
+}
+.achs .done small {
+  color: inherit;
+}
+.achs .st {
+  font-size: 21px;
+}
+.achs .st .ico {
+  color: #0d7048;
+}
+.medal {
+  display: block;
+  width: 48px;
+  height: 48px;
+  background: center / 100% 100% no-repeat;
+  image-rendering: pixelated;
+}
+/* not earned yet */
+.achs li:not(.done) .medal {
+  filter: grayscale(1) brightness(0.7);
+}
+.bar2 {
+  display: block;
+  height: 6px;
+  margin-top: 6px;
+  background: var(--ink);
+}
+.bar2 i {
+  display: block;
+  height: 100%;
+  background: var(--ball);
+}
+@media (min-width: 700px) {
+  .achs {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}

@@ -9,10 +9,12 @@ import { SHOT, PAD_SHOTS } from '../config/data.js';
 import { TUT_STEPS, TUT_SHOTS, TUT_EACH, tutProgress, tutApply } from '../config/tutorial.js';
 import { $, rnd, hex, show, hide } from '../core/util.js';
 import { S, save, charOf, myStats } from '../core/save.js';
+import { tally } from '../core/achievements.js';
 import { sfx, buzz, setCourtVol } from '../core/audio.js';
 import { FIT } from '../render/camera.js';
 import { judge } from '../ui/feedback.js';
 import { G, ST } from './state.js';
+import { checkAchievements } from './achievements.js';
 import { me, opp, setMe, setOpp } from './players.js';
 import { launch, hitSound } from './hitting.js';
 import { hitFx } from '../render/effects.js';
@@ -140,6 +142,8 @@ function finish() {
   $('tutGo').textContent = T.from === 'play' ? 'PLAY MATCH' : 'PLAY A MATCH';
   show('tutDone');
   sfx('win');
+  tally('tut');
+  checkAchievements();
 }
 
 /** Called by tick() when a rep's ball is dead: move on to the next rep or step. */

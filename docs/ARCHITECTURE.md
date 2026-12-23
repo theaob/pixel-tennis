@@ -17,11 +17,14 @@ src/
     eras.js           eras (70s to today): each era's stars, AI play styles, ball, court grade; the association
     looks.js          body build from the stats, kit pattern and colours by era, racket head sizes
     tutorial.js       tutorial lessons: text, what counts as a good rep, hints
+    achievements.js   every achievement: name, points, goal, medal; also feeds the Play Console import file
     sounds.js         every sound effect as a recipe of layers (tone or noise, pitch slide, length, loudness)
   core/
     util.js           $, clamp, lerp, rnd, hex, ease, show/hide
     save.js           S (saved profile), load/save, daily streak, roster lookups
     tour.js           next tournament match, draws, AI level by round, results, ranking points
+    achievements.js   achievement progress from the saved profile (S.st counters, S.ach earned)
+    playgames.js      bridge to Google Play Games (PlayGamesPlugin.java); does nothing on the web
     audio.js          chiptune blips, vibration, speech
   game/               rules and simulation; no three.js scene building
     state.js          G (live match state), ST (both players' stats)
@@ -34,7 +37,8 @@ src/
     scoring.js        umpire score calls
     umpire.js         umpire chair, figure and speech bubble
     replay.js         Eagle Eye close-call replay
-    progress.js       daily challenge progress
+    progress.js       daily challenge progress and lifetime counts
+    achievements.js   hands out achievements during play and tells Google Play
     tick.js           one simulation step: ball, contacts, movement
     tutorial.js       interactive tutorial: coach feeds, lesson card, events from serve/hitting/match
   render/
@@ -59,6 +63,8 @@ src/
     hud.js            scoreboard, meters, pad highlights, coaching line
     screens.js        start screen, player picker, tutorial buttons, daily, shop, pause, result
     calendar.js       tour calendar: year planner (month grids, event days in court colours) and list view
+    achievements.js   achievements screen
+    medals.js         achievement medals, drawn as pixel grids (also the Google Play icons)
     skin.js           pixel-art UI skin: frames, shot balls, coins as SVG data URLs in CSS vars; setAccent()
                       tints the menus with the next tournament's court colour (--court)
   styles/             CSS split by area, imported in order by main.css
@@ -91,5 +97,7 @@ test/                 Vitest unit tests for pure logic
 - A new tutorial lesson: add a step to `config/tutorial.js` (and a feed type in `game/tutorial.js` if it needs one).
   The tutorial is a match with `G.tut` set: nothing is scored, the coach never returns the ball, and
   `tutEvent()` reports serves, shots, knock-downs and misses to the current lesson.
+- A new achievement: add a row to `config/achievements.js` and a picture to `ART` in `ui/medals.js`; if it counts
+  something new, call `tally('<key>')` where it happens. Then add it in Play Console too: see [PLAY_GAMES.md](PLAY_GAMES.md).
 - A new sound: add a recipe to `config/sounds.js` and call `sfx('<name>')`, or `sfxAt('<name>', position)` for one made
   on the court. Every shot in `SHOT` needs a sound with its own name (`test/sounds.test.js` checks).
