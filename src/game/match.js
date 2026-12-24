@@ -18,6 +18,8 @@ import { umpSay, umpCall } from './umpire.js';
 import { cancelReplay } from './replay.js';
 import { scoreCall } from './scoring.js';
 import { addCh } from './progress.js';
+import { tally } from '../core/achievements.js';
+import { checkAchievements, matchFeats } from './achievements.js';
 import { SW, HL, LW, R } from '../config/court.js';
 import { clearTutorial, tutEvent } from './tutorial.js';
 
@@ -170,7 +172,9 @@ export function endPoint(w, txt) {
     if (G.rally >= 5) toast('New best rally: ' + G.rally);
   }
   addCh('rally', G.rally);
+  const decider = G.pp === 3 && G.op === 3;
   if (w === 'p') {
+    if (decider) tally('deuce');
     G.pp++;
     G.m.coins += 3;
     G.pe = Math.min(1, G.pe + 0.1);
@@ -189,8 +193,11 @@ export function endPoint(w, txt) {
   let call;
   if (G.pp >= 4 || G.op >= 4) {
     const gw = G.pp >= 4 ? 'p' : 'o';
-    if (gw === 'p') G.pg++;
-    else G.og++;
+    if (gw === 'p') {
+      G.pg++;
+      if (G.op === 0) tally('love');
+    } else G.og++;
+    if (G.pg + G.og === 1) G.m.lostFirst = gw === 'o';
     sound = gw === 'p' ? 'game' : 'gameLost';
     claps = gw === 'p' ? 1 : 0.5;
     call = scoreCall(gw, G.pg >= GAMES_TO_WIN || G.og >= GAMES_TO_WIN);
@@ -206,6 +213,7 @@ export function endPoint(w, txt) {
   }
   hud();
   save();
+  checkAchievements();
   // sounds and celebration; after a close call they wait for the replay's verdict
   const react = () => {
     sfx(sound);
@@ -238,6 +246,7 @@ export function finishMatch() {
   G.mode = 'result';
   const lines = [['Shots & points', G.m.coins]];
   let unlocked = null;
+  const round = S.tour.round;
   const out = recordMatch(won);
   if (won) {
     lines.push([out.title ? 'Win + title bonus' : 'Win bonus', out.coins]);
@@ -250,8 +259,9 @@ export function finishMatch() {
   } else lines.push(['Good effort', 8]);
   const total = lines.reduce((a, l) => a + l[1], 0);
   S.coins += total;
+  matchFeats({ won, lostGames: G.og, lostFirst: G.m.lostFirst, round, title: out.title });
   save();
-  showResult(won, lines, unlocked, out);
+  showResult(won, lines, unlocked, out, checkAchievements({ quiet: true }));
   sfx(out.title ? 'title' : won ? 'win' : 'lose');
   applause(won ? 1 : 0.4);
   if (won) confetti(out.title ? 300 : 160);

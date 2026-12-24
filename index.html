@@ -59,6 +59,9 @@
         <span class="logo-sway"><i class="logo" id="logo"></i></span>
         <h1><small>The AoB's</small> PIXEL <em>TENNIS</em></h1>
       </header>
+      <button class="awardchip alt" id="achBtn" data-ico="trophy" aria-label="Achievements">
+        <b id="mAch">0/40</b>
+      </button>
       <div class="coins"><span class="coin"></span><b id="mCoins">0</b></div>
       <div class="foot" id="menuFoot">
         <div class="next">
@@ -202,6 +205,18 @@
       <div class="body">
         <p class="lead">Each era has its own tour, stars and ranking. Play a full season to unlock the next one.</p>
         <div class="eralist" id="eraList"></div>
+      </div>
+    </section>
+
+    <section id="ach" class="ov sheet" hidden>
+      <header class="bar">
+        <button class="back" id="achClose" aria-label="Back"></button>
+        <h2>Achievements</h2>
+        <span class="barnote" id="achCount">0/40</span>
+      </header>
+      <div class="body">
+        <button class="alt wide playgames" id="achPlay" hidden></button>
+        <ol class="achs" id="achList"></ol>
       </div>
     </section>
 

@@ -31,6 +31,8 @@ const DEFAULTS = {
   owned: ['shirt0', 'racket0'],
   eq: { shirt: 'shirt0', racket: 'racket0' },
   ch: { day: '', i: 0, prog: 0, done: false }, // today's challenge
+  st: { ev: {}, rank: 200 }, // lifetime counters, tournaments won and best ranking (core/achievements.js)
+  ach: {}, // achievements earned
   sound: true,
   voice: true,
 };
@@ -58,6 +60,7 @@ export function load(hot) {
   }
   S.eq = Object.assign({}, DEFAULTS.eq, S.eq);
   S.ch = Object.assign({}, DEFAULTS.ch, S.ch);
+  S.st = Object.assign(clone(DEFAULTS.st), S.st);
   S.tour = Object.assign(clone(DEFAULTS.tour), S.tour);
   if (!TIMES.some((e) => e.id === S.era)) S.era = TIMES[0].id;
   migrateCourts();

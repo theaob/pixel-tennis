@@ -12,6 +12,7 @@ public class MainActivity extends BridgeActivity {
 
     @Override
     protected void onCreate(Bundle savedInstanceState) {
+        registerPlugin(PlayGamesPlugin.class);
         super.onCreate(savedInstanceState);
         EdgeToEdge.enable(this);
         // A match can run for minutes without a touch on the screen (e.g. replays), so keep it awake.

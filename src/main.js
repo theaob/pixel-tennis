@@ -29,6 +29,7 @@ import { applySkin } from './ui/skin.js';
 import { fitNames } from './ui/hud.js';
 import { beginStep } from './game/tutorial.js';
 import { me, opp, setOpp } from './game/players.js';
+import { initAchievements } from './game/achievements.js';
 
 /** Max simulation steps per frame, so a long stall cannot spiral. */
 const MAX_STEPS = 12;
@@ -52,10 +53,12 @@ function frame(now) {
     if (G.focusReal > FOCUS_MAX) G.ts = 1;
   }
   if (G.mode === 'replay' && !G.paused) replayUpdate(rdt);
-  if (!G.paused && G.mode !== 'result' && G.mode !== 'replay') {
+  const running = () => G.mode !== 'result' && G.mode !== 'replay';
+  if (!G.paused && running()) {
     acc += rdt * G.ts;
     let n = 0;
-    while (acc >= DT && n < MAX_STEPS) {
+    // a tick can end the match: stop right there, or the next one would finish it a second time
+    while (acc >= DT && n < MAX_STEPS && running()) {
       tick();
       acc -= DT;
       n++;
@@ -72,6 +75,7 @@ function start(hot) {
   load(hot);
   window.claude?.hot?.snapshot?.(() => ({ save: S }));
   const amt = dailyCheck();
+  initAchievements();
   initInput();
   initScreens();
   addEventListener('resize', resize);

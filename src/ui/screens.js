@@ -19,6 +19,10 @@ import { nationTag } from './flags.js';
 import { setAccent } from './skin.js';
 import { icon, itemUrl } from './icons.js';
 import { portrait } from './portrait.js';
+import { initAchievementScreen } from './achievements.js';
+import { earnedCount } from '../core/achievements.js';
+import { ACHIEVEMENTS } from '../config/achievements.js';
+import { checkAchievements } from '../game/achievements.js';
 import { openCalendar, initCalendar, surfTag, tierTag, evName } from './calendar.js';
 import logoUrl from '../assets/logo-anim.png';
 
@@ -73,6 +77,7 @@ function renderPick() {
 /** Show the start screen: logo on top, the demo rally behind, play and a few buttons below. */
 export function menu() {
   $('mCoins').textContent = S.coins;
+  $('mAch').textContent = earnedCount() + '/' + ACHIEVEMENTS.length;
   const nm = nextMatch();
   $('mEra').textContent = nm.era.short;
   $('mEraYr').textContent = seasonYear(S.tour.season, nm.era.year);
@@ -223,9 +228,10 @@ export function applyLook() {
 
 /**
  * Fill and show the result screen. lines = [[label, coins], ...];
- * out = what recordMatch() said (title, knocked out, ranking points).
+ * out = what recordMatch() said (title, knocked out, ranking points);
+ * earned = achievements this match completed.
  */
-export function showResult(won, lines, unlocked, out) {
+export function showResult(won, lines, unlocked, out, earned) {
   const total = lines.reduce((a, l) => a + l[1], 0);
   const c = CHALLENGES[S.ch.i];
   const tm = G.tm;
@@ -249,7 +255,8 @@ export function showResult(won, lines, unlocked, out) {
     row('Longest rally', G.m.best) +
     row('Daily challenge', S.ch.done ? 'Done' : S.ch.prog + '/' + c.goal) +
     (unlocked ? `<div class="row unlock"><span>New player unlocked</span><b>${unlocked}</b></div>` : '') +
-    (out.newEra ? `<div class="row unlock"><span>Era complete! Unlocked</span><b>${out.newEra.n}</b></div>` : '');
+    (out.newEra ? `<div class="row unlock"><span>Era complete! Unlocked</span><b>${out.newEra.n}</b></div>` : '') +
+    earned.map((a) => `<div class="row unlock"><span>Achievement</span><b>${a.n}</b></div>`).join('');
   $('rNext').textContent = over ? 'NEXT EVENT' : 'PLAY ' + out.nextRound.name.toUpperCase();
   ['hud', 'pad', 'coach', 'focus'].forEach(hide);
   show('result');
@@ -303,6 +310,7 @@ export function initScreens() {
       S.coins -= it.cost;
       S.owned.push(it.id);
       sfx('coin');
+      checkAchievements();
     }
     S.eq[it.kind] = it.id;
     save();
@@ -381,6 +389,7 @@ export function initScreens() {
   initTutorialInput();
   $('shopBtn').onclick = openShop;
   initCalendar();
+  initAchievementScreen(menu);
   $('tourBtn').onclick = openCalendar;
   $('calClose').onclick = () => {
     hide('cal');
