@@ -1,4 +1,5 @@
 /** Sound effects and crowd (Web Audio; recipes in config/sounds.js), haptics and the umpire's speech voice. */
+import { Capacitor, registerPlugin } from '@capacitor/core';
 import { S } from './save.js';
 import { clamp, rnd } from './util.js';
 import { SOUNDS } from '../config/sounds.js';
@@ -140,13 +141,25 @@ export const buzz = (ms) => {
   }
 };
 
-/** Speak a line with the browser's speech synthesis (umpire voice setting). */
+const nativeVoice = registerPlugin('Voice');
+
+/**
+ * Speak a line (umpire voice setting): the browser's speech synthesis, or on Android, whose WebView
+ * has none, the phone's text-to-speech (VoicePlugin.java).
+ */
 export function speak(t) {
   if (!S.sound || !S.voice) return;
   try {
-    const u = new SpeechSynthesisUtterance(t.replace(/!/g, ''));
-    u.rate = 1.05;
-    u.pitch = 0.9;
+    const text = t.replace(/!/g, '');
+    const rate = 1.05;
+    const pitch = 0.9;
+    if (Capacitor.isNativePlatform()) {
+      nativeVoice.speak({ text, rate, pitch }).catch(() => {}); // no speech engine on this phone
+      return;
+    }
+    const u = new SpeechSynthesisUtterance(text);
+    u.rate = rate;
+    u.pitch = pitch;
     speechSynthesis.cancel();
     speechSynthesis.speak(u);
   } catch {

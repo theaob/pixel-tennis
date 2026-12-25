@@ -26,7 +26,7 @@ src/
     tour.js           next tournament match, draws, AI level by round, results, ranking points
     achievements.js   achievement progress from the saved profile (S.st counters, S.ach earned)
     playgames.js      bridge to Google Play Games (PlayGamesPlugin.java); does nothing on the web
-    audio.js          chiptune blips, vibration, speech
+    audio.js          chiptune blips, vibration, umpire speech (VoicePlugin.java on Android)
   game/               rules and simulation; no three.js scene building
     state.js          G (live match state), ST (both players' stats)
     physics.js        stepBall, shoot (aim solver), inBounds, planFor (landing prediction)
