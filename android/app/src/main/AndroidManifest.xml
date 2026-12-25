@@ -42,6 +42,13 @@
         </provider>
     </application>
 
+    <!-- Android 11+ hides the text-to-speech engine (umpire voice) from apps that do not ask for it -->
+    <queries>
+        <intent>
+            <action android:name="android.intent.action.TTS_SERVICE" />
+        </intent>
+    </queries>
+
     <!-- Permissions -->
 
     <uses-permission android:name="android.permission.INTERNET" />
